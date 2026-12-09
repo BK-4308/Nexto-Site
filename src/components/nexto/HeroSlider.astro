@@ -166,9 +166,9 @@ import { COMPANY } from '~/data/company';
 
   /* 글 가독 그라디언트(왼쪽 진하게) */
   .hs-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(8 26 46 / .92) 0%, rgb(8 26 46 / .72) 38%, rgb(8 26 46 / .15) 75%, rgb(8 26 46 / .05) 100%), linear-gradient(0deg, rgb(8 26 46 / .55), transparent 40%); }
-  .hs-v-signage .hs-shade, .hs-v-remote .hs-shade { background: linear-gradient(90deg, rgb(8 26 46 / .95) 0%, rgb(8 26 46 / .6) 45%, transparent 70%); }
-  /* 연결도·MES 는 그림이 왼쪽까지 넓어 그늘을 글 쪽에만(그림이 어두워지지 않게) */
-  .hs-v-hub .hs-shade, .hs-v-mes .hs-shade { background: linear-gradient(90deg, rgb(8 26 46 / .9) 0%, rgb(8 26 46 / .55) 32%, transparent 46%); }
+  .hs-v-remote .hs-shade { background: linear-gradient(90deg, rgb(8 26 46 / .95) 0%, rgb(8 26 46 / .6) 45%, transparent 70%); }
+  /* 연결도·MES·사이니지는 그림이 왼쪽까지 넓어 그늘을 글 쪽에만(그림이 어두워지지 않게) */
+  .hs-v-hub .hs-shade, .hs-v-mes .hs-shade, .hs-v-signage .hs-shade { background: linear-gradient(90deg, rgb(8 26 46 / .9) 0%, rgb(8 26 46 / .55) 32%, transparent 46%); }
 
   /* 글 */
   .hs-content { position: relative; z-index: 2; max-width: 760px; padding: clamp(56px, 9vh, 96px) clamp(24px, 5vw, 64px) 140px; }

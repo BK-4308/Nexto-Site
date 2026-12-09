@@ -106,10 +106,10 @@ const nodes = businessAreas.map((a, i) => {
   @keyframes hubSpin { to { transform: rotate(360deg); } }
   .hub-word { font: 800 26px/1 var(--aw-font-heading); fill: #fff; letter-spacing: -0.02em; }
 
-  /* 분야 카드 — 좌표 점을 카드 가운데로 */
+  /* 분야 카드 — 좌표 점을 카드 가운데로 · 4개 모두 같은 크기(2026-12-09 사용자) — 크기는 그림 폭 비례 */
   .hub-node {
-    position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 4px; text-align: center;
-    padding: 12px 14px 10px; min-width: 128px; border-radius: 14px; color: #fff;
+    position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; align-content: center; gap: 4px; text-align: center;
+    width: 30%; height: 28%; padding: 8px 10px; box-sizing: border-box; border-radius: 14px; color: #fff;
     background: rgb(10 31 54 / .78); border: 1px solid rgb(159 208 255 / .3); backdrop-filter: blur(8px); box-shadow: 0 14px 30px rgb(0 0 0 / .3);
     animation: hubFloat 6s ease-in-out infinite; animation-delay: calc(var(--k) * -1.5s);
   }
@@ -117,7 +117,7 @@ const nodes = businessAreas.map((a, i) => {
   .hub-ic { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; margin-bottom: 2px; }
   .hub-ic :global(svg) { width: 22px; height: 22px; color: #fff; }
   .hub-node b { font-size: 14px; font-weight: 700; white-space: nowrap; }
-  .hub-node small { font-size: 10.5px; letter-spacing: .08em; color: rgb(255 255 255 / .6); white-space: nowrap; text-transform: uppercase; }
+  .hub-node small { font-size: 10px; letter-spacing: .05em; line-height: 1.3; color: rgb(255 255 255 / .6); text-transform: uppercase; }
   .hub-node.soon { opacity: .7; border-style: dashed; }
   .hub-node.soon small { color: #fcd34d; letter-spacing: 0; }
 

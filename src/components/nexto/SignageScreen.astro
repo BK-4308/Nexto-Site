@@ -1,47 +1,98 @@
 ---
 /**
- * 히어로 "디지털 사이니지" 장의 화면 그림 — 실제 로비형 DID 처럼 보이게(2026-12-09 사용자 "더 실제 같이").
- * 예시 콘텐츠 = src/data/hero.ts (signageMedia · signageRates · signageTicker).
+ * 히어로 "디지털 사이니지" 장의 그림 — 한 시스템이 관리하는 여러 종류의 DID 화면 5대
+ * (2026-12-09 사용자: "공장 화면만 있다 → 엘리베이터 DID·광고판 등 더 다양하게, 콘텐츠 더 많게")
+ * 예시 콘텐츠 = src/data/hero.ts (signageBillboard · signageScenes · signageElevator · signageMenu · signageRates · signageTicker)
  *
- * 구성
- * - 메인 화면(가로 16:9): 위 막대(회사 · 장소 · 날짜 · 실제 시계) · 영상 영역(사진 3장 크로스페이드 + 켄 번스 + 자막) ·
- *   오른쪽 위젯(날씨 · 환율 표 — 몇 초마다 값이 조금씩 오르내림) · 아래 흐르는 공지
- * - 세로 키오스크: 창구 번호표(번호가 넘어가며 깜박) · 창구 번호 · 대기 인원
- * - 상태 카드: 단말 대수 · 예약 송출
- * 글자 크기는 화면 폭 비례(container query 단위 cqw)라 어떤 화면 폭에서도 잘리지 않는다.
- * 움직임: CSS 애니메이션 + 짧은 스크립트(시계·환율·번호표). 동작 줄이기 사용자는 멈춘 화면.
+ * 화면
+ * ① LED 광고판(가로로 긴 화면): 광고 3개가 차례로 · LED 점 질감 · 글자가 밀려 들어옴
+ * ② 로비 메인(16:9): 위 막대(실제 날짜·시계) · 장면 4개(브랜드 광고 · 뉴스 · 행사 · 사내 안내) · 날씨·환율 · 아래 공지 자막
+ * ③ 엘리베이터 DID(세로): 층수가 ▲▼ 오르내림 · 광고 칸 3개 차례로 · 시계
+ * ④ 카페 메뉴판: 메뉴·가격 · 추천 줄이 돌아가며 강조
+ * ⑤ 번호표 키오스크(세로): 번호가 넘어가며 깜박 · 창구 · 대기 인원
+ * 사진은 쓰지 않는다(콘텐츠를 화면 안에서 그림) — 글자 크기는 각 화면 폭 비례(cqw)라 어떤 폭에서도 잘리지 않는다.
+ * 장면 전환·값 변화는 짧은 스크립트(화면마다 간격이 달라 동시에 바뀌지 않음). 동작 줄이기 사용자는 멈춘 화면.
  */
-import { Image } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
-import { signageMedia, signageRates, signageTicker } from '~/data/hero';
+import { signageBillboard, signageScenes, signageElevator, signageMenu, signageRates, signageTicker } from '~/data/hero';
 
 /** 환율 표시 — 천 단위 쉼표 · 소수 둘째 자리 */
 const fmt = (n: number) => n.toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-/** 장면 하나가 머무는 시간(초) — CSS 변수로 넘긴다 */
-const SCENE_SEC = 4;
+/** 장면 하나가 머무는 시간(초) — 화면마다 다르게 해 동시에 바뀌지 않게 */
+const SCENE_SEC = { main: 3.6, board: 3.2, elev: 3 };
+const ad0 = signageElevator.ads[0];
 ---
 
-<div class="sg" aria-hidden="true" data-sg style={`--n:${signageMedia.length};--scene:${SCENE_SEC}s`}>
-  <!-- 메인 화면 -->
+<div class="sg" aria-hidden="true" data-sg>
+  <!-- ① LED 광고판 -->
+  <div class="sg-screen sg-board" data-sg-rot={SCENE_SEC.board * 1000}>
+    {
+      signageBillboard.map((b, i) => (
+        <div class:list={['bb sc', { on: i === 0 }]} style={`background:linear-gradient(110deg, ${b.bg[0]}, ${b.bg[1]})`}>
+          <Icon name={b.icon} class="bb-i" />
+          <div class="bb-t">
+            <small>{b.kicker}</small>
+            <b>{b.title}</b>
+            <span>{b.sub}</span>
+          </div>
+        </div>
+      ))
+    }
+    <i class="bb-led"></i>
+  </div>
+
+  <!-- ② 로비 메인 -->
   <div class="sg-screen sg-main">
     <div class="tv">
       <div class="tv-top">
         <span class="tv-logo">NEX<b>T</b>O</span>
         <span class="tv-loc">본사 1층 로비</span>
-        <span class="tv-date" data-sg-date>12.09 (화)</span>
+        <span class="tv-date" data-sg-date>12.09</span>
         <span class="tv-clock" data-sg-clock>14:20</span>
       </div>
 
       <div class="tv-body">
-        <div class="tv-media">
+        <div class="tv-media" data-sg-rot={SCENE_SEC.main * 1000}>
           {
-            signageMedia.map((m, i) => (
-              <div class="tv-scene" style={`--k:${i}`}>
-                <Image src={m.image} alt="" widths={[480, 800]} sizes="420px" class="tv-img" loading="lazy" />
-                <div class="tv-cap">
-                  <b>{m.title}</b>
-                  <span>{m.sub}</span>
-                </div>
+            signageScenes.map((s, i) => (
+              <div class:list={['sc tv-sc', `tv-${s.kind}`, { on: i === 0 }]}>
+                {s.kind === 'promo' && (
+                  <div class="pr" style={`background:linear-gradient(135deg, ${s.bg[0]}, ${s.bg[1]})`}>
+                    <div>
+                      <small>{s.kicker}</small>
+                      <b>
+                        {s.title.split('\n').map((l, j, a) => (j < a.length - 1 ? <>{l}<br /></> : l))}
+                      </b>
+                      <span>{s.sub}</span>
+                    </div>
+                    <span class="pr-orb"><Icon name={s.icon} /></span>
+                  </div>
+                )}
+                {s.kind === 'news' && (
+                  <div class="nw">
+                    <div class="nw-h"><Icon name="tabler:news" /> {s.title}</div>
+                    {s.items.map((it) => (
+                      <div class="nw-r">
+                        <time>{it.time}</time>
+                        <span>{it.text}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {s.kind === 'event' && (
+                  <div class="ev">
+                    <div class="ev-cal">
+                      <small>{s.day}</small>
+                      <b>{s.date}</b>
+                    </div>
+                    <div class="ev-t">
+                      <small>EVENT</small>
+                      <b>{s.title}</b>
+                      <span>{s.place}</span>
+                    </div>
+                    <Icon name={s.icon} class="ev-i" />
+                  </div>
+                )}
               </div>
             ))
           }
@@ -82,113 +133,216 @@ const SCENE_SEC = 4;
     </div>
   </div>
 
-  <!-- 세로 키오스크: 창구 번호표 -->
+  <!-- ③ 엘리베이터 DID -->
+  <div class="sg-screen sg-elev">
+    <div class="el" data-sg-elev data-top={signageElevator.topFloor}>
+      <div class="el-h">
+        <span>{signageElevator.building}</span>
+        <span data-sg-clock2>14:20</span>
+      </div>
+      <div class="el-floor">
+        <span class="el-arrow" data-sg-arrow>▲</span>
+        <b data-sg-floor>1</b>
+      </div>
+      <div class="el-ads" data-sg-rot={SCENE_SEC.elev * 1000}>
+        {
+          signageElevator.ads.map((a, i) => (
+            <div class:list={['sc el-ad', { on: i === 0 }]}>
+              <span class="el-ad-i" style={`background:${a.color}`}><Icon name={a.icon} /></span>
+              <b>{a.title}</b>
+              <span>{a.sub}</span>
+            </div>
+          ))
+        }
+      </div>
+      <div class="el-f"><Icon name="tabler:sun" /> 12° 맑음</div>
+    </div>
+  </div>
+
+  <!-- ④ 카페 메뉴판 -->
+  <div class="sg-screen sg-menu">
+    <div class="mn" style={`--n:${signageMenu.length}`}>
+      <div class="mn-h"><Icon name="tabler:coffee" /> NEXT CAFÉ <small>MENU</small></div>
+      <div class="mn-list">
+        {
+          signageMenu.map((m, i) => (
+            <div class="mn-r" style={`--k:${i}`}>
+              <span>{m.name}{m.best && <em>BEST</em>}</span>
+              <b>{m.price}</b>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑤ 번호표 키오스크 -->
   <div class="sg-screen sg-kiosk">
     <div class="ks">
-      <span class="ks-h">번호표 안내</span>
+      <span class="ks-h">번호표</span>
       <span class="ks-num" data-sg-num>0127</span>
-      <span class="ks-to"><b data-sg-desk>3</b>번 창구로 오세요</span>
-      <div class="ks-desks">
-        <span><i>1</i>0125</span>
-        <span><i>2</i>0126</span>
-        <span class="on"><i>3</i>0127</span>
-      </div>
+      <span class="ks-to"><b data-sg-desk>3</b>번 창구</span>
       <span class="ks-wait">대기 <b data-sg-wait>4</b>명</span>
     </div>
   </div>
 
   <!-- 상태 카드 -->
   <div class="sg-status">
-    <span class="sg-dot"></span> 단말 24대 · 정상 24
-    <small>예약 송출 3건 진행 중</small>
+    <span class="sg-dot"></span> 단말 128대 · 정상 128
+    <small>광고판 · 로비 · 엘리베이터 · 매장 — 예약 송출 6건</small>
   </div>
 </div>
 
 <style>
-  /* 배치: 오른쪽에 화면 벽(메인 + 키오스크) · 왼쪽 아래 상태 카드 */
-  .sg { position: absolute; right: 5%; top: 50%; transform: translateY(-58%); width: min(50%, 640px); aspect-ratio: 16 / 10.5; }
-  .sg-screen { position: absolute; border-radius: 10px; background: #05101d; border: 6px solid #1a2b3f; box-shadow: 0 30px 60px rgb(0 0 0 / .45), inset 0 0 0 1px rgb(255 255 255 / .04); overflow: hidden;
+  /* 배치(.sg 안 %): 왼쪽 열 = 광고판(위) + 로비 메인(아래) · 오른쪽 = 엘리베이터 + 키오스크(위) · 메뉴판(아래) */
+  .sg { position: absolute; right: 3%; top: 50%; transform: translateY(-57%); width: min(50%, 720px); aspect-ratio: 16 / 10; }
+  .sg-screen {
+    position: absolute; border-radius: 8px; background: #05101d; border: 5px solid #1a2b3f; overflow: hidden;
+    box-shadow: 0 24px 50px rgb(0 0 0 / .45), inset 0 0 0 1px rgb(255 255 255 / .04);
     /* 화면 안 글자·여백 = 이 화면 폭 기준(cqw). 요소가 자기 자신을 기준으로 삼을 수 없어 바깥 틀에 둔다 */
-    container-type: inline-size; }
-  .sg-main { left: 0; top: 0; width: 76%; aspect-ratio: 16 / 9; }
-  .sg-kiosk { right: 0; top: 9%; width: 21%; aspect-ratio: 9 / 16; }
+    container-type: inline-size;
+  }
+  .sg-board { left: 0; top: 0; width: 63%; aspect-ratio: 4 / 1; }
+  .sg-main { left: 0; top: 28%; width: 63%; aspect-ratio: 16 / 9; }
+  .sg-elev { left: 65.5%; top: 0; width: 17%; aspect-ratio: 9 / 16; }
+  .sg-kiosk { left: 84.5%; top: 9%; width: 15.5%; aspect-ratio: 9 / 15; }
+  .sg-menu { left: 65.5%; top: 52%; width: 34.5%; aspect-ratio: 16 / 10; }
 
-  /* ── 메인 화면(글자 = 화면 폭 비례 cqw) ── */
+  /* 공통 장면 전환: 스크립트가 컨테이너([data-sg-rot])마다 .on 을 다음 장면으로 옮긴다 — 언제나 한 장면은 켜져 있음(빈 화면 없음) */
+  .sc { position: absolute; inset: 0; opacity: 0; transition: opacity .7s ease; }
+  .sc.on { opacity: 1; }
+
+  /* ① LED 광고판 */
+  .bb { display: flex; align-items: center; gap: 4cqw; padding: 0 5cqw; color: #fff; }
+  .bb-i { width: 14cqw; height: 14cqw; flex: none; filter: drop-shadow(0 0 2cqw rgb(255 255 255 / .5)); }
+  .bb-t { display: grid; gap: .6cqw; }
+  .bb-t small { font-size: 2.6cqw; font-weight: 800; letter-spacing: .25em; opacity: .85; }
+  .bb-t b { font-size: 6.2cqw; font-weight: 900; letter-spacing: -0.02em; line-height: 1.05; }
+  .bb.on .bb-t b { animation: bbIn .8s cubic-bezier(.2, .8, .2, 1) both; }
+  .bb-t span { font-size: 2.6cqw; opacity: .9; }
+  @keyframes bbIn { from { transform: translateX(8cqw); opacity: 0; } to { transform: none; opacity: 1; } }
+  /* LED 점 질감 + 위에서 흐르는 반사광 */
+  .bb-led { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle, transparent 45%, rgb(0 0 0 / .35) 46%) 0 0 / .9cqw .9cqw; }
+  .bb-led::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 40%, rgb(255 255 255 / .18) 50%, transparent 60%); animation: bbShine 4.5s ease-in-out infinite; }
+  @keyframes bbShine { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+  /* ② 로비 메인 */
   .tv { height: 100%; display: grid; grid-template-rows: auto 1fr auto; color: #fff; font-size: 2.4cqw; }
-  .tv-top { display: flex; align-items: center; gap: 2.5cqw; padding: 1.4cqw 2.4cqw; background: #0b2240; font-size: 2.3cqw; }
+  .tv-top { display: flex; align-items: center; gap: 2.5cqw; padding: 1.3cqw 2.4cqw; background: #0b2240; font-size: 2.2cqw; }
   .tv-logo { font-weight: 800; letter-spacing: -0.02em; font-size: 2.8cqw; }
   .tv-logo b { color: #5fb0f0; }
   .tv-loc { color: rgb(255 255 255 / .65); }
   .tv-date { margin-left: auto; color: rgb(255 255 255 / .75); }
   .tv-clock { font-weight: 700; font-variant-numeric: tabular-nums; font-size: 2.8cqw; }
-
   .tv-body { display: grid; grid-template-columns: 1fr 30%; min-height: 0; }
-  .tv-media { position: relative; overflow: hidden; background: #000; }
-  .tv-scene { position: absolute; inset: 0; opacity: 0; animation: tvScene calc(var(--scene) * var(--n)) infinite; animation-delay: calc(var(--scene) * var(--k)); }
-  .tv-img { width: 100%; height: 100%; object-fit: cover; animation: tvZoom calc(var(--scene) * var(--n)) linear infinite; animation-delay: inherit; }
-  .tv-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 6cqw 3cqw 2.6cqw; background: linear-gradient(0deg, rgb(0 0 0 / .78), transparent); display: grid; gap: .6cqw; }
-  .tv-cap b { font-size: 3.6cqw; font-weight: 700; }
-  .tv-cap span { font-size: 2.2cqw; color: rgb(255 255 255 / .8); }
-  .tv-live { position: absolute; top: 2cqw; left: 2cqw; display: flex; align-items: center; gap: .8cqw; font-size: 1.8cqw; font-weight: 700; letter-spacing: .08em; padding: .5cqw 1.2cqw; border-radius: 1cqw; background: rgb(0 0 0 / .45); }
-  .tv-live i { width: 1.4cqw; height: 1.4cqw; border-radius: 50%; background: #ef4444; animation: tvBlink 1.2s infinite; }
-  /* 한 장면이 전체 주기의 1/n 동안 보이고 앞뒤로 겹쳐 사라진다 */
-  @keyframes tvScene { 0% { opacity: 0; } 6% { opacity: 1; } 30% { opacity: 1; } 38% { opacity: 0; } 100% { opacity: 0; } }
-  @keyframes tvZoom { from { transform: scale(1.04); } to { transform: scale(1.2); } }
+  .tv-media { position: relative; overflow: hidden; background: #0a1628; }
+  .tv-live { position: absolute; top: 2cqw; right: 2cqw; display: flex; align-items: center; gap: .8cqw; font-size: 1.7cqw; font-weight: 700; letter-spacing: .08em; padding: .5cqw 1.2cqw; border-radius: 1cqw; background: rgb(0 0 0 / .4); z-index: 1; }
+  .tv-live i { width: 1.3cqw; height: 1.3cqw; border-radius: 50%; background: #ef4444; animation: tvBlink 1.2s infinite; }
   @keyframes tvBlink { 50% { opacity: .25; } }
 
+  /* 장면: 광고 */
+  .pr { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 4cqw; overflow: hidden; }
+  .pr small { font-size: 1.8cqw; font-weight: 800; letter-spacing: .25em; opacity: .8; }
+  .pr b { display: block; font-size: 5.4cqw; font-weight: 900; line-height: 1.1; margin: 1cqw 0 1.4cqw; letter-spacing: -0.02em; }
+  .pr span { font-size: 2cqw; opacity: .85; }
+  .pr-orb { width: 17cqw; height: 17cqw; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / .16); box-shadow: 0 0 0 3cqw rgb(255 255 255 / .07), 0 0 0 6cqw rgb(255 255 255 / .04); animation: prFloat 3s ease-in-out infinite; flex: none; }
+  .pr-orb :global(svg) { width: 9cqw; height: 9cqw; }
+  @keyframes prFloat { 50% { transform: translateY(-1.4cqw) rotate(-6deg); } }
+  /* 장면: 뉴스 */
+  .nw { position: absolute; inset: 0; padding: 3cqw 3.4cqw; background: linear-gradient(160deg, #0f1f38, #0a1628); display: grid; align-content: start; gap: 1.4cqw; }
+  .nw-h { display: flex; align-items: center; gap: 1cqw; font-weight: 800; font-size: 2.8cqw; color: #9fd0ff; margin-bottom: .6cqw; }
+  .nw-h :global(svg) { width: 3.2cqw; height: 3.2cqw; }
+  .nw-r { display: grid; grid-template-columns: auto 1fr; gap: 1.6cqw; padding: 1.2cqw 1.4cqw; border-radius: 1cqw; background: rgb(255 255 255 / .05); font-size: 2.1cqw; align-items: center; }
+  .nw-r time { font-weight: 700; color: #fbbf24; font-variant-numeric: tabular-nums; }
+  .nw-r span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* 장면: 행사 */
+  .ev { position: absolute; inset: 0; display: flex; align-items: center; gap: 4cqw; padding: 0 4cqw; background: radial-gradient(ellipse at 80% 30%, #4c1d95, #1e1b4b 70%); }
+  .ev-cal { width: 15cqw; border-radius: 1.6cqw; overflow: hidden; text-align: center; background: #fff; color: #1e1b4b; flex: none; box-shadow: 0 1cqw 3cqw rgb(0 0 0 / .4); }
+  .ev-cal small { display: block; background: #e11d48; color: #fff; font-weight: 800; font-size: 1.9cqw; padding: .6cqw 0; letter-spacing: .15em; }
+  .ev-cal b { display: block; font-size: 4.6cqw; font-weight: 900; padding: 1.2cqw 0; }
+  .ev-t { display: grid; gap: .8cqw; }
+  .ev-t small { font-size: 1.8cqw; font-weight: 800; letter-spacing: .25em; color: #c4b5fd; }
+  .ev-t b { font-size: 4.6cqw; font-weight: 900; }
+  .ev-t span { font-size: 2.1cqw; opacity: .85; }
+  .ev-i { position: absolute; right: 3cqw; bottom: 2cqw; width: 10cqw; height: 10cqw; color: #fbbf24; opacity: .8; animation: prFloat 2.6s ease-in-out infinite; }
+
   .tv-side { display: grid; grid-template-rows: auto 1fr; background: #0a1a30; border-left: 1px solid rgb(255 255 255 / .06); min-width: 0; }
-  .tv-weather { display: flex; align-items: center; gap: 1.6cqw; padding: 2.2cqw; background: linear-gradient(135deg, #1c75bc, #0e4b80); }
-  .tv-sun { width: 6cqw; height: 6cqw; color: #ffd166; animation: tvSpin 18s linear infinite; flex: none; }
-  .tv-weather b { display: block; font-size: 4.4cqw; line-height: 1; }
-  .tv-weather span { font-size: 1.7cqw; color: rgb(255 255 255 / .8); }
+  .tv-weather { display: flex; align-items: center; gap: 1.6cqw; padding: 2cqw; background: linear-gradient(135deg, #1c75bc, #0e4b80); }
+  .tv-sun { width: 5.6cqw; height: 5.6cqw; color: #ffd166; animation: tvSpin 18s linear infinite; flex: none; }
+  .tv-weather b { display: block; font-size: 4.2cqw; line-height: 1; }
+  .tv-weather span { font-size: 1.6cqw; color: rgb(255 255 255 / .8); }
   @keyframes tvSpin { to { transform: rotate(360deg); } }
-  .tv-fx { padding: 1.6cqw 2.2cqw; display: grid; align-content: start; gap: 1.1cqw; font-size: 2cqw; }
-  .tv-fx-h { display: flex; justify-content: space-between; color: rgb(255 255 255 / .55); font-size: 1.7cqw; border-bottom: 1px solid rgb(255 255 255 / .12); padding-bottom: .8cqw; }
+  .tv-fx { padding: 1.4cqw 2cqw; display: grid; align-content: start; gap: 1cqw; font-size: 1.9cqw; }
+  .tv-fx-h { display: flex; justify-content: space-between; color: rgb(255 255 255 / .55); font-size: 1.6cqw; border-bottom: 1px solid rgb(255 255 255 / .12); padding-bottom: .8cqw; }
   .tv-fx-r { display: grid; grid-template-columns: auto 1fr auto; gap: 1cqw; align-items: center; font-variant-numeric: tabular-nums; }
   .tv-fx-r span { color: rgb(255 255 255 / .7); }
   .tv-fx-r b { text-align: right; font-weight: 600; transition: color .4s; }
-  .tv-fx-r i { font-style: normal; font-size: 1.5cqw; color: #f87171; width: 2cqw; text-align: center; }
+  .tv-fx-r i { font-style: normal; font-size: 1.4cqw; color: #f87171; width: 2cqw; text-align: center; }
   .tv-fx-r.down i { color: #60a5fa; }
   .tv-fx-r.flash b { color: #fde68a; }
-
   .tv-ticker { display: flex; align-items: center; background: #f2f6fb; color: #0d2a4a; font-size: 2.1cqw; overflow: hidden; }
   .tv-tag { flex: none; position: relative; z-index: 1; background: #d6403a; color: #fff; font-weight: 700; padding: 1cqw 2cqw; }
   .tv-marq-box { flex: 1; min-width: 0; overflow: hidden; }
   .tv-marq { display: flex; width: max-content; white-space: pre; animation: tvMarq 28s linear infinite; padding-left: 2cqw; }
   @keyframes tvMarq { to { transform: translateX(-50%); } }
 
-  /* ── 세로 키오스크 ── */
-  .ks { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 12cqw 8cqw; text-align: center; background: linear-gradient(180deg, #12365c, #081a2f); color: #fff; }
-  .ks-h { font-size: 10cqw; color: rgb(255 255 255 / .7); }
-  .ks-num { font-size: 26cqw; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1; }
+  /* ③ 엘리베이터 */
+  .el { height: 100%; display: grid; grid-template-rows: auto auto 1fr auto; background: linear-gradient(180deg, #111827, #0b1220); color: #fff; }
+  .el-h { display: flex; justify-content: space-between; padding: 5cqw 6cqw; font-size: 7.5cqw; color: rgb(255 255 255 / .7); background: rgb(255 255 255 / .04); font-variant-numeric: tabular-nums; }
+  .el-floor { display: flex; align-items: center; justify-content: center; gap: 4cqw; padding: 7cqw 0 6cqw; border-bottom: 1px solid rgb(255 255 255 / .08); }
+  .el-floor b { font-size: 34cqw; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: #fbbf24; text-shadow: 0 0 6cqw rgb(251 191 36 / .45); min-width: 2ch; text-align: center; }
+  .el-arrow { font-size: 16cqw; color: #34d399; animation: elArrow 1s ease-in-out infinite; }
+  .el-arrow.down { color: #f87171; animation-name: elArrowD; }
+  .el-arrow.stop { color: rgb(255 255 255 / .3); animation: none; }
+  @keyframes elArrow { 50% { transform: translateY(-3cqw); opacity: .5; } }
+  @keyframes elArrowD { 50% { transform: translateY(3cqw); opacity: .5; } }
+  .el-ads { position: relative; overflow: hidden; }
+  .el-ad { display: grid; place-content: center; justify-items: center; gap: 3cqw; text-align: center; padding: 0 6cqw; }
+  .el-ad-i { width: 24cqw; height: 24cqw; border-radius: 6cqw; display: grid; place-items: center; }
+  .el-ad-i :global(svg) { width: 14cqw; height: 14cqw; }
+  .el-ad b { font-size: 9.5cqw; font-weight: 800; }
+  .el-ad span { font-size: 7cqw; color: rgb(255 255 255 / .75); line-height: 1.35; word-break: keep-all; }
+  .el-f { display: flex; align-items: center; justify-content: center; gap: 2cqw; padding: 4cqw; font-size: 7cqw; color: rgb(255 255 255 / .7); background: rgb(255 255 255 / .04); }
+  .el-f :global(svg) { width: 8cqw; height: 8cqw; color: #ffd166; }
+
+  /* ④ 카페 메뉴판 */
+  .mn { height: 100%; display: grid; grid-template-rows: auto 1fr; background: linear-gradient(160deg, #2b1a10, #1a0f08); color: #fdf6ec; }
+  .mn-h { display: flex; align-items: center; gap: 2cqw; padding: 3cqw 4cqw; font-weight: 900; font-size: 5.4cqw; letter-spacing: .04em; border-bottom: 1px solid rgb(253 246 236 / .15); color: #fcd9a8; }
+  .mn-h :global(svg) { width: 6cqw; height: 6cqw; }
+  .mn-h small { margin-left: auto; font-size: 3.4cqw; letter-spacing: .3em; color: rgb(253 246 236 / .5); }
+  .mn-list { display: grid; align-content: space-evenly; padding: 1cqw 4cqw; }
+  .mn-r { display: flex; justify-content: space-between; align-items: center; font-size: 4.4cqw; padding: 1.2cqw 2cqw; border-radius: 1.6cqw; animation: mnHi calc(var(--n) * 1.4s) infinite; animation-delay: calc(var(--k) * 1.4s); }
+  .mn-r b { font-variant-numeric: tabular-nums; color: #fcd9a8; }
+  .mn-r em { font-style: normal; font-size: 2.6cqw; font-weight: 800; background: #e11d48; color: #fff; border-radius: 1cqw; padding: .3cqw 1.2cqw; margin-left: 2cqw; vertical-align: .4cqw; }
+  @keyframes mnHi { 0%, 18% { background: rgb(252 217 168 / .16); } 22%, 100% { background: transparent; } }
+
+  /* ⑤ 번호표 키오스크 */
+  .ks { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; text-align: center; background: linear-gradient(180deg, #12365c, #081a2f); color: #fff; }
+  .ks-h { font-size: 11cqw; color: rgb(255 255 255 / .7); }
+  .ks-num { font-size: 27cqw; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; line-height: 1; }
   .ks-num.flash { animation: ksFlash .9s ease 2; }
   @keyframes ksFlash { 50% { color: #fde68a; transform: scale(1.06); } }
-  .ks-to { font-size: 9.5cqw; color: rgb(255 255 255 / .85); }
-  .ks-to b { color: #5fb0f0; font-size: 13cqw; }
-  .ks-desks { width: 100%; display: grid; gap: 4cqw; font-size: 9cqw; font-variant-numeric: tabular-nums; }
-  .ks-desks span { display: flex; justify-content: space-between; align-items: center; padding: 3cqw 5cqw; border-radius: 4cqw; background: rgb(255 255 255 / .06); }
-  .ks-desks span.on { background: #1c75bc; }
-  .ks-desks i { font-style: normal; font-weight: 700; color: rgb(255 255 255 / .6); }
-  .ks-wait { font-size: 9cqw; color: rgb(255 255 255 / .7); }
+  .ks-to { font-size: 11cqw; color: rgb(255 255 255 / .85); }
+  .ks-to b { color: #5fb0f0; font-size: 15cqw; }
+  .ks-wait { font-size: 10cqw; color: rgb(255 255 255 / .7); }
   .ks-wait b { color: #fff; }
 
-  /* ── 상태 카드 ── */
-  .sg-status { position: absolute; left: 4%; bottom: -2%; padding: 12px 16px; border-radius: 12px; background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .18); backdrop-filter: blur(8px); color: #fff; font-size: 13px; font-weight: 600; display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; }
+  /* 상태 카드 */
+  .sg-status { position: absolute; left: 0; bottom: -6%; padding: 10px 14px; border-radius: 12px; background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .18); backdrop-filter: blur(8px); color: #fff; font-size: 13px; font-weight: 600; display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; }
   .sg-status small { grid-column: 2; font-weight: 400; color: rgb(255 255 255 / .7); font-size: 11.5px; }
   .sg-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; animation: sgPulse 2s infinite; }
   @keyframes sgPulse { 0% { box-shadow: 0 0 0 0 rgb(52 211 153 / .6); } 70% { box-shadow: 0 0 0 8px rgb(52 211 153 / 0); } 100% { box-shadow: 0 0 0 0 rgb(52 211 153 / 0); } }
 
-  @media (max-width: 900px) { .sg { width: 86%; right: -18%; opacity: .35; } .sg-status { display: none; } }
+  @media (max-width: 900px) { .sg { width: 90%; right: -22%; opacity: .35; } .sg-status { display: none; } }
   /* 동작 줄이기: 첫 장면 고정 · 흐름 정지 */
   @media (prefers-reduced-motion: reduce) {
-    .tv-scene, .tv-img, .tv-live i, .tv-sun, .tv-marq, .sg-dot, .ks-num.flash { animation: none; }
-    .tv-scene:first-child { opacity: 1; }
+    .sc, .bb.on .bb-t b, .bb-led::after, .pr-orb, .ev-i, .tv-live i, .tv-sun, .tv-marq, .el-arrow, .mn-r, .sg-dot, .ks-num.flash { animation: none; }
   }
 </style>
 
 <script>
   /**
-   * 화면 속 살아 있는 값: 실제 시계·날짜(1초) · 환율 오르내림(3.5초) · 번호표 넘김(4.5초).
+   * 화면 속 살아 있는 값: 실제 시계·날짜(로비·엘리베이터) · 환율 오르내림 · 번호표 넘김 · 엘리베이터 층 이동.
    * 페이지 이동(View Transitions)마다 다시 붙고 이전 타이머는 정리한다. 동작 줄이기면 시계만 맞추고 끝.
    */
   let timers: number[] = [];
@@ -201,16 +355,30 @@ const SCENE_SEC = 4;
 
     const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
     const pad = (n: number) => String(n).padStart(2, '0');
-    const clockEl = root.querySelector<HTMLElement>('[data-sg-clock]');
+    const clockEls = [...root.querySelectorAll<HTMLElement>('[data-sg-clock], [data-sg-clock2]')];
     const dateEl = root.querySelector<HTMLElement>('[data-sg-date]');
     const tickClock = () => {
       const d = new Date();
-      if (clockEl) clockEl.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      clockEls.forEach((el) => (el.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}`));
       if (dateEl) dateEl.textContent = `${pad(d.getMonth() + 1)}.${pad(d.getDate())} (${DAYS[d.getDay()]})`;
     };
     tickClock();
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     timers.push(window.setInterval(tickClock, 1000));
+
+    // 장면 회전: 화면(컨테이너)마다 자기 간격으로 다음 장면에 .on
+    root.querySelectorAll<HTMLElement>('[data-sg-rot]').forEach((box) => {
+      const scenes = [...box.querySelectorAll<HTMLElement>(':scope > .sc')];
+      if (scenes.length < 2) return;
+      let cur = 0;
+      timers.push(
+        window.setInterval(() => {
+          scenes[cur].classList.remove('on');
+          cur = (cur + 1) % scenes.length;
+          scenes[cur].classList.add('on');
+        }, Number(box.dataset.sgRot) || 3500)
+      );
+    });
 
     // 환율: 한 번에 한 줄을 기준값 ±0.4% 안에서 바꾸고 방향 표시 + 잠깐 강조
     const rows = [...root.querySelectorAll<HTMLElement>('[data-sg-rate]')];
@@ -231,34 +399,56 @@ const SCENE_SEC = 4;
         if (dir) dir.textContent = down ? '▼' : '▲';
         row.classList.add('flash');
         window.setTimeout(() => row.classList.remove('flash'), 700);
-      }, 3500)
+      }, 3000)
     );
 
-    // 번호표: 다음 번호를 1~3번 창구에 차례로 배정 · 대기 인원 2~6명
+    // 번호표: 다음 번호를 1~3번 창구에 차례로 · 대기 인원 2~6명
     const numEl = root.querySelector<HTMLElement>('[data-sg-num]');
     const deskEl = root.querySelector<HTMLElement>('[data-sg-desk]');
     const waitEl = root.querySelector<HTMLElement>('[data-sg-wait]');
-    const deskRows = [...root.querySelectorAll<HTMLElement>('.ks-desks span')];
     let num = 127;
     let desk = 3;
     timers.push(
       window.setInterval(() => {
         num += 1;
         desk = (desk % 3) + 1;
-        const label = String(num).padStart(4, '0');
         if (numEl) {
-          numEl.textContent = label;
+          numEl.textContent = String(num).padStart(4, '0');
           numEl.classList.remove('flash');
           void numEl.offsetWidth; // 애니메이션 다시 시작
           numEl.classList.add('flash');
         }
         if (deskEl) deskEl.textContent = String(desk);
         if (waitEl) waitEl.textContent = String(2 + Math.floor(Math.random() * 5));
-        deskRows.forEach((el, i) => {
-          el.classList.toggle('on', i === desk - 1);
-          if (i === desk - 1) el.lastChild!.textContent = label;
-        });
-      }, 4500)
+      }, 4200)
+    );
+
+    // 엘리베이터: 1층 ↔ 최고층 사이를 한 층씩 · 양 끝에서 잠깐 멈춤(문 열림)
+    const elev = root.querySelector<HTMLElement>('[data-sg-elev]');
+    const floorEl = root.querySelector<HTMLElement>('[data-sg-floor]');
+    const arrowEl = root.querySelector<HTMLElement>('[data-sg-arrow]');
+    const top = Number(elev?.dataset.top) || 15;
+    let floor = 1;
+    let dir = 1;
+    let wait = 2; // 남은 정지 틱
+    timers.push(
+      window.setInterval(() => {
+        if (!floorEl || !arrowEl) return;
+        if (wait > 0) {
+          wait -= 1;
+          arrowEl.className = 'el-arrow stop';
+          return;
+        }
+        floor += dir;
+        if (floor >= top || floor <= 1) {
+          floor = Math.max(1, Math.min(top, floor));
+          dir = -dir;
+          wait = 3;
+        }
+        floorEl.textContent = String(floor);
+        arrowEl.textContent = dir > 0 ? '▲' : '▼';
+        arrowEl.className = `el-arrow${dir > 0 ? '' : ' down'}`;
+      }, 650)
     );
   }
 

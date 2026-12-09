@@ -11,9 +11,6 @@
  *   2026-12-09 사용자: 실사 사진 대신 모든 장을 그림(움직이는 화면)으로 — 'photo' 는 남겨 두되 지금은 안 쓴다.
  */
 import type { ImageMetadata } from 'astro';
-import factoryInterior from '~/assets/images/factory-interior.jpg';
-import plantStructure from '~/assets/images/plant-structure.jpg';
-import machinery from '~/assets/images/machinery.jpg';
 import feedPlant from '~/assets/images/feed-plant.jpg';
 
 export interface HeroSlide {
@@ -78,11 +75,56 @@ export const heroSlides: HeroSlide[] = [
  * 실제 고객 화면이 아니라 "이런 화면을 운영한다"는 예시 — 숫자·문구는 표본이다.
  * ─────────────────────────────────────────────────────────── */
 
-/** 메인 화면 영상 영역에 차례로 나오는 장면(사진 + 자막) */
-export const signageMedia: { image: ImageMetadata; title: string; sub: string }[] = [
-  { image: factoryInterior, title: '스마트 생산 라인 견학 안내', sub: '매주 목요일 14:00 · 1층 안내데스크' },
-  { image: plantStructure, title: '무재해 365일 달성', sub: '안전이 최고의 품질입니다' },
-  { image: machinery, title: '신규 설비 가동 시작', sub: '2라인 자동화 증설 완료' },
+/*
+ * 2026-12-09 사용자: "공장 화면만 있다 → 엘리베이터 DID·광고판 등 더 다양하게, 콘텐츠 더 많게"
+ * → 화면 5대(LED 광고판 · 로비 메인 · 엘리베이터 · 카페 메뉴판 · 번호표 키오스크), 콘텐츠는 사진 없이 화면 안에서 그린다.
+ */
+
+/** LED 광고판(가로로 긴 화면) — 차례로 바뀌는 광고. bg = 바탕 그라데이션 두 색 */
+export const signageBillboard: { kicker: string; title: string; sub: string; bg: [string, string]; icon: string }[] = [
+  { kicker: 'WINTER SALE', title: '최대 50% 할인', sub: '12.01 – 12.31 · 전 매장', bg: ['#e11d48', '#f97316'], icon: 'tabler:discount' },
+  { kicker: 'NEW ARRIVAL', title: '스마트 커피머신 X2', sub: '1층 쇼룸에서 직접 체험하세요', bg: ['#0f766e', '#22d3ee'], icon: 'tabler:coffee' },
+  { kicker: 'CHRISTMAS MARKET', title: '12.24 크리스마스 마켓', sub: '광장 특설무대 · 17:00 점등식', bg: ['#166534', '#dc2626'], icon: 'tabler:christmas-tree' },
+];
+
+/** 로비 메인 화면 장면 — kind 에 따라 모양이 다르다(SignageScreen.astro) */
+export type SignageScene =
+  | { kind: 'promo'; kicker: string; title: string; sub: string; bg: [string, string]; icon: string }
+  | { kind: 'news'; title: string; items: { time: string; text: string }[] }
+  | { kind: 'event'; date: string; day: string; title: string; place: string; icon: string };
+export const signageScenes: SignageScene[] = [
+  { kind: 'promo', kicker: 'BRAND', title: '더 가볍게,\n더 빠르게', sub: '넥스트 스마트 오피스 솔루션', bg: ['#1c75bc', '#7c3aed'], icon: 'tabler:rocket' },
+  {
+    kind: 'news',
+    title: '오늘의 뉴스',
+    items: [
+      { time: '14:20', text: '수도권 첫 한파주의보… 내일 아침 영하 9도' },
+      { time: '13:05', text: '연말 귀성 교통 대책 발표, 임시 열차 증편' },
+      { time: '11:40', text: '스마트 공장 보급 사업 2차 공모 시작' },
+    ],
+  },
+  { kind: 'event', date: '12.20', day: 'FRI', title: '임직원 송년회', place: '18:30 · 3층 대강당', icon: 'tabler:confetti' },
+  { kind: 'promo', kicker: 'HEALTH', title: '사내 독감 예방접종', sub: '12.11 – 12.13 · 3F 메디컬센터', bg: ['#0891b2', '#10b981'], icon: 'tabler:vaccine' },
+];
+
+/** 엘리베이터 DID — 건물 이름 · 최고층 · 아래 광고 칸(차례로) */
+export const signageElevator = {
+  building: '넥스트 타워',
+  topFloor: 15,
+  ads: [
+    { title: 'B1 푸드코트', sub: '오늘의 메뉴 김치찌개 7,000원', icon: 'tabler:tools-kitchen-2', color: '#f59e0b' },
+    { title: '3F 메디컬센터', sub: '건강검진 예약 접수 중', icon: 'tabler:stethoscope', color: '#10b981' },
+    { title: '주차 안내', sub: '방문 차량 2시간 무료', icon: 'tabler:parking', color: '#3b82f6' },
+  ],
+};
+
+/** 카페 메뉴판 — best = 추천 표시 */
+export const signageMenu: { name: string; price: string; best?: boolean }[] = [
+  { name: '아메리카노', price: '4,000' },
+  { name: '카페라떼', price: '4,500', best: true },
+  { name: '바닐라라떼', price: '5,000' },
+  { name: '유자차', price: '4,500' },
+  { name: '딸기 스무디', price: '5,500', best: true },
 ];
 
 /** 오른쪽 환율 위젯 기준값(화면에서 몇 초마다 조금씩 오르내린다) */

@@ -21,6 +21,8 @@ import '@fontsource-variable/inter';
 
 <style is:inline>
   :root {
+    /* 브라우저 기본 색(스크롤바·입력칸)과 강제 다크 판단 기준 = 사이트가 고른 테마(Layout.astro color-scheme 메타와 짝) */
+    color-scheme: light;
     /* 본문·메뉴: 한글 가독성을 위한 Pretendard 우선, 라틴/숫자는 Inter 폴백 (tailwind.css 에서 @import) */
     --aw-font-sans: 'Pretendard Variable', 'Inter Variable';
     --aw-font-serif: 'Pretendard Variable', 'Inter Variable';
@@ -53,6 +55,7 @@ import '@fontsource-variable/inter';
   }
 
   .dark {
+    color-scheme: dark;
     --aw-font-sans: 'Pretendard Variable', 'Inter Variable';
     --aw-font-serif: 'Pretendard Variable', 'Inter Variable';
     /* 제목도 본문·메뉴와 같은 Pretendard(2026-12-09 사용자 — 명조 제목이 어울리지 않아 통일). 굵기로만 위계를 준다 */

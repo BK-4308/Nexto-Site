@@ -37,6 +37,15 @@ const { language, textDirection } = I18N;
     <!-- 모바일 브라우저 크롬 색상(브랜드 블루 / 다크 배경) -->
     <meta name="theme-color" content="#1C75BC" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#050d17" media="(prefers-color-scheme: dark)" />
+    <!--
+      강제 다크 차단(2026-12-09): 이 사이트는 자체 라이트/다크 모드가 있다.
+      Dark Reader 같은 확장이나 브라우저 자동 다크가 페이지를 또 칠하면 라이트인데 화면이 회색이 되고,
+      다크에서도 그라데이션 글자·색 타일이 사라진다(사용자 크롬에서 실제 발생).
+      - darkreader-lock : Dark Reader 가 이 사이트에서 스스로 꺼짐
+      - color-scheme    : 브라우저에 "두 테마를 직접 지원"한다고 알림(크롬 자동 다크 제외 조건)
+    -->
+    <meta name="darkreader-lock" />
+    <meta name="color-scheme" content="light dark" />
     <CustomStyles />
     <ApplyColorMode />
     <Metadata {...metadata} />

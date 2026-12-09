@@ -1,9 +1,31 @@
 ---
-// 넥스투 워드마크 로고 — 로고의 "T"를 브랜드 블루로 강조
+/**
+ * 넥스투 워드마크 로고 + 슬로건(2026-12-09 사용자 요청)
+ * - 워드마크: "NEX" + 브랜드 블루 "T" + "O"
+ * - 아래 작은 슬로건 "WE ARE ALWAYS NEXT TO YOU" — 로고 이름의 뿌리인 NEXT TO 중
+ *   "NEXT" 의 "NEX" 와 "TO" 의 "T" 만 워드마크와 같은 색(NEX = 제목색 · T = 브랜드 블루)으로 강조.
+ * - 스크린 리더는 슬로건을 한 문장으로 읽는다(aria-label · 조각 span 은 숨김).
+ */
+import { COMPANY } from '~/data/company';
 ---
 
-<span
-  class="self-center ml-2 rtl:ml-0 rtl:mr-2 text-2xl md:text-xl font-extrabold tracking-tight text-gray-900 whitespace-nowrap dark:text-white"
->
-  NEX<span class="text-primary">T</span>O
+<span class="logo self-center ml-2 rtl:ml-0 rtl:mr-2 whitespace-nowrap">
+  <span class="logo-mark text-gray-900 dark:text-white">NEX<span class="text-primary">T</span>O</span>
+  <span class="logo-tag" aria-label={COMPANY.slogan}>
+    <span aria-hidden="true"
+      >WE ARE ALWAYS <b class="logo-nex">NEX</b>T <b class="logo-t">T</b>O YOU</span
+    >
+  </span>
 </span>
+
+<style>
+  .logo { display: inline-flex; flex-direction: column; line-height: 1; }
+  .logo-mark { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+  .logo-tag { margin-top: 5px; font-size: 8.5px; font-weight: 500; letter-spacing: 0.12em; color: rgb(16 16 16 / 0.45); }
+  :global(.dark) .logo-tag { color: rgb(229 236 246 / 0.55); }
+  /* 강조 글자: 굵게 + 워드마크와 같은 색 */
+  .logo-tag b { font-weight: 800; }
+  .logo-nex { color: rgb(17 24 39); }
+  :global(.dark) .logo-nex { color: #fff; }
+  .logo-t { color: var(--aw-color-primary); }
+</style>

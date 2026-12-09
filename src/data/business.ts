@@ -11,7 +11,6 @@
  * - 카드 사진(`image`)이 없는 분야는 아이콘 그림으로 대신한다 → 실제 사진이 생기면 image 만 넣으면 된다.
  */
 import type { ImageMetadata } from 'astro';
-import factoryMachines from '~/assets/images/factory-machines.jpg';
 
 /** 상세 페이지의 기능 한 칸 */
 export interface BusinessFeature {
@@ -79,8 +78,8 @@ export const businessAreas: BusinessArea[] = [
     title: '산업 자동화',
     label: 'Industrial Automation',
     icon: 'tabler:building-factory-2',
-    image: factoryMachines,
-    tone: ['#33475b', '#6b7d8f'],
+    // 사진 대신 아이콘 그림(다른 분야와 통일 — 2026-12-09 사용자) · 청록 = 산업·공정 느낌
+    tone: ['#0b4f5c', '#14919b'],
     summary:
       '사료공장·하수처리장·소각장·일반 공장의 공정 제어와 생산 관리(MES)를 설계·구축하고 운영까지 함께합니다.',
     keywords: ['공정 제어', 'MES', '스마트 팩토리', 'AI'],

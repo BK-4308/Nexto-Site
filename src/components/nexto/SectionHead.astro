@@ -1,0 +1,29 @@
+---
+/**
+ * 구역 머리(가운데 정렬) — 작은 영문 라벨 + 제목 + 한 줄 설명.
+ * 구축 사례(CaseCards) · 솔루션(SolutionCards) 등 nexto 카드 구역이 같이 쓴다(모양을 한 곳에서 관리).
+ *
+ * @prop tagline  제목 위 작은 라벨(대문자·자간)
+ * @prop title    제목(크기 = nx-title 공통 기준)
+ * @prop subtitle 설명(선택)
+ */
+export interface Props {
+  tagline?: string;
+  title: string;
+  subtitle?: string;
+}
+const { tagline, title, subtitle } = Astro.props;
+---
+
+<div class="sh">
+  {tagline && <p class="sh-tag">{tagline}</p>}
+  <h2 class="sh-title nx-title">{title}</h2>
+  {subtitle && <p class="sh-sub">{subtitle}</p>}
+</div>
+
+<style>
+  .sh { text-align: center; max-width: 680px; margin: 0 auto; }
+  .sh-tag { font-size: 12px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--aw-color-primary); }
+  .sh-title { margin-top: 8px; font-family: var(--aw-font-heading); font-weight: 800; letter-spacing: -0.015em; color: var(--aw-color-text-heading); word-break: keep-all; }
+  .sh-sub { margin-top: 10px; color: var(--aw-color-text-muted); font-size: 16px; word-break: keep-all; }
+</style>

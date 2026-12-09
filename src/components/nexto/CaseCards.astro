@@ -9,6 +9,7 @@
  * @prop id / tagline / title / subtitle  구역 머리(가운데 정렬)
  */
 import { Icon } from 'astro-icon/components';
+import SectionHead from '~/components/nexto/SectionHead.astro';
 import { automationCases } from '~/data/automation';
 import { businessAreas } from '~/data/business';
 
@@ -31,11 +32,7 @@ const split = (t: string) => {
 
 <section class="cc" id={id}>
   <div class="mx-auto max-w-7xl px-6 lg:px-8 nx-sec-y">
-    <div class="cc-head">
-      <p class="cc-tag">{tagline}</p>
-      <h2 class="cc-title">{title}</h2>
-      {subtitle && <p class="cc-sub">{subtitle}</p>}
-    </div>
+    <SectionHead tagline={tagline} title={title} subtitle={subtitle} />
 
     <div class="cc-grid">
       {
@@ -83,10 +80,6 @@ const split = (t: string) => {
   /* 라이트: 옅은 회청 바탕 위 흰 카드(구분) · 다크: 페이지 바탕 */
   .cc { background: #f3f6fa; }
   :global(.dark) .cc { background: var(--aw-color-bg-page); }
-  .cc-head { text-align: center; max-width: 680px; margin: 0 auto; }
-  .cc-tag { font-size: 12px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--aw-color-primary); }
-  .cc-title { margin-top: 8px; font-family: var(--aw-font-heading); font-weight: 800; font-size: clamp(24px, 2.2vw, 30px); letter-spacing: -0.015em; color: var(--aw-color-text-heading); word-break: keep-all; }
-  .cc-sub { margin-top: 10px; color: var(--aw-color-text-muted); font-size: 16px; word-break: keep-all; }
 
   .cc-grid { margin-top: 36px; display: grid; gap: 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   @media (max-width: 768px) { .cc-grid { grid-template-columns: 1fr; } }

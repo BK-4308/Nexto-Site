@@ -11,6 +11,9 @@
 import type { ImageMetadata } from 'astro';
 import automationLine from '~/assets/images/automation-line.jpg';
 import industrialPipes from '~/assets/images/industrial-pipes.jpg';
+import factoryInterior from '~/assets/images/factory-interior.jpg';
+import plantStructure from '~/assets/images/plant-structure.jpg';
+import machinery from '~/assets/images/machinery.jpg';
 
 export interface HeroSlide {
   /** 진행 막대에 보이는 짧은 이름 */
@@ -71,4 +74,31 @@ export const heroSlides: HeroSlide[] = [
     cta: { text: 'RemoteSupport 자세히', href: '/business/remote-support' },
     visual: 'remote',
   },
+];
+
+/* ───────────────────────────────────────────────────────────
+ * 히어로 "디지털 사이니지" 장의 화면 속 예시 콘텐츠(SignageScreen.astro)
+ * 실제 고객 화면이 아니라 "이런 화면을 운영한다"는 예시 — 숫자·문구는 표본이다.
+ * ─────────────────────────────────────────────────────────── */
+
+/** 메인 화면 영상 영역에 차례로 나오는 장면(사진 + 자막) */
+export const signageMedia: { image: ImageMetadata; title: string; sub: string }[] = [
+  { image: factoryInterior, title: '스마트 생산 라인 견학 안내', sub: '매주 목요일 14:00 · 1층 안내데스크' },
+  { image: plantStructure, title: '무재해 365일 달성', sub: '안전이 최고의 품질입니다' },
+  { image: machinery, title: '신규 설비 가동 시작', sub: '2라인 자동화 증설 완료' },
+];
+
+/** 오른쪽 환율 위젯 기준값(화면에서 몇 초마다 조금씩 오르내린다) */
+export const signageRates: { code: string; base: number }[] = [
+  { code: 'USD', base: 1382.5 },
+  { code: 'JPY', base: 921.3 },
+  { code: 'EUR', base: 1498.2 },
+  { code: 'CNY', base: 190.4 },
+];
+
+/** 아래 흐르는 공지 */
+export const signageTicker = [
+  '12월 정기 점검: 12/20(토) 02:00~04:00 일부 화면 송출 중단',
+  '방문 고객 주차 2시간 무료 · 안내데스크에서 등록',
+  '사내 안전교육 이수율 98% — 감사합니다',
 ];

@@ -16,6 +16,7 @@ import { Image } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
 import { heroSlides, HERO_INTERVAL_MS } from '~/data/hero';
 import Slogan from '~/components/nexto/Slogan.astro';
+import SignageScreen from '~/components/nexto/SignageScreen.astro';
 import { COMPANY } from '~/data/company';
 ---
 
@@ -48,26 +49,7 @@ import { COMPANY } from '~/data/company';
 
             {s.visual === 'signage' && (
               <div class="hs-art hs-art-sig" aria-hidden="true">
-                <div class="sig-wall">
-                  <div class="sig-screen sig-main">
-                    <div class="sig-strip">
-                      <div class="sig-card sig-c1"><span>오늘의 안내</span><b>본점 로비 · 10:00 고객 설명회</b></div>
-                      <div class="sig-card sig-c2"><span>환율 · 금리</span><b>USD 1,382.50 ▲ · 예금 3.10%</b></div>
-                      <div class="sig-card sig-c3"><span>프로모션</span><b>신메뉴 출시 · 전 지점 동시</b></div>
-                    </div>
-                  </div>
-                  <div class="sig-screen sig-kiosk">
-                    <div class="sig-kiosk-in">
-                      <span class="sig-clock">14:20</span>
-                      <span class="sig-temp">맑음 12°</span>
-                      <span class="sig-bars"><i /><i /><i /><i /></span>
-                    </div>
-                  </div>
-                  <div class="sig-status">
-                    <span class="sig-dot" /> 단말 24대 · 정상 24
-                    <small>예약 송출 3건 진행 중</small>
-                  </div>
-                </div>
+                <SignageScreen />
               </div>
             )}
 
@@ -210,7 +192,7 @@ import { COMPANY } from '~/data/company';
   .hs-pause[aria-pressed='true'] .hs-i-play { display: block; }
   .hs-pause[aria-pressed='true'] .hs-i-pause { display: none; }
 
-  /* ── 사이니지 그림 ── */
+  /* ── 사이니지·원격 공통 바탕(사이니지 화면 자체는 SignageScreen.astro) ── */
   .hs-art { position: absolute; inset: 0; }
   .hs-art-sig, .hs-art-rem {
     background: radial-gradient(ellipse at 75% 40%, #1d5d93 0%, #0e2f52 45%, #0a1f36 80%);
@@ -220,27 +202,6 @@ import { COMPANY } from '~/data/company';
     background-image: linear-gradient(rgb(255 255 255 / .12) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .12) 1px, transparent 1px);
     background-size: 44px 44px; mask-image: radial-gradient(ellipse at 70% 50%, #000 20%, transparent 75%);
   }
-  .sig-wall { position: absolute; right: 6%; top: 50%; transform: translateY(-58%); width: min(46%, 560px); aspect-ratio: 16 / 11; }
-  .sig-screen { position: absolute; border-radius: 10px; background: #071628; border: 6px solid #1b2d42; box-shadow: 0 30px 60px rgb(0 0 0 / .45); overflow: hidden; }
-  .sig-main { left: 0; top: 0; width: 74%; aspect-ratio: 16 / 9; }
-  .sig-strip { display: flex; width: 300%; height: 100%; animation: sigSlide 9s infinite; }
-  .sig-card { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: 7% 8%; }
-  .sig-card span { font-size: 12px; letter-spacing: .1em; color: rgb(255 255 255 / .7); }
-  .sig-card b { font-size: clamp(14px, 1.5vw, 20px); font-weight: 700; }
-  .sig-c1 { background: linear-gradient(135deg, #1c75bc, #0d4f86); }
-  .sig-c2 { background: linear-gradient(135deg, #0f766e, #0b4f4a); }
-  .sig-c3 { background: linear-gradient(135deg, #b45309, #7c2d12); }
-  @keyframes sigSlide { 0%, 28% { transform: translateX(0); } 33%, 61% { transform: translateX(-33.333%); } 66%, 94% { transform: translateX(-66.666%); } 100% { transform: translateX(0); } }
-  .sig-kiosk { right: 0; top: 12%; width: 22%; aspect-ratio: 9 / 16; }
-  .sig-kiosk-in { height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 14% 12%; background: linear-gradient(180deg, #13385e, #0a1f36); }
-  .sig-clock { font-size: clamp(16px, 1.6vw, 22px); font-weight: 700; font-variant-numeric: tabular-nums; }
-  .sig-temp { font-size: 11px; color: rgb(255 255 255 / .75); }
-  .sig-bars { display: flex; align-items: flex-end; gap: 4px; height: 38%; }
-  .sig-bars i { flex: 1; background: #9fd0ff; border-radius: 2px; animation: sigBar 2.4s ease-in-out infinite; }
-  .sig-bars i:nth-child(2) { animation-delay: .3s; } .sig-bars i:nth-child(3) { animation-delay: .6s; } .sig-bars i:nth-child(4) { animation-delay: .9s; }
-  @keyframes sigBar { 0%, 100% { height: 30%; } 50% { height: 95%; } }
-  .sig-status { position: absolute; left: 6%; bottom: 0; padding: 12px 16px; border-radius: 12px; background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .18); backdrop-filter: blur(8px); font-size: 13px; font-weight: 600; display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; }
-  .sig-status small { grid-column: 2; font-weight: 400; color: rgb(255 255 255 / .7); font-size: 11.5px; }
   .sig-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 0 rgb(52 211 153 / .6); animation: sigPulse 2s infinite; display: inline-block; }
   @keyframes sigPulse { 0% { box-shadow: 0 0 0 0 rgb(52 211 153 / .6); } 70% { box-shadow: 0 0 0 8px rgb(52 211 153 / 0); } 100% { box-shadow: 0 0 0 0 rgb(52 211 153 / 0); } }
 
@@ -263,7 +224,7 @@ import { COMPANY } from '~/data/company';
 
   /* 좁은 화면: 그림은 글 뒤로 옅게, 진행 막대는 이름 숨김 */
   @media (max-width: 900px) {
-    .sig-wall, .rem-svg { width: 78%; right: -14%; opacity: .35; }
+    .rem-svg { width: 78%; right: -14%; opacity: .35; }
     .rem-badge { display: none; }
     .hs-content { padding-bottom: 120px; }
     .hs-tab-t { display: none; }
@@ -273,7 +234,7 @@ import { COMPANY } from '~/data/company';
   /* 동작 줄이기: 애니메이션 끔(자동 넘김은 스크립트가 끔) */
   @media (prefers-reduced-motion: reduce) {
     .hs-slide, .hs-slide.is-active { transition: none; }
-    .hs-slide.is-active .hs-bg, .hs-slide.is-active .hs-anim, .sig-strip, .sig-bars i, .sig-dot, .rem-links path, .rem-cursor, .rem-node rect { animation: none; }
+    .hs-slide.is-active .hs-bg, .hs-slide.is-active .hs-anim, .sig-dot, .rem-links path, .rem-cursor, .rem-node rect { animation: none; }
   }
 </style>
 

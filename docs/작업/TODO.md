@@ -18,7 +18,7 @@
 - [x] (Claude) 적용 분야에 **하수처리장 · 소각장** 추가(사용자 사업 분야)
 - [x] (Claude) SEO — canonical `https://nexto.co.kr` · robots Sitemap 줄 · JSON-LD(Organization · WebSite · BreadcrumbList · Service · SoftwareApplication) · 구글/네이버 소유 확인 자리
 - [x] (Claude) 검증 — 빌드 15페이지 · `astro check` 0 오류 · 7페이지 × 데스크톱/모바일 캡처(가로 넘침 0 · 콘솔 오류 0)
-- [x] (Claude) 디자인 시안 3종 → **사용자 B안 선택**(2026-12-09) · 제목 Noto Serif KR · 메뉴·본문 Pretendard · **홈 히어로 슬라이더(움직임)** · 사진 카드 · 남색 지표 띠 — 설계 03 §0
+- [x] (Claude) 디자인 시안 3종 → **사용자 B안 선택**(2026-12-09) · 제목·메뉴·본문 모두 Pretendard(제목 명조→고딕 12-09) · 다크 바탕 더 어둡게(--nx-dark-* 토큰) · **홈 히어로 슬라이더(움직임)** · 사진 카드 · 남색 지표 띠 — 설계 03 §0
       · 글꼴 변수 따옴표 버그 수정(그동안 시스템 글꼴) · 제목 keep-all · 검증: 빌드 15 · check 0 · 자동 넘김 확인 · 가로 넘침 0 · 콘솔 오류 0
 - [ ] (사용자) 완성본 검토 — 디자인(B안 적용본) · 문구(특히 DID · RemoteSupport 소개) · 반려동물 카드 노출 여부 · 소식 글 2건(샘플) 유지 여부
 - [ ] (사용자) 실제 현장 사진(있으면) — 사료공장 · 제어반 · 사이니지 설치 · 제품 화면 → 카드·히어로 교체

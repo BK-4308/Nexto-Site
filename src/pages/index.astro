@@ -6,7 +6,6 @@ import HeroSlider from '~/components/nexto/HeroSlider.astro';
 import StatsBand from '~/components/nexto/StatsBand.astro';
 import BusinessAreas from '~/components/nexto/BusinessAreas.astro';
 import Content from '~/components/widgets/Content.astro';
-import BlogLatestPosts from '~/components/widgets/BlogLatestPosts.astro';
 import CallToAction from '~/components/widgets/CallToAction.astro';
 import { automationCases } from '~/data/automation';
 
@@ -71,8 +70,9 @@ const metadata = {
     items={automationCases}
   />
 
-  <!-- 최신 소식 ******************** -->
-  <BlogLatestPosts title="넥스투의 새로운 소식" information={`넥스투의 사업과 제품 소식을 전합니다.`} />
+  <!-- 최신 소식: 2026-12-09 사용자 요청으로 홈에서 뺌(실제 소식이 쌓이면 다시 넣는다)
+       되살리기 = import BlogLatestPosts from '~/components/widgets/BlogLatestPosts.astro' 후
+       <BlogLatestPosts title="넥스투의 새로운 소식" information="넥스투의 사업과 제품 소식을 전합니다." /> -->
 
   <!-- CTA ************************** -->
   <CallToAction

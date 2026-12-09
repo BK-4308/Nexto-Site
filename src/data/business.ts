@@ -48,6 +48,11 @@ export interface BusinessArea {
   label: string;
   /** tabler 아이콘 */
   icon: string;
+  /**
+   * 카드 그림의 작은 보조 아이콘 3개(큰 아이콘 둘레를 도는 위성) — 분야 성격을 보여 주는 기능 아이콘.
+   * 2026-12-09 사용자 "아이콘이 큰 네모에 비해 너무 빈약" → 유리 원판 + 고리 + 위성으로 그림을 채운다.
+   */
+  artIcons: [string, string, string];
   /** 카드 사진(없으면 아이콘 그림) */
   image?: ImageMetadata;
   /** 카드 그림 색(사진 없을 때 그라디언트 두 색) */
@@ -56,7 +61,7 @@ export interface BusinessArea {
   summary: string;
   /** 카드 하단 키워드 */
   keywords: string[];
-  /** 진행 상태 — 'soon' 이면 카드가 "준비 중" 표시 + 링크 없음 */
+  /** 진행 상태 — 'soon' 이면 카드가 "준비 중" 표시 + 링크 없음("자세히 보기"는 모양만 같게 보임) */
   status: 'live' | 'soon';
   /** 상세 방식(위 파일 주석 참조) */
   detail: 'page' | 'services' | 'none';
@@ -78,6 +83,7 @@ export const businessAreas: BusinessArea[] = [
     title: '산업 자동화',
     label: 'Industrial Automation',
     icon: 'tabler:building-factory-2',
+    artIcons: ['tabler:gauge', 'tabler:chart-histogram', 'tabler:robot'],
     // 사진 대신 아이콘 그림(다른 분야와 통일 — 2026-12-09 사용자) · 청록 = 산업·공정 느낌
     tone: ['#0b4f5c', '#14919b'],
     summary:
@@ -91,6 +97,7 @@ export const businessAreas: BusinessArea[] = [
     title: '디지털 사이니지 (DID)',
     label: 'Digital Information Display',
     icon: 'tabler:device-tv',
+    artIcons: ['tabler:calendar-time', 'tabler:photo', 'tabler:broadcast'],
     tone: ['#0d4f86', '#2b8fd6'],
     summary: '중앙 웹 CMS 에서 여러 곳의 디스플레이에 콘텐츠를 배포·예약하고, 단말 상태를 한 화면에서 관제합니다.',
     keywords: ['웹 CMS', '원격 배포', '스케줄', '단말 관제'],
@@ -146,6 +153,7 @@ export const businessAreas: BusinessArea[] = [
     title: '원격 지원 RemoteSupport',
     label: 'Remote Access & Support',
     icon: 'tabler:device-desktop-share',
+    artIcons: ['tabler:shield-lock', 'tabler:file-arrow-right', 'tabler:terminal-2'],
     tone: ['#0d2a4a', '#1c75bc'],
     summary: 'PC·서버·안드로이드 기기에 안전하게 원격 접속해 지원·관리합니다. 무인 상주와 폐쇄망 환경까지 지원합니다.',
     keywords: ['원격 제어', '무인 접속', '파일 전송', '폐쇄망'],
@@ -205,13 +213,15 @@ export const businessAreas: BusinessArea[] = [
     },
   },
   {
-    slug: 'pet',
-    title: '반려동물 서비스',
-    label: 'Pet Care Service',
-    icon: 'tabler:paw',
+    // 2026-12-09 사용자: 구체 분야(반려동물)는 밝히지 않고 "모니터링 서비스"로 두루뭉술하게 표기
+    slug: 'monitoring',
+    title: '모니터링 서비스',
+    label: 'Monitoring Service',
+    icon: 'tabler:activity-heartbeat',
+    artIcons: ['tabler:bell-ringing', 'tabler:chart-dots', 'tabler:device-mobile'],
     tone: ['#8a6a3d', '#c9a36b'],
-    summary: '반려동물과 보호자를 위한 모바일 서비스를 준비하고 있습니다.',
-    keywords: ['모바일 앱'],
+    summary: '상태를 실시간으로 살피고 이상이 생기면 바로 알려 주는 모바일 모니터링 서비스를 준비하고 있습니다.',
+    keywords: ['모니터링', '모바일 앱', '알림', '이력 관리'],
     status: 'soon',
     detail: 'none',
   },

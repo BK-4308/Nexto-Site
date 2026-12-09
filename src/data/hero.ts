@@ -14,6 +14,7 @@ import type { ImageMetadata } from 'astro';
 import factoryInterior from '~/assets/images/factory-interior.jpg';
 import plantStructure from '~/assets/images/plant-structure.jpg';
 import machinery from '~/assets/images/machinery.jpg';
+import feedPlant from '~/assets/images/feed-plant.jpg';
 
 export interface HeroSlide {
   /** 진행 막대에 보이는 짧은 이름 */
@@ -100,7 +101,7 @@ export const signageTicker = [
 ];
 
 /* ───────────────────────────────────────────────────────────
- * 히어로 "산업 자동화" 장의 MES 화면 예시 콘텐츠(MesScreen.astro)
+ * 히어로 "산업 자동화" 장: 플랜트 그림(제안서 표지) 바탕 + 제어 화면들(MES 모니터 · 공정 HMI · AR 꼬리표) — MesScreen.astro
  * 출처: 농협사료 MES 제안서(2026-03-02) "통합 운영 현황" 장의 화면 구성·예시 값.
  * 실제 고객 데이터가 아니라 표본 — 화면에서 생산량·재고·설비 값이 조금씩 움직인다.
  * ─────────────────────────────────────────────────────────── */
@@ -140,10 +141,20 @@ export const mesShipments: { car: string; client: string; item: string }[] = [
   { car: '56다 1029', client: '바사 영농조합', item: '톤백 8개' },
 ];
 
-/** 아래 흐름 띠(제안서 "End-to-End 통합 아키텍처" 4단계) */
-export const mesFlow: { step: string; desc: string; icon: string }[] = [
-  { step: '입고', desc: '차량 인식 · 자동 재고', icon: 'tabler:truck-delivery' },
-  { step: '생산', desc: '배합 · 펠렛 정밀 제어', icon: 'tabler:building-factory-2' },
-  { step: '출고', desc: '계근 · 모바일 출하', icon: 'tabler:truck' },
-  { step: '설비 관리', desc: 'QR 점검 · 예측 정비', icon: 'tabler:tool' },
+/** 바탕 플랜트 그림 — 제안서 표지 그림의 플랜트 부분만 잘라 씀(왼쪽 흰 페이드·오른쪽 아래 표시 제외, 520×474) */
+export const mesBackdrop: ImageMetadata = feedPlant;
+
+/** 플랜트 위 AR 꼬리표 — left/top = 플랜트 그림 영역(무대 오른쪽 60%) 안 위치(%) · 제어 화면에 가리지 않는 자리 · value 는 조금씩 흔들림 */
+export const mesTags: { label: string; value: number; unit: string; left: number; top: number }[] = [
+  { label: '사일로 B-1', value: 78, unit: '%', left: 30, top: 20 },
+  { label: '사일로 B-4', value: 91, unit: '%', left: 70, top: 50 },
+  { label: '이송 라인', value: 42, unit: 't/h', left: 76, top: 72 },
 ];
+
+/** 공정 HMI 화면(배합 라인) — 단위 설비 차례(왼쪽→오른쪽) · 흐름량 표시 */
+export const mesHmi = {
+  title: '공정 HMI · 배합 라인 1',
+  units: ['원료 빈', '분쇄기', '배합기', '펠렛기'],
+  flow: '2,400 kg/h',
+  recipe: '배합 B-12',
+};

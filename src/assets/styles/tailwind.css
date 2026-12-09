@@ -15,6 +15,10 @@
   --color-accent: var(--aw-color-accent);
   --color-default: var(--aw-color-text-default);
   --color-muted: var(--aw-color-text-muted);
+  /* 다크 테마 바탕 토큰(CustomStyles.astro 의 --nx-dark-*) */
+  --color-nx-bg: var(--nx-dark-bg);
+  --color-nx-bg-alt: var(--nx-dark-bg-alt);
+  --color-nx-band: var(--nx-dark-band);
 
   /* ⚠️ var() 를 따옴표로 감싸면 글꼴 '이름' 문자열이 되어 무시된다(2026-12-09 수정 — 그동안 시스템 글꼴로 보였음) */
   --font-sans:

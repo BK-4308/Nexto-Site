@@ -32,6 +32,8 @@ const { title } = Astro.props;
 
 <style>
   .sb { background: #0d2a4a; color: #fff; position: relative; overflow: hidden; }
+  /* 다크 테마: 페이지 바탕보다 한 단계만 밝은 남색 띠 */
+  :global(.dark) .sb { background: var(--nx-dark-band); }
   .sb::before { content: ''; position: absolute; inset: 0; opacity: .18; background: radial-gradient(ellipse at 85% 20%, #1c75bc, transparent 55%); }
   .sb-in { position: relative; padding-block: 64px; display: grid; gap: 28px; }
   .sb-title { font-family: var(--aw-font-heading); font-weight: 700; font-size: 22px; color: #cfe3f5; }

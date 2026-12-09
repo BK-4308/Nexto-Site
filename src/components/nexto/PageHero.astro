@@ -24,8 +24,10 @@ const { tagline, headline, intro, icon, chips = [], actions = [] } = Astro.props
 const lines = headline.split('\n');
 ---
 
-<section class="relative isolate overflow-hidden bg-[#0a2540] text-white">
+<section class="relative isolate overflow-hidden bg-[#0a2540] text-white dark:bg-nx-band">
   <div class="absolute inset-0 -z-20" style="background:linear-gradient(135deg,#0a2038 0%,#0d2f4d 45%,#124169 100%)"></div>
+  <!-- 다크 테마: 남색 그라데이션을 한 겹 눌러 페이지 바탕(--nx-dark-bg)과 어울리게 -->
+  <div class="absolute inset-0 -z-20 hidden bg-black/45 dark:block"></div>
   <div
     class="absolute inset-0 -z-10 opacity-[0.18]"
     style="background-image:linear-gradient(to right,#ffffff26 1px,transparent 1px),linear-gradient(to bottom,#ffffff26 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 35%,transparent 100%);mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 35%,transparent 100%)"

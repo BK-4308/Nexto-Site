@@ -40,7 +40,15 @@ import '@fontsource/noto-serif-kr/800.css';
     --aw-color-text-muted: rgb(16 16 16 / 66%);
     --aw-color-bg-page: rgb(255 255 255);
 
-    --aw-color-bg-page-dark: rgb(11 44 73);
+    /* 다크 테마 바탕 3단계 — 다크 색을 바꿀 땐 여기만 고친다(2026-12-09 사용자: "전체적으로 더 어둡게")
+       --nx-dark-bg      : 페이지 기본 바탕(가장 어두움)
+       --nx-dark-bg-alt  : 교차 구역(한 단계 밝게 — 구역 구분용)
+       --nx-dark-band    : 남색 띠(숫자 띠 · 하위 페이지 머리)를 다크에서 눌러 주는 색 */
+    --nx-dark-bg: rgb(5 13 23);
+    --nx-dark-bg-alt: rgb(9 20 34);
+    --nx-dark-band: rgb(8 24 42);
+
+    --aw-color-bg-page-dark: var(--nx-dark-bg);
 
     ::selection {
       background-color: rgb(168 204 236);
@@ -60,7 +68,7 @@ import '@fontsource/noto-serif-kr/800.css';
     --aw-color-text-heading: rgb(247, 248, 248);
     --aw-color-text-default: rgb(229 236 246);
     --aw-color-text-muted: rgb(229 236 246 / 66%);
-    --aw-color-bg-page: rgb(11 44 73);
+    --aw-color-bg-page: var(--nx-dark-bg);
 
     ::selection {
       background-color: black;

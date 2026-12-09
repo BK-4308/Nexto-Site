@@ -46,10 +46,10 @@ const hasRight = hasArt || !!icon;
           <span class="h-px w-8 bg-blue-300"></span>
           {tagline}
         </p>
-        <h1 class="mt-5 font-heading text-4xl font-extrabold leading-[1.12] tracking-tight break-keep sm:text-5xl">
+        <h1 class="mt-5 font-heading text-3xl font-extrabold leading-[1.18] tracking-tight break-keep sm:text-4xl lg:text-[40px]">
           {lines.map((l, i) => (i < lines.length - 1 ? <>{l}<br /></> : <span class="bg-gradient-to-r from-blue-300 via-sky-200 to-white bg-clip-text text-transparent">{l}</span>))}
         </h1>
-        <p class="mt-6 max-w-2xl text-lg leading-relaxed text-blue-100/80 break-keep">{intro}</p>
+        <p class="mt-5 max-w-2xl text-base md:text-[17px] leading-relaxed text-blue-100/80 break-keep">{intro}</p>
 
         {
           actions.length > 0 && (

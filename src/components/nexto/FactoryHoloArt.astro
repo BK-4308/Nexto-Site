@@ -1,0 +1,238 @@
+---
+/**
+ * "AI 디지털 트윈 공장 홀로그램" — 산업 자동화(/services) 히어로 오른쪽
+ * (2026-12-09 사용자 "여기도 개선 — 첨단기술, AI, 사이버틱").
+ *
+ * 구성
+ *  - 아이소메트릭 선화 공장(건물·사일로 3기·버킷 엘리베이터 타워·설비 2대)을 빛나는 홀로그램 판 위에
+ *  - AI 스캔 면이 공장을 아래→위로 훑음 · 판 둘레 점선 고리(점선이 흐름) · 컨베이어 위 데이터 점 이동 · 설비 상태등 깜박임
+ *  - HUD 카드 3장(AI 예측 정비 · 가동률 · 온도) + 지시선 · 아래 키워드 칩(props.tags)
+ *
+ * 좌표: 공장 바닥 격자 (x, y) ∈ [-4, 4], 높이 z — iso() 가 화면 좌표로 바꾼다(한 칸 = S px, 30° 투영).
+ * 물체는 뒤(x+y 작은 것)부터 그려 앞 물체가 위에 온다. PageHero 는 두 테마 모두 남색 띠라 한 가지 색만 쓴다.
+ * HUD 값은 예시(실측 아님).
+ *
+ * @prop tags  아래 키워드 칩(산업 자동화 keywords)
+ */
+export interface Props {
+  tags?: string[];
+}
+const { tags = [] } = Astro.props;
+
+/** 화면 기준점·한 칸 크기 */
+const CX = 260;
+const CY = 268;
+const S = 25;
+const COS = 0.866;
+/** 격자 (x,y,z) → 화면 [X, Y] */
+const iso = (x: number, y: number, z = 0): [number, number] => [CX + (x - y) * COS * S, CY + (x + y) * 0.5 * S - z * S];
+const pts = (list: [number, number, number][]) => list.map(([x, y, z]) => iso(x, y, z).map((v) => v.toFixed(1)).join(',')).join(' ');
+
+/** 상자(직육면체) → 보이는 세 면(윗면·x 앞면·y 앞면) */
+const box = (x0: number, y0: number, x1: number, y1: number, h: number) => ({
+  top: pts([[x0, y0, h], [x1, y0, h], [x1, y1, h], [x0, y1, h]]),
+  right: pts([[x1, y0, 0], [x1, y1, 0], [x1, y1, h], [x1, y0, h]]),
+  left: pts([[x0, y1, 0], [x1, y1, 0], [x1, y1, h], [x0, y1, h]]),
+  depth: x1 + y1,
+});
+/** 원기둥(사일로) → 화면 타원·옆선·원뿔 꼭지 */
+const silo = (x: number, y: number, r: number, h: number, cone: number) => {
+  const [bx, by] = iso(x, y, 0);
+  const [, ty] = iso(x, y, h);
+  const [, ay] = iso(x, y, h + cone);
+  return { bx, by, ty, ay, rx: 1.2247 * r * S, ry: 0.7071 * r * S, depth: x + y };
+};
+
+const BOXES = [
+  box(0.6, -3.6, 3.6, -0.6, 2.4), // 생산동
+  box(-0.7, -3.8, 0.1, -3.0, 5.2), // 버킷 엘리베이터 타워
+  box(1.2, 0.8, 2.6, 2.0, 1.1), // 펠렛기
+  box(-1.4, 1.4, -0.2, 2.6, 0.8), // 포장기
+];
+const SILOS = [silo(-2.8, -3.0, 0.65, 3.4, 0.6), silo(-2.8, -1.4, 0.65, 3.4, 0.6), silo(-2.8, 0.2, 0.65, 3.4, 0.6)];
+/** 그리는 순서(뒤 → 앞) */
+const SCENE = [...BOXES.map((b) => ({ kind: 'box' as const, b, depth: b.depth })), ...SILOS.map((s) => ({ kind: 'silo' as const, s, depth: s.depth + 0.5 }))].sort(
+  (a, b) => a.depth - b.depth,
+);
+
+/** 바닥 판(마름모) · 격자선 */
+const PLATE = pts([[-4.4, -4.4, 0], [4.4, -4.4, 0], [4.4, 4.4, 0], [-4.4, 4.4, 0]]);
+const GRID = [-3, -2, -1, 0, 1, 2, 3].flatMap((k) => [
+  [iso(k, -4.4), iso(k, 4.4)],
+  [iso(-4.4, k), iso(4.4, k)],
+]);
+/** 컨베이어: 타워 꼭대기 → 사일로 위 */
+const CONV = [iso(-0.3, -3.4, 5.0), iso(-2.8, -3.0, 4.2), iso(-2.8, 0.2, 4.2)];
+const CONV_D = `M${CONV.map((p) => p.join(' ')).join(' L')}`;
+/** 상태등 위치(설비 윗면 가운데) */
+const LEDS = [iso(1.9, 1.4, 1.1), iso(-0.8, 2.0, 0.8), iso(2.1, -2.1, 2.4)];
+/** 스캔 면 높이(바닥 → 지붕 위) — CSS 이동 거리 */
+const SCAN_RISE = Math.round(5.4 * S);
+/** HUD 지시선 끝(공장 위 지점) */
+const HUD_ANCHORS = { pm: iso(1.9, 1.4, 1.1), op: iso(2.1, -2.1, 2.4), tp: iso(-2.8, -1.4, 4.0) };
+---
+
+<div class="fh" aria-hidden="true" style={`--rise:${SCAN_RISE}px`}>
+  <svg viewBox="0 0 520 440" class="fh-svg">
+    <defs>
+      <radialGradient id="fhGlow" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#38bdf8" stop-opacity=".35"></stop>
+        <stop offset="1" stop-color="#38bdf8" stop-opacity="0"></stop>
+      </radialGradient>
+      <linearGradient id="fhScan" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#5eead4" stop-opacity=".0"></stop>
+        <stop offset=".5" stop-color="#5eead4" stop-opacity=".35"></stop>
+        <stop offset="1" stop-color="#5eead4" stop-opacity=".0"></stop>
+      </linearGradient>
+    </defs>
+
+    {/* 판 아래 빛 + 판 + 격자 */}
+    <ellipse cx={CX} cy={CY + 18} rx="230" ry="120" fill="url(#fhGlow)"></ellipse>
+    <polygon points={PLATE} class="fh-plate"></polygon>
+    {GRID.map(([a, b]) => <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} class="fh-grid" />)}
+    {/* 판 둘레 회전 고리 */}
+    <ellipse cx={CX} cy={CY} rx="232" ry="134" class="fh-ring"></ellipse>
+    <ellipse cx={CX} cy={CY} rx="214" ry="124" class="fh-ring fh-ring2"></ellipse>
+
+    {/* 공장(뒤 → 앞) */}
+    {
+      SCENE.map((o) =>
+        o.kind === 'box' ? (
+          <g class="fh-obj">
+            <polygon points={o.b.left} class="fh-face fh-l" />
+            <polygon points={o.b.right} class="fh-face fh-r" />
+            <polygon points={o.b.top} class="fh-face fh-t" />
+          </g>
+        ) : (
+          <g class="fh-obj">
+            <path
+              d={`M${o.s.bx - o.s.rx} ${o.s.ty} V${o.s.by} A${o.s.rx} ${o.s.ry} 0 0 0 ${o.s.bx + o.s.rx} ${o.s.by} V${o.s.ty} Z`}
+              class="fh-face fh-r"
+            />
+            <path d={`M${o.s.bx - o.s.rx} ${o.s.ty} L${o.s.bx} ${o.s.ay} L${o.s.bx + o.s.rx} ${o.s.ty} Z`} class="fh-face fh-t" />
+            <ellipse cx={o.s.bx} cy={o.s.ty} rx={o.s.rx} ry={o.s.ry} class="fh-face fh-cap" />
+          </g>
+        )
+      )
+    }
+
+    {/* 컨베이어 + 이동하는 데이터 점 */}
+    <path d={CONV_D} class="fh-conv"></path>
+    <circle r="3.5" class="fh-pkt"><animateMotion dur="2.6s" repeatCount="indefinite" path={CONV_D}></animateMotion></circle>
+
+    {/* 설비 상태등 */}
+    {LEDS.map(([x, y], i) => <circle cx={x} cy={y} r="3.2" class={`fh-led fh-led-${i}`} />)}
+
+    {/* AI 스캔 면(바닥 마름모가 위로 올라감) */}
+    <g class="fh-scan">
+      <polygon points={PLATE} class="fh-scan-plane"></polygon>
+    </g>
+
+    {/* HUD 지시선 */}
+    <path d={`M${HUD_ANCHORS.tp[0]} ${HUD_ANCHORS.tp[1]} L70 92 H40`} class="fh-lead"></path>
+    <path d={`M${HUD_ANCHORS.op[0]} ${HUD_ANCHORS.op[1]} L430 70 H480`} class="fh-lead"></path>
+    <path d={`M${HUD_ANCHORS.pm[0]} ${HUD_ANCHORS.pm[1]} L440 330 H480`} class="fh-lead"></path>
+    {[HUD_ANCHORS.tp, HUD_ANCHORS.op, HUD_ANCHORS.pm].map(([x, y]) => <circle cx={x} cy={y} r="4" class="fh-anchor" />)}
+  </svg>
+
+  {/* HUD 카드(예시 값) */}
+  <div class="fh-hud fh-hud-tp">
+    <span class="k">SILO B-2 · 온도</span>
+    <b>72.4<small>℃</small></b>
+    <i class="ok">정상</i>
+  </div>
+  <div class="fh-hud fh-hud-op">
+    <span class="k">가동률</span>
+    <b>98.2<small>%</small></b>
+    <span class="spark"><em style="height:40%"></em><em style="height:65%"></em><em style="height:55%"></em><em style="height:80%"></em><em style="height:92%"></em></span>
+  </div>
+  <div class="fh-hud fh-hud-pm">
+    <span class="k"><span class="ai">AI</span> 예측 정비</span>
+    <b class="s">펠렛기 #2 · D-12</b>
+    <span class="bar"><em></em></span>
+  </div>
+
+  {
+    tags.length > 0 && (
+      <div class="fh-tags">
+        {tags.map((t) => (
+          <span>{t}</span>
+        ))}
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .fh { position: relative; width: 100%; max-width: 540px; margin: 0 auto; }
+  .fh-svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+  .fh-plate { fill: rgb(56 189 248 / .06); stroke: rgb(125 211 252 / .55); stroke-width: 1.4; filter: drop-shadow(0 0 10px rgb(56 189 248 / .35)); }
+  .fh-grid { stroke: rgb(125 211 252 / .16); stroke-width: 1; }
+  .fh-ring { fill: none; stroke: rgb(125 211 252 / .35); stroke-width: 1.2; stroke-dasharray: 3 9; }
+  .fh-ring2 { stroke: rgb(94 234 212 / .25); stroke-dasharray: 18 10 2 10; }
+
+  .fh-face { stroke: #7dd3fc; stroke-width: 1.3; stroke-linejoin: round; }
+  .fh-t { fill: rgb(125 211 252 / .2); }
+  .fh-r { fill: rgb(56 189 248 / .1); }
+  .fh-l { fill: rgb(14 116 144 / .16); }
+  .fh-cap { fill: rgb(125 211 252 / .22); }
+  .fh-obj { filter: drop-shadow(0 0 6px rgb(56 189 248 / .35)); }
+
+  .fh-conv { fill: none; stroke: #a5f3fc; stroke-width: 2; stroke-dasharray: 4 6; }
+  .fh-pkt { fill: #fcd34d; filter: drop-shadow(0 0 5px #fcd34d); }
+  .fh-led { fill: #5eead4; filter: drop-shadow(0 0 5px #5eead4); }
+  .fh-led-2 { fill: #fcd34d; filter: drop-shadow(0 0 5px #fcd34d); }
+
+  .fh-scan-plane { fill: url(#fhScan); stroke: #5eead4; stroke-width: 1.2; stroke-opacity: .7; }
+  .fh-scan { opacity: .9; }
+
+  .fh-lead { fill: none; stroke: rgb(165 243 252 / .55); stroke-width: 1; stroke-dasharray: 3 4; }
+  .fh-anchor { fill: #0b2c49; stroke: #a5f3fc; stroke-width: 1.5; }
+
+  /* HUD 카드 */
+  .fh-hud {
+    position: absolute; display: grid; gap: 2px; padding: 9px 12px; min-width: 118px; border-radius: 12px;
+    background: rgb(8 28 48 / .78); border: 1px solid rgb(125 211 252 / .35); box-shadow: 0 12px 28px rgb(0 0 0 / .35), 0 0 18px rgb(56 189 248 / .12);
+    backdrop-filter: blur(6px); color: #e0f2fe; font-family: var(--aw-font-sans);
+  }
+  .fh-hud .k { font-size: 10.5px; letter-spacing: .06em; color: rgb(186 230 253 / .8); display: inline-flex; align-items: center; gap: 5px; }
+  .fh-hud b { font-size: 20px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .fh-hud b small { font-size: 12px; margin-left: 2px; color: #7dd3fc; }
+  .fh-hud b.s { font-size: 13.5px; }
+  .fh-hud .ok { font-style: normal; font-size: 10.5px; color: #5eead4; }
+  .fh-hud .ai { font-size: 9.5px; font-weight: 800; padding: 1px 5px; border-radius: 4px; background: linear-gradient(135deg, #14919b, #1c75bc); color: #fff; letter-spacing: .04em; }
+  .fh-hud .spark { display: flex; align-items: flex-end; gap: 3px; height: 16px; margin-top: 2px; }
+  .fh-hud .spark em { width: 6px; border-radius: 2px; background: linear-gradient(180deg, #7dd3fc, #1c75bc); }
+  .fh-hud .bar { height: 5px; border-radius: 3px; background: rgb(255 255 255 / .12); overflow: hidden; margin-top: 4px; }
+  .fh-hud .bar em { display: block; height: 100%; width: 72%; border-radius: 3px; background: linear-gradient(90deg, #5eead4, #fcd34d); }
+  .fh-hud-tp { left: 0; top: 13%; }
+  .fh-hud-op { right: 0; top: 8%; }
+  .fh-hud-pm { right: 0; top: 68%; }
+
+  .fh-tags { margin-top: 6px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .fh-tags span { font-size: 12.5px; font-weight: 600; color: #e0f2fe; padding: 5px 12px; border-radius: 999px; border: 1px solid rgb(125 211 252 / .3); background: rgb(12 42 69 / .6); }
+
+  @media (max-width: 640px) {
+    .fh-hud { transform: scale(.82); transform-origin: top left; }
+    .fh-hud-op, .fh-hud-pm { transform-origin: top right; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* 고리는 기울지 않게 제자리 — 점선만 둘레를 따라 흐름 */
+    .fh-ring { animation: fhRing 30s linear infinite; }
+    .fh-ring2 { animation-duration: 22s; animation-direction: reverse; }
+    .fh-conv { animation: fhFlow 1.2s linear infinite; }
+    .fh-led { animation: fhBlink 1.6s ease-in-out infinite; }
+    .fh-led-1 { animation-delay: -.5s; } .fh-led-2 { animation-delay: -1s; }
+    .fh-scan { animation: fhScan 4.5s ease-in-out infinite; }
+    .fh-hud { animation: fhFloat 6s ease-in-out infinite; }
+    .fh-hud-op { animation-delay: -2s; } .fh-hud-pm { animation-delay: -4s; }
+  }
+  @media (prefers-reduced-motion: reduce) { .fh-scan, .fh-pkt { display: none; } }
+  @keyframes fhRing { to { stroke-dashoffset: -480; } }
+  @keyframes fhFlow { to { stroke-dashoffset: -20; } }
+  @keyframes fhBlink { 50% { opacity: .3; } }
+  @keyframes fhScan { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: .9; } 80% { opacity: .9; } 100% { transform: translateY(calc(var(--rise) * -1)); opacity: 0; } }
+  @keyframes fhFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+</style>

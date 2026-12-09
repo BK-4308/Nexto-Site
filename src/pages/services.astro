@@ -11,6 +11,7 @@ import Features from '~/components/widgets/Features.astro';
 import Features2 from '~/components/widgets/Features2.astro';
 import Steps from '~/components/widgets/Steps.astro';
 import PageHero from '~/components/nexto/PageHero.astro';
+import FactoryHoloArt from '~/components/nexto/FactoryHoloArt.astro';
 import Layout from '~/layouts/PageLayout.astro';
 import { services } from '~/data/services';
 import { businessAreas } from '~/data/business';
@@ -47,10 +48,11 @@ const serviceItems = services.map((service) => ({
     tagline={area.label}
     headline={'공정을 멈추지 않게,\n현장에 맞춘 자동화'}
     intro="사료공장·하수처리장·소각장·일반 공장의 공정 제어와 생산 관리(MES)를 설계·구축하고, 운영·유지보수까지 함께합니다."
-    icon={area.icon}
-    chips={area.keywords}
     actions={[{ text: '문의하기', href: '/contact', icon: 'tabler:mail' }]}
-  />
+  >
+    <!-- 오른쪽 "AI 디지털 트윈 공장 홀로그램"(2026-12-09 사용자 "첨단기술·AI·사이버틱") · 아래 칩 = 분야 키워드 -->
+    <FactoryHoloArt slot="art" tags={area.keywords} />
+  </PageHero>
 
   <!-- 하위 솔루션 (데이터 주도, 각 카드 → 상세 페이지) -->
   <Features2

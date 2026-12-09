@@ -9,6 +9,8 @@ import CustomStyles from '~/components/CustomStyles.astro';
 import ApplyColorMode from '~/components/common/ApplyColorMode.astro';
 import Metadata from '~/components/common/Metadata.astro';
 import SiteVerification from '~/components/common/SiteVerification.astro';
+import StructuredData from '~/components/common/StructuredData.astro';
+import type { JsonLd } from '~/data/seo';
 import Analytics from '~/components/common/Analytics.astro';
 import BasicScripts from '~/components/common/BasicScripts.astro';
 
@@ -19,9 +21,11 @@ import type { MetaData as MetaDataType } from '~/types';
 
 export interface Props {
   metadata?: MetaDataType;
+  /** 페이지별 구조화 데이터(JSON-LD) — 이동 경로·서비스 등. 회사·웹사이트 정보는 자동으로 들어간다. */
+  structuredData?: JsonLd[];
 }
 
-const { metadata = {} } = Astro.props;
+const { metadata = {}, structuredData = [] } = Astro.props;
 const { language, textDirection } = I18N;
 ---
 
@@ -37,6 +41,7 @@ const { language, textDirection } = I18N;
     <ApplyColorMode />
     <Metadata {...metadata} />
     <SiteVerification />
+    <StructuredData items={structuredData} />
     <Analytics />
 
     <!-- Comment the line below to disable View Transitions -->

@@ -1,16 +1,38 @@
 ---
+/**
+ * 산업 자동화 허브(/services) — 사업 분야 "산업 자동화"의 상세(business.ts detail='services').
+ * 구성: 다크 히어로 → 하위 솔루션 4종(services.ts) → 적용 분야 → 도입 단계 → 구축 사례 → 강점 → CTA
+ * 주소 /services 는 기존 링크·검색 색인 유지를 위해 그대로 둔다.
+ */
 import CallToAction from '~/components/widgets/CallToAction.astro';
 import Content from '~/components/widgets/Content.astro';
+import Features from '~/components/widgets/Features.astro';
 import Features2 from '~/components/widgets/Features2.astro';
-import Hero from '~/components/widgets/Hero.astro';
+import Steps from '~/components/widgets/Steps.astro';
+import PageHero from '~/components/nexto/PageHero.astro';
 import Layout from '~/layouts/PageLayout.astro';
 import { services } from '~/data/services';
+import { businessAreas } from '~/data/business';
+import { automationCases, automationIndustries, automationSteps } from '~/data/automation';
+import { breadcrumbLd, offeringLd } from '~/data/seo';
+
+// 이 페이지가 맡는 사업 분야(이름·요약은 business.ts 한 곳에서)
+const area = businessAreas.find((a) => a.detail === 'services')!;
 
 const metadata = {
-  title: '제품·서비스',
+  title: area.title,
+  description: area.summary,
 };
 
-// 서비스 데이터(단일 소스)를 카드로 변환 — 각 카드는 상세 페이지로 링크
+const structuredData = [
+  breadcrumbLd([
+    { name: '사업 분야', path: '/business' },
+    { name: area.title, path: '/services' },
+  ]),
+  offeringLd('Service', area.title, area.summary, '/services', { serviceType: '산업 자동화 시스템 구축·운영' }),
+];
+
+// 하위 솔루션(services.ts)을 카드로 — 각 카드는 상세 페이지로 링크
 const serviceItems = services.map((service) => ({
   title: service.title,
   description: service.summary,
@@ -19,63 +41,68 @@ const serviceItems = services.map((service) => ({
 }));
 ---
 
-<Layout metadata={metadata}>
-  <!-- Hero ******************* -->
-  <Hero
-    tagline="Services"
-    title="현장에 맞춘 자동화 솔루션"
-    subtitle="산업 자동화, MES, 스마트 팩토리, AI — 진단부터 구축·운영까지 넥스투가 함께합니다."
-    actions={[{ variant: 'primary', text: '문의하기', href: '/contact', icon: 'tabler:mail' }]}
-    image={{
-      src: '~/assets/images/factory-machines.jpg',
-      alt: '넥스투 서비스',
-    }}
+<Layout metadata={metadata} structuredData={structuredData}>
+  <PageHero
+    tagline={area.label}
+    headline={'공정을 멈추지 않게,\n현장에 맞춘 자동화'}
+    intro="사료공장·하수처리장·소각장·일반 공장의 공정 제어와 생산 관리(MES)를 설계·구축하고, 운영·유지보수까지 함께합니다."
+    icon={area.icon}
+    chips={area.keywords}
+    actions={[{ text: '문의하기', href: '/contact', icon: 'tabler:mail' }]}
   />
 
-  <!-- 서비스 목록 (데이터 주도, 각 카드 → 상세 페이지) ************** -->
+  <!-- 하위 솔루션 (데이터 주도, 각 카드 → 상세 페이지) -->
   <Features2
-    title="제품·서비스"
-    subtitle="제조 혁신에 필요한 핵심 기술을 제공합니다. 각 서비스의 상세 내용을 확인하세요."
+    tagline="Solutions"
+    title="솔루션"
+    subtitle="진단부터 구축·운영까지 — 현장에 필요한 기술을 제공합니다. 각 솔루션의 상세 내용을 확인하세요."
     columns={2}
     items={serviceItems}
   />
 
-  <!-- 강점 Content **************** -->
+  <!-- 적용 분야 -->
+  <Features
+    id="industries"
+    tagline="Industries"
+    title="적용 분야"
+    subtitle="사료 제조를 중심으로, 공정 자동화가 필요한 다양한 현장에 적용합니다."
+    columns={3}
+    items={automationIndustries}
+  />
+
+  <!-- 도입 단계 -->
+  <Steps
+    title="단계적으로 함께 만듭니다."
+    items={automationSteps}
+    image={{ src: '~/assets/images/large-machine.jpg', alt: '자동화 설비' }}
+  />
+
+  <!-- 구축 사례 -->
+  <Features
+    id="cases"
+    tagline="Case Studies"
+    title="구축 사례"
+    subtitle="사료 제조 현장의 생산·출하 자동화를 넥스투가 구축·운영하고 있습니다."
+    columns={2}
+    items={automationCases}
+  />
+
+  <!-- 강점 -->
   <Content
     isReversed
     items={[
-      {
-        title: '현장 맞춤 설계',
-        description: '설비·공정 특성에 맞춘 최적의 자동화를 설계합니다.',
-        icon: 'tabler:wand',
-      },
-      {
-        title: '검증된 기술',
-        description: '실증 가능한 기술만 적용해 안정적으로 운영됩니다.',
-        icon: 'tabler:shield-check',
-      },
-      {
-        title: '데이터·AI 연계',
-        description: '자동화에 데이터·AI를 더해 효과를 극대화합니다.',
-        icon: 'tabler:chart-dots',
-      },
-      {
-        title: '단계적 도입',
-        description: '효과가 큰 영역부터 단계적으로 확장합니다.',
-        icon: 'tabler:stairs-up',
-      },
+      { title: '현장 맞춤 설계', description: '설비·공정 특성에 맞춘 최적의 자동화를 설계합니다.', icon: 'tabler:wand' },
+      { title: '검증된 기술', description: '실증 가능한 기술만 적용해 안정적으로 운영됩니다.', icon: 'tabler:shield-check' },
+      { title: '원격 유지보수', description: '넥스투 RemoteSupport 로 방문 없이 빠르게 점검·조치합니다.', icon: 'tabler:device-desktop-share' },
+      { title: '단계적 도입', description: '효과가 큰 영역부터 단계적으로 확장합니다.', icon: 'tabler:stairs-up' },
     ]}
-    image={{
-      src: '~/assets/images/electrical-equipment.jpg',
-      alt: '자동화 강점',
-    }}
+    image={{ src: '~/assets/images/electrical-equipment.jpg', alt: '자동화 제어반' }}
   >
     <Fragment slot="content">
       <h3 class="text-2xl font-bold tracking-tight dark:text-white sm:text-3xl mb-2">왜 넥스투인가</h3>
     </Fragment>
   </Content>
 
-  <!-- CTA *********** -->
   <CallToAction
     actions={[{ variant: 'primary', text: '문의하기', href: '/contact', icon: 'tabler:mail' }]}
     title="도입을 검토 중이신가요?"

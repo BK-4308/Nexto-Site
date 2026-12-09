@@ -7,15 +7,18 @@ import Announcement from '~/components/widgets/Announcement.astro';
 import { headerData, footerData } from '~/navigation';
 
 import type { MetaData } from '~/types';
+import type { JsonLd } from '~/data/seo';
 
 export interface Props {
   metadata?: MetaData;
+  /** 페이지별 구조화 데이터(JSON-LD) — Layout 으로 그대로 넘긴다 */
+  structuredData?: JsonLd[];
 }
 
-const { metadata } = Astro.props;
+const { metadata, structuredData } = Astro.props;
 ---
 
-<Layout metadata={metadata}>
+<Layout metadata={metadata} structuredData={structuredData}>
   <!-- 키보드 사용자용 본문 바로가기 (포커스 시에만 노출) -->
   <a
     href="#main"

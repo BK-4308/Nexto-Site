@@ -1,2 +1,5 @@
 User-agent: *
-Disallow:
+Allow: /
+
+# 사이트맵(빌드 때 @astrojs/sitemap 이 만든다) — 주소는 src/data/seo.ts SITE_URL 과 같게
+Sitemap: https://nexto.co.kr/sitemap-index.xml

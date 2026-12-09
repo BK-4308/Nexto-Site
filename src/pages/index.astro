@@ -1,19 +1,20 @@
 ---
 import Layout from '~/layouts/PageLayout.astro';
 
-import Hero from '~/components/widgets/Hero.astro';
-import Note from '~/components/widgets/Note.astro';
 import Features from '~/components/widgets/Features.astro';
 import NextoHero from '~/components/nexto/Hero.astro';
-import NextoServices from '~/components/nexto/Services.astro';
-import Steps from '~/components/widgets/Steps.astro';
+import BusinessAreas from '~/components/nexto/BusinessAreas.astro';
 import Content from '~/components/widgets/Content.astro';
 import BlogLatestPosts from '~/components/widgets/BlogLatestPosts.astro';
 import Stats from '~/components/widgets/Stats.astro';
 import CallToAction from '~/components/widgets/CallToAction.astro';
+import { COMPANY_STATS } from '~/data/company';
+import { automationCases } from '~/data/automation';
 
 const metadata = {
   title: '주식회사 넥스투 — WE ARE ALWAYS NEXT TO YOU',
+  description:
+    '주식회사 넥스투 — 산업 자동화(공정 제어·MES), 디지털 사이니지(DID), 원격 지원 RemoteSupport 를 만드는 소프트웨어·시스템 기업입니다.',
   ignoreTitleTemplate: true,
 };
 ---
@@ -22,67 +23,26 @@ const metadata = {
   <!-- Hero (커스텀 프리미엄) ******** -->
   <NextoHero />
 
-  <!-- 핵심 사업 영역 (커스텀 카드) *** -->
-  <NextoServices />
-
-  <!-- 적용 산업 Industries ********* -->
-  <Features
-    id="industries"
-    tagline="Industries"
-    title="적용 분야"
-    subtitle="식품·사료 제조를 비롯해, 공정 자동화가 필요한 다양한 제조 분야에 적용합니다."
-    columns={3}
-    items={[
-      {
-        title: '식품 · 사료 제조',
-        description: '분쇄·배합·가공부터 벌크·포장·출하까지 생산 전 공정 자동화. (핵심 강점)',
-        icon: 'tabler:building-factory-2',
-      },
-      {
-        title: '축산 · 농산업',
-        description: '원료 처리·계량·포장 등 벌크 처리 공정의 자동화.',
-        icon: 'tabler:plant-2',
-      },
-      {
-        title: '화학 · 장치 산업',
-        description: '연속 공정과 배합·계량의 정밀 자동 제어.',
-        icon: 'tabler:flask',
-      },
-      {
-        title: '자동차 · 부품',
-        description: '라인 생산성과 추적성 확보를 위한 설비 자동화·생산관리.',
-        icon: 'tabler:car',
-      },
-      {
-        title: '일반 제조',
-        description: '수작업·가시성 부족 문제를 스마트 팩토리 구축으로 해결.',
-        icon: 'tabler:building-factory',
-      },
-      {
-        title: '그 외 산업',
-        description: '현장 진단을 통해 업종에 맞는 자동화 해법을 제안합니다.',
-        icon: 'tabler:building-warehouse',
-      },
-    ]}
-  />
+  <!-- 사업 분야 (데이터 = src/data/business.ts) *** -->
+  <BusinessAreas />
 
   <!-- 소개 Content ***************** -->
   <Content
     isReversed
     tagline="Who We Are"
-    title="제조 혁신의 가장 가까운 파트너"
+    title="언제나 고객 곁에 있는 기술 파트너"
     items={[
       {
-        title: '현장 중심 기술',
-        description: '현장에 대한 깊은 이해를 바탕으로 설비·공정에 최적화된 자동화를 설계합니다.',
+        title: '현장에서 시작합니다',
+        description: '공장·처리장·매장의 실제 운영을 이해하고, 그 현장에 맞는 시스템을 설계합니다.',
       },
       {
-        title: '진단부터 운영까지',
-        description: '도입 진단, 구축, 운영·유지보수까지 전 과정을 함께합니다.',
+        title: '직접 만든 소프트웨어',
+        description: '제어 시스템부터 사이니지 CMS, 원격 지원 제품까지 핵심 소프트웨어를 직접 개발합니다.',
       },
       {
-        title: '데이터·AI 역량',
-        description: '자동화에 데이터·AI를 더해 지속 가능한 제조 경쟁력을 만듭니다.',
+        title: '구축 뒤에도 함께',
+        description: '원격 지원 기술로 방문 없이 빠르게 점검하고, 운영·유지보수까지 책임집니다.',
       },
     ]}
     image={{
@@ -91,91 +51,31 @@ const metadata = {
     }}
   >
     <Fragment slot="content">
-      <h3 class="text-2xl font-bold tracking-tight dark:text-white sm:text-3xl mb-2">기술로 현장의 문제를 해결합니다</h3>
-      검증된 자동화·데이터·AI 기술로 고객의 생산성과 품질을 끌어올립니다.
+      <h3 class="text-2xl font-bold tracking-tight dark:text-white sm:text-3xl mb-2">WE ARE ALWAYS NEXT TO YOU</h3>
+      넥스투는 현장의 설비와 화면, 그리고 사람을 소프트웨어로 연결해 고객의 일을 더 쉽고 안정적으로 만듭니다.
     </Fragment>
     <Fragment slot="bg">
       <div class="absolute inset-0 bg-blue-50 dark:bg-transparent"></div>
     </Fragment>
   </Content>
 
-  <!-- 도입 단계 Steps ************** -->
-  <Steps
-    title="스마트 팩토리, 단계적으로 함께 만듭니다."
-    items={[
-      {
-        title: '1단계: <span class="font-medium">진단</span>',
-        description: '현재 자동화·데이터 수준을 진단하고 우선순위를 정합니다.',
-        icon: 'tabler:search',
-      },
-      {
-        title: '2단계: <span class="font-medium">자동화</span>',
-        description: '투자 대비 효과가 큰 핵심 공정부터 자동화를 적용합니다.',
-        icon: 'tabler:settings-automation',
-      },
-      {
-        title: '3단계: <span class="font-medium">데이터·지능화</span>',
-        description: '설비·공정 데이터를 수집·가시화하고 AI로 고도화합니다.',
-        icon: 'tabler:chart-dots',
-      },
-      {
-        title: '완성!',
-        icon: 'tabler:check',
-      },
-    ]}
-    image={{
-      src: '~/assets/images/large-machine.jpg',
-      alt: '스마트 팩토리',
-    }}
-  />
-
   <!-- 신뢰 지표 Stats ************** -->
   <Stats
-    stats={[
-      { title: '년 자동화 노하우', amount: '10+' },
-      { title: '프로젝트 수행', amount: '100+' },
-      { title: '핵심 기술 분야', amount: '4' },
-      { title: '고객사', amount: '15' },
-    ]}
+    stats={COMPANY_STATS}
   />
 
   <!-- 구축 사례 Case Studies ******* -->
   <Features
     id="cases"
     tagline="Case Studies"
-    title="구축 사례"
+    title="산업 자동화 구축 사례"
     subtitle="사료 제조 현장의 생산·출하 자동화를 넥스투가 구축·운영하고 있습니다."
     columns={2}
-    items={[
-      {
-        title: '대한사료 — 생산/출하 자동화',
-        description:
-          '사료 생산(분쇄·배합·펠렛·후레이크) 및 출하(벌크·포장) 전 공정 자동화 구축·운영.',
-        icon: 'tabler:building-factory-2',
-      },
-      {
-        title: '고려산업 — 생산/출하 자동화',
-        description:
-          '사료 생산(분쇄·배합·펠렛·후레이크) 및 출하(벌크·포장·계근) 자동화 구축·운영.',
-        icon: 'tabler:building-factory-2',
-      },
-      {
-        title: '부국사료 — 생산/출하 자동화',
-        description:
-          '사료 생산(분쇄·배합·펠렛·후레이크) 및 출하(벌크·포장·계근) 자동화 구축·운영.',
-        icon: 'tabler:building-factory-2',
-      },
-      {
-        title: '하림 — 생산/출하 자동화 + SAP(ERP) 연동',
-        description:
-          '사료 생산(원료·분쇄·배합·펠렛·후레이크) 및 출하(벌크·포장·계근) 자동화 구축·운영. SAP(ERP)와 원료·생산·출하·재고 데이터 인터페이스 구축.',
-        icon: 'tabler:plug-connected',
-      },
-    ]}
+    items={automationCases}
   />
 
   <!-- 최신 소식 ******************** -->
-  <BlogLatestPosts title="넥스투의 새로운 소식" information={`산업 자동화, 스마트 팩토리, AI 분야의 소식과 인사이트를 전합니다.`} />
+  <BlogLatestPosts title="넥스투의 새로운 소식" information={`넥스투의 사업과 제품 소식을 전합니다.`} />
 
   <!-- CTA ************************** -->
   <CallToAction
@@ -190,7 +90,7 @@ const metadata = {
   >
     <Fragment slot="title">프로젝트를 검토 중이신가요?</Fragment>
     <Fragment slot="subtitle">
-      자동화·스마트팩토리·AI 도입, 넥스투가 함께 고민하겠습니다.
+      산업 자동화·디지털 사이니지·원격 지원, 넥스투가 함께 고민하겠습니다.
     </Fragment>
   </CallToAction>
 </Layout>

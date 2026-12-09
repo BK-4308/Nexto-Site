@@ -3,6 +3,16 @@ import Layout from '~/layouts/PageLayout.astro';
 import HeroText from '~/components/widgets/HeroText.astro';
 import Features2 from '~/components/widgets/Features2.astro';
 import Button from '~/components/ui/Button.astro';
+import { COMPANY } from '~/data/company';
+import { businessAreas } from '~/data/business';
+import { services } from '~/data/services';
+
+// 문의 유형 = 운영 중 사업 분야 + 산업 자동화 하위 솔루션 + 기타(데이터에서 자동 생성 — 분야 추가 시 이 파일 수정 불필요)
+const inquiryTypes = [
+  ...businessAreas.filter((a) => a.status === 'live').map((a) => a.title),
+  ...services.filter((s) => s.slug !== 'industrial-automation').map((s) => `산업 자동화 — ${s.title}`),
+  '기타',
+];
 
 const metadata = {
   title: '문의',
@@ -73,11 +83,7 @@ const WEB3FORMS_KEY = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
         <div class="mb-6">
           <label for="type" class="block text-sm font-medium">문의 유형</label>
           <select name="type" id="type" class={inputClass}>
-            <option value="산업 자동화">산업 자동화</option>
-            <option value="MES">MES</option>
-            <option value="스마트 팩토리">스마트 팩토리</option>
-            <option value="AI 솔루션">AI 솔루션</option>
-            <option value="기타">기타</option>
+            {inquiryTypes.map((t) => <option value={t}>{t}</option>)}
           </select>
         </div>
 
@@ -117,17 +123,17 @@ const WEB3FORMS_KEY = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
     items={[
       {
         title: '전화',
-        description: 'Tel. 02-404-3350 / Fax. 02-404-3351<br />Mobile. 010-7114-4308',
+        description: `Tel. ${COMPANY.tel} / Fax. ${COMPANY.fax}<br />Mobile. ${COMPANY.mobile}`,
         icon: 'tabler:headset',
       },
       {
         title: '이메일',
-        description: 'admin@nexto.co.kr',
+        description: COMPANY.email,
         icon: 'tabler:mail',
       },
       {
         title: '오시는 길',
-        description: '서울특별시 송파구 송파대로28길 12, 607호 (가락동, 밀리아나 1차)',
+        description: COMPANY.address,
         icon: 'tabler:map-pin',
       },
     ]}

@@ -1,5 +1,14 @@
 ---
+/**
+ * 검색엔진 소유 확인 메타 태그. 코드는 `src/data/seo.ts SITE_VERIFICATION` 한 곳에서 관리한다
+ * (구 config.yaml googleSiteVerificationId 도 있으면 함께 지원 — 둘 중 채워진 것을 쓴다).
+ */
 import { SITE } from 'astrowind:config';
+import { SITE_VERIFICATION } from '~/data/seo';
+
+const google = SITE_VERIFICATION.google || SITE.googleSiteVerificationId;
+const naver = SITE_VERIFICATION.naver;
 ---
 
-{SITE.googleSiteVerificationId && <meta name="google-site-verification" content={SITE.googleSiteVerificationId} />}
+{google && <meta name="google-site-verification" content={google} />}
+{naver && <meta name="naver-site-verification" content={naver} />}

@@ -7,9 +7,10 @@
 import { Image } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
 import heroImg from '~/assets/images/automation-line.jpg';
+import { businessAreas } from '~/data/business';
 
-// 히어로 하단 신뢰 배지(핵심 사업 4종)
-const pills = ['산업 자동화', 'MES', '스마트 팩토리', 'AI'];
+// 히어로 하단 신뢰 배지 = 사업 분야 이름(단일 소스 business.ts 에서 — 운영 중인 분야만)
+const pills = businessAreas.filter((a) => a.status === 'live').map((a) => a.title);
 ---
 
 <section class="relative isolate overflow-hidden bg-[#0a2540] text-white">
@@ -46,16 +47,16 @@ const pills = ['산업 자동화', 'MES', '스마트 팩토리', 'AI'];
 
         <!-- 헤드라인 -->
         <h1 class="mt-6 font-heading text-4xl font-extrabold leading-[1.08] tracking-tight break-keep sm:text-5xl lg:text-6xl">
-          제조의 미래,<br />
+          현장의 기술,<br />
           <span
             class="bg-gradient-to-r from-blue-300 via-sky-200 to-white bg-clip-text text-transparent"
-          >넥스투</span>가 함께합니다
+          >넥스투</span>가 연결합니다
         </h1>
 
         <!-- 서브 -->
         <p class="mt-6 max-w-xl text-lg leading-relaxed text-blue-100/80 break-keep">
-          <span class="font-semibold text-white">산업 자동화 · MES · 스마트 팩토리 · AI</span> —
-          제조 현장의 생산성과 품질을 끌어올리는 자동화 시스템 전문 기업.
+          공장의 설비 제어부터 디지털 사이니지, 원격 지원까지 —
+          <span class="font-semibold text-white">현장에서 검증한 소프트웨어</span>로 고객의 일을 더 쉽게 만드는 기술 기업.
         </p>
 
         <!-- CTA -->
@@ -69,10 +70,10 @@ const pills = ['산업 자동화', 'MES', '스마트 팩토리', 'AI'];
             <Icon name="tabler:arrow-right" class="h-4 w-4 transition group-hover:translate-x-1" />
           </a>
           <a
-            href="/services"
+            href="/business"
             class="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 py-3.5 text-base font-semibold text-white backdrop-blur transition hover:bg-white/10"
           >
-            서비스 보기
+            사업 분야 보기
           </a>
         </div>
 

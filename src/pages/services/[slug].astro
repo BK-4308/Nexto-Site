@@ -12,6 +12,7 @@ import Features2 from '~/components/widgets/Features2.astro';
 import Features from '~/components/widgets/Features.astro';
 import CallToAction from '~/components/widgets/CallToAction.astro';
 import { services, type ServiceDetail } from '~/data/services';
+import { breadcrumbLd, offeringLd } from '~/data/seo';
 
 /** 정적 경로 생성: services 데이터의 slug마다 페이지 1개 */
 export async function getStaticPaths() {
@@ -27,12 +28,23 @@ interface Props {
 const { service } = Astro.props;
 
 const metadata = {
-  title: `${service.title} — 서비스`,
+  title: `${service.title} — 산업 자동화`,
   description: service.summary,
 };
+
+// 구조화 데이터: 홈 › 사업 분야 › 산업 자동화 › 이 솔루션 + Service
+const path = `/services/${service.slug}`;
+const structuredData = [
+  breadcrumbLd([
+    { name: '사업 분야', path: '/business' },
+    { name: '산업 자동화', path: '/services' },
+    { name: service.title, path },
+  ]),
+  offeringLd('Service', service.title, service.summary, path),
+];
 ---
 
-<Layout metadata={metadata}>
+<Layout metadata={metadata} structuredData={structuredData}>
   <!-- Hero ******************* -->
   <Hero
     tagline="Services"

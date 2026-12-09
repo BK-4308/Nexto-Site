@@ -1,0 +1,102 @@
+---
+/**
+ * 넥스투 "사업 분야" 섹션 — 프리미엄 카드 그리드(홈 · 사업 분야 허브 공용).
+ * 데이터 = `src/data/business.ts`(단일 소스). 상세가 있는 분야는 카드 전체가 링크,
+ * 준비 중(status='soon') 분야는 링크 없이 "준비 중" 배지만 보인다.
+ *
+ * @prop tagline  섹션 상단 작은 라벨(기본 "Business")
+ * @prop title    섹션 제목(HTML 허용 — <br/> 등)
+ * @prop subtitle 섹션 설명
+ */
+import { Icon } from 'astro-icon/components';
+import { businessAreas, businessHref } from '~/data/business';
+
+export interface Props {
+  tagline?: string;
+  title?: string;
+  subtitle?: string;
+}
+const {
+  tagline = 'Business',
+  title = '현장의 설비와 화면을<br class="hidden sm:block" /> 소프트웨어로 연결합니다',
+  subtitle = '산업 자동화에서 디지털 사이니지, 원격 지원까지 — 넥스투의 사업 분야.',
+} = Astro.props;
+
+// 카드마다 링크·준비 중 여부를 미리 계산(템플릿 분기 단순화)
+const cards = businessAreas.map((a) => ({ ...a, href: businessHref(a) }));
+
+// 공통 카드 클래스 — 링크 카드만 호버 효과
+const BASE =
+  'group relative flex flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white p-7 transition duration-300 dark:border-white/10 dark:bg-white/5';
+const HOVER = 'hover:-translate-y-1.5 hover:border-primary/40 hover:shadow-xl hover:shadow-primary/10 dark:hover:border-primary/50';
+---
+
+<section class="relative bg-white dark:bg-[#0b2c49]" id="business">
+  <div class="mx-auto max-w-7xl px-6 lg:px-8 py-20 md:py-28">
+    <!-- 섹션 헤더 -->
+    <div class="max-w-2xl">
+      <p class="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-primary">
+        <span class="h-px w-8 bg-primary"></span>
+        {tagline}
+      </p>
+      <h2
+        class="mt-3 font-heading text-3xl font-extrabold tracking-tight text-heading break-keep sm:text-4xl lg:text-5xl"
+        set:html={title}
+      />
+      <p class="mt-4 text-lg text-muted break-keep">{subtitle}</p>
+    </div>
+
+    <!-- 카드 그리드 -->
+    <div class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        cards.map((it) => {
+          const Tag = it.href ? 'a' : 'div';
+          return (
+            <Tag href={it.href ?? undefined} class={`${BASE} ${it.href ? HOVER : 'opacity-90'}`}>
+              {/* 상단 액센트 바 (호버 시 확장) */}
+              {it.href && (
+                <span class="absolute inset-x-0 top-0 h-1 origin-left scale-x-0 bg-gradient-to-r from-primary to-sky-400 transition-transform duration-300 group-hover:scale-x-100" />
+              )}
+
+              <div class="flex items-start justify-between">
+                <div
+                  class={`flex h-14 w-14 items-center justify-center rounded-xl transition ${
+                    it.href
+                      ? 'bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white'
+                      : 'bg-gray-100 text-gray-400 dark:bg-white/10'
+                  }`}
+                >
+                  <Icon name={it.icon} class="h-7 w-7" />
+                </div>
+                {it.status === 'soon' && (
+                  <span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-400/15 dark:text-amber-300">
+                    준비 중
+                  </span>
+                )}
+              </div>
+
+              <p class="mt-5 text-xs font-semibold uppercase tracking-wider text-muted">{it.label}</p>
+              <h3 class="mt-1 text-xl font-bold text-heading break-keep">{it.title}</h3>
+              <p class="mt-2 flex-1 text-[15px] leading-relaxed text-muted break-keep">{it.summary}</p>
+
+              <div class="mt-5 flex flex-wrap gap-1.5">
+                {it.keywords.map((k) => (
+                  <span class="rounded-md bg-gray-100 px-2 py-0.5 text-xs text-gray-600 dark:bg-white/10 dark:text-blue-100/80">
+                    {k}
+                  </span>
+                ))}
+              </div>
+
+              {it.href && (
+                <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+                  자세히 보기
+                  <Icon name="tabler:arrow-right" class="h-4 w-4 transition group-hover:translate-x-1" />
+                </span>
+              )}
+            </Tag>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>

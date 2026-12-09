@@ -1,0 +1,97 @@
+---
+/**
+ * 넥스투 하위 페이지 히어로 — 홈 Hero 와 같은 디자인 언어(다크 그라디언트·그리드·글로우)의 축소판.
+ * 사진이 없는 페이지(사업 분야 허브·분야 상세)용. 오른쪽에 큰 아이콘 타일과 칩을 둔다.
+ *
+ * @prop tagline   상단 작은 라벨
+ * @prop headline  큰 제목(줄바꿈 = \n)
+ * @prop intro     설명
+ * @prop icon      오른쪽 큰 아이콘(tabler) — 없으면 오른쪽 영역 생략
+ * @prop chips     오른쪽 칩 목록(지원 플랫폼 등)
+ * @prop actions   버튼들(첫 번째가 주 버튼). external=true 면 새 창.
+ */
+import { Icon } from 'astro-icon/components';
+
+export interface Props {
+  tagline: string;
+  headline: string;
+  intro: string;
+  icon?: string;
+  chips?: string[];
+  actions?: { text: string; href: string; icon?: string; external?: boolean }[];
+}
+const { tagline, headline, intro, icon, chips = [], actions = [] } = Astro.props;
+const lines = headline.split('\n');
+---
+
+<section class="relative isolate overflow-hidden bg-[#0a2540] text-white">
+  <div class="absolute inset-0 -z-20" style="background:linear-gradient(135deg,#0a2038 0%,#0d2f4d 45%,#124169 100%)"></div>
+  <div
+    class="absolute inset-0 -z-10 opacity-[0.18]"
+    style="background-image:linear-gradient(to right,#ffffff26 1px,transparent 1px),linear-gradient(to bottom,#ffffff26 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 35%,transparent 100%);mask-image:radial-gradient(ellipse 90% 70% at 50% 0%,#000 35%,transparent 100%)"
+  >
+  </div>
+  <div class="absolute -top-40 -right-24 -z-10 h-[460px] w-[460px] rounded-full bg-primary/25 blur-[130px]"></div>
+
+  <div class="relative mx-auto max-w-7xl px-6 lg:px-8 py-16 md:py-24">
+    <div class="grid items-center gap-12 lg:grid-cols-12">
+      <div class={icon ? 'lg:col-span-7' : 'lg:col-span-10'}>
+        <p class="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-blue-200">
+          <span class="h-px w-8 bg-blue-300"></span>
+          {tagline}
+        </p>
+        <h1 class="mt-5 font-heading text-4xl font-extrabold leading-[1.12] tracking-tight break-keep sm:text-5xl">
+          {lines.map((l, i) => (i < lines.length - 1 ? <>{l}<br /></> : <span class="bg-gradient-to-r from-blue-300 via-sky-200 to-white bg-clip-text text-transparent">{l}</span>))}
+        </h1>
+        <p class="mt-6 max-w-2xl text-lg leading-relaxed text-blue-100/80 break-keep">{intro}</p>
+
+        {
+          actions.length > 0 && (
+            <div class="mt-9 flex flex-wrap items-center gap-4">
+              {actions.map((a, i) => (
+                <a
+                  href={a.href}
+                  {...(a.external ? { target: '_blank', rel: 'noopener' } : {})}
+                  class={
+                    i === 0
+                      ? 'group inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3.5 text-base font-semibold text-white shadow-lg shadow-primary/30 transition hover:-translate-y-0.5 hover:bg-secondary'
+                      : 'inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-6 py-3.5 text-base font-semibold text-white backdrop-blur transition hover:bg-white/10'
+                  }
+                >
+                  {a.icon && <Icon name={a.icon} class="h-5 w-5" />}
+                  {a.text}
+                  {a.external && <Icon name="tabler:external-link" class="h-4 w-4" />}
+                </a>
+              ))}
+            </div>
+          )
+        }
+      </div>
+
+      {
+        icon && (
+          <div class="lg:col-span-5">
+            <div class="relative mx-auto max-w-sm">
+              <div class="absolute -inset-6 -z-10 rounded-[2rem] bg-gradient-to-tr from-primary/40 to-sky-300/20 blur-2xl" />
+              <div class="rounded-3xl border border-white/15 bg-white/5 p-8 backdrop-blur">
+                <div class="flex h-20 w-20 items-center justify-center rounded-2xl bg-primary/25 text-blue-100">
+                  <Icon name={icon} class="h-11 w-11" />
+                </div>
+                {chips.length > 0 && (
+                  <div class="mt-8 grid grid-cols-2 gap-3">
+                    {chips.map((c) => (
+                      <span class="flex items-center gap-2 rounded-xl border border-white/10 bg-[#0c2a45]/70 px-3 py-2.5 text-sm text-blue-50">
+                        <Icon name="tabler:circle-check-filled" class="h-4 w-4 shrink-0 text-blue-300" />
+                        {c}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )
+      }
+    </div>
+  </div>
+</section>

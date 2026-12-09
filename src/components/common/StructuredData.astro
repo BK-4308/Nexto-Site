@@ -1,0 +1,16 @@
+---
+/**
+ * 구조화 데이터(JSON-LD) 출력 — <head> 안에서 쓴다.
+ * 모든 페이지에 Organization·WebSite 를 넣고, 페이지가 넘긴 것(이동 경로·서비스 등)을 덧붙인다.
+ * @prop items 페이지별 추가 JSON-LD 목록(없으면 공통 두 개만)
+ */
+import { organizationLd, websiteLd, type JsonLd } from '~/data/seo';
+
+export interface Props {
+  items?: JsonLd[];
+}
+const { items = [] } = Astro.props;
+const all = [organizationLd(), websiteLd(), ...items];
+---
+
+{all.map((ld) => <script type="application/ld+json" set:html={JSON.stringify(ld)} />)}

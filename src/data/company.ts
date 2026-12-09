@@ -40,11 +40,13 @@ export const telHref = (n: string): string => `tel:${n.replace(/[^0-9+]/g, '')}`
 
 /**
  * 신뢰 지표(홈·회사소개 공용). 🔴 사실로 확인된 수치만 — 바꿀 때 이 배열만 고친다.
- * (10+·100+·15 = 2026-07 사이트 작업 때 사용자 확인값. "사업 분야" 는 business.ts 의 운영 중 분야 수로 계산.)
+ * (2026-12-09 사용자 확인값: 업력 20년 · 프로젝트 300+ · 고객사 50.
+ *  업력은 법인 설립(founded) 이전 현장 경력까지 포함한 수치 — 설립 연도와 따로 관리한다.
+ *  "사업 분야" 는 business.ts 의 전체 분야 수(준비 중 포함)로 계산.)
  */
 export const COMPANY_STATS: { title: string; amount: string }[] = [
-  { title: '년 현장 자동화 노하우', amount: '10+' },
-  { title: '프로젝트 수행', amount: '100+' },
-  { title: '사업 분야', amount: String(businessAreas.filter((a) => a.status === 'live').length) },
-  { title: '고객사', amount: '15' },
+  { title: '년 업력', amount: '20' },
+  { title: '프로젝트 수행', amount: '300+' },
+  { title: '사업 분야', amount: String(businessAreas.length) },
+  { title: '고객사', amount: '50' },
 ];

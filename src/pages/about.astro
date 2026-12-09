@@ -1,11 +1,11 @@
 ---
 /**
  * 회사소개(/about)
- * 구성: 히어로 → 신뢰 지표 → 사업 분야(business.ts) → 회사 개요 표(company.ts) → 가치 → 오시는 길
+ * 구성: 히어로(CyberHero — AI·사이버 그래픽) → 신뢰 지표 → 사업 분야(business.ts) → 회사 개요 표(company.ts) → 가치 → 오시는 길
  * 🔴 회사 개요 표는 사업자등록 정보와 같은 표기(코드서명 인증서 신원 확인 등에서 대조된다).
  */
 import Features2 from '~/components/widgets/Features2.astro';
-import Hero from '~/components/widgets/Hero.astro';
+import CyberHero from '~/components/nexto/CyberHero.astro';
 import StatsBand from '~/components/nexto/StatsBand.astro';
 import Steps2 from '~/components/widgets/Steps2.astro';
 import BusinessAreas from '~/components/nexto/BusinessAreas.astro';
@@ -32,17 +32,13 @@ const overview: [string, string][] = [
 ---
 
 <Layout metadata={metadata} structuredData={[breadcrumbLd([{ name: '회사소개', path: '/about' }])]}>
-  <!-- Hero ******************* -->
-  <Hero tagline="About us" image={{ src: '~/assets/images/plant-structure.jpg', alt: '넥스투 현장' }}>
-    <Fragment slot="title">
-      언제나 고객 곁에 있는 <br />
-      <span class="text-accent dark:text-white">기술 파트너</span>
-    </Fragment>
-    <Fragment slot="subtitle">
-      {COMPANY.nameKo}는 공장의 공정 제어와 생산 관리, 디지털 사이니지, 원격 지원 소프트웨어를 직접 개발하고 구축하는 기술
-      기업입니다. "{COMPANY.slogan}" — 언제나 고객 곁에서 함께합니다.
-    </Fragment>
-  </Hero>
+  <!-- Hero: AI·사이버 그래픽(사진 아님 · 2026-12-09 사용자 요청) ******************* -->
+  <CyberHero
+    tagline="About us"
+    title={'언제나 고객 곁에 있는\n기술 파트너'}
+    subtitle={`${COMPANY.nameKo}는 공장의 공정 제어와 생산 관리, 디지털 사이니지, 원격 지원 소프트웨어를 직접 개발하고 구축하는 기술 기업입니다. "${COMPANY.slogan}" — 언제나 고객 곁에서 함께합니다.`}
+    chips={['PROCESS CONTROL', 'MES', 'DIGITAL SIGNAGE', 'REMOTE ACCESS', 'AI']}
+  />
 
   <!-- Stats ****************** -->
   <StatsBand title="넥스투의 발자취" />

@@ -2,13 +2,12 @@
 import Layout from '~/layouts/PageLayout.astro';
 
 import Features from '~/components/widgets/Features.astro';
-import NextoHero from '~/components/nexto/Hero.astro';
+import HeroSlider from '~/components/nexto/HeroSlider.astro';
+import StatsBand from '~/components/nexto/StatsBand.astro';
 import BusinessAreas from '~/components/nexto/BusinessAreas.astro';
 import Content from '~/components/widgets/Content.astro';
 import BlogLatestPosts from '~/components/widgets/BlogLatestPosts.astro';
-import Stats from '~/components/widgets/Stats.astro';
 import CallToAction from '~/components/widgets/CallToAction.astro';
-import { COMPANY_STATS } from '~/data/company';
 import { automationCases } from '~/data/automation';
 
 const metadata = {
@@ -20,8 +19,8 @@ const metadata = {
 ---
 
 <Layout metadata={metadata}>
-  <!-- Hero (커스텀 프리미엄) ******** -->
-  <NextoHero />
+  <!-- 히어로 슬라이더 (문구 = src/data/hero.ts) -->
+  <HeroSlider />
 
   <!-- 사업 분야 (데이터 = src/data/business.ts) *** -->
   <BusinessAreas />
@@ -60,9 +59,7 @@ const metadata = {
   </Content>
 
   <!-- 신뢰 지표 Stats ************** -->
-  <Stats
-    stats={COMPANY_STATS}
-  />
+  <StatsBand />
 
   <!-- 구축 사례 Case Studies ******* -->
   <Features

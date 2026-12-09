@@ -16,11 +16,12 @@
   --color-default: var(--aw-color-text-default);
   --color-muted: var(--aw-color-text-muted);
 
+  /* ⚠️ var() 를 따옴표로 감싸면 글꼴 '이름' 문자열이 되어 무시된다(2026-12-09 수정 — 그동안 시스템 글꼴로 보였음) */
   --font-sans:
-    'var(--aw-font-sans, ui-sans-serif)', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    var(--aw-font-sans, ui-sans-serif), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
     'Segoe UI Symbol', 'Noto Color Emoji';
-  --font-serif: 'var(--aw-font-serif, ui-serif)', ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
-  --font-heading: 'var(--aw-font-heading, ui-sans-serif)', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--aw-font-serif, ui-serif), ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
+  --font-heading: var(--aw-font-heading, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
 
   --animate-fade: fadeInUp 1s both;
 
@@ -117,4 +118,12 @@
 
 .dd *:first-child {
   margin-top: 0;
+}
+
+/* 한글 제목은 단어 중간에서 줄바꿈하지 않는다(세리프 제목이 넓어 "파트/너" 처럼 끊기던 것 — 2026-12-09) */
+@layer base {
+  h1, h2, h3, h4 {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
 }

@@ -1,0 +1,80 @@
+---
+/**
+ * 신뢰 지표 띠(B안) — 남색 바탕 + 세리프 숫자. 값 = src/data/company.ts COMPANY_STATS(홈·회사소개 공용).
+ * 화면에 들어오면 숫자가 0 에서 올라간다(숫자 부분만 · "+" 같은 꼬리는 그대로). 동작 줄이기 사용자는 바로 최종값.
+ * HTML 에는 최종값이 그대로 들어 있어 검색엔진·스크립트 없는 환경에서도 같은 숫자가 보인다.
+ *
+ * @prop title 띠 왼쪽 제목(없으면 생략)
+ */
+import { COMPANY_STATS } from '~/data/company';
+
+export interface Props {
+  title?: string;
+}
+const { title } = Astro.props;
+---
+
+<section class="sb" data-sb>
+  <div class="sb-in mx-auto max-w-7xl px-6 lg:px-8">
+    {title && <h2 class="sb-title">{title}</h2>}
+    <dl class="sb-grid">
+      {
+        COMPANY_STATS.map((s) => (
+          <div class="sb-item">
+            <dt>{s.title}</dt>
+            <dd data-sb-num={s.amount}>{s.amount}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  .sb { background: #0d2a4a; color: #fff; position: relative; overflow: hidden; }
+  .sb::before { content: ''; position: absolute; inset: 0; opacity: .18; background: radial-gradient(ellipse at 85% 20%, #1c75bc, transparent 55%); }
+  .sb-in { position: relative; padding-block: 64px; display: grid; gap: 28px; }
+  .sb-title { font-family: var(--aw-font-heading); font-weight: 700; font-size: 22px; color: #cfe3f5; }
+  .sb-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+  @media (max-width: 768px) { .sb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .sb-item { display: flex; flex-direction: column-reverse; gap: 6px; border-left: 1px solid rgb(255 255 255 / .18); padding-left: 20px; min-width: 0; }
+  .sb-item dd { font-family: var(--aw-font-heading); font-weight: 800; font-size: clamp(36px, 4.4vw, 56px); line-height: 1; font-variant-numeric: tabular-nums; }
+  .sb-item dt { color: #a9c1d8; font-size: 14.5px; }
+</style>
+
+<script>
+  /** 숫자 올라가기 — 화면에 처음 들어올 때 한 번. "100+" → 숫자 100 과 꼬리 "+" 로 나눈다. */
+  function initStats(): void {
+    const root = document.querySelector<HTMLElement>('[data-sb]');
+    if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const nums = [...root.querySelectorAll<HTMLElement>('[data-sb-num]')];
+    const run = () => {
+      nums.forEach((el) => {
+        const m = /^(\d+)(.*)$/.exec(el.dataset.sbNum ?? '');
+        if (!m) return;
+        const target = Number(m[1]);
+        const tail = m[2];
+        const start = performance.now();
+        const DURATION = 1400;
+        const step = (now: number) => {
+          const t = Math.min(1, (now - start) / DURATION);
+          const eased = 1 - Math.pow(1 - t, 3);
+          el.textContent = `${Math.round(target * eased)}${tail}`;
+          if (t < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+    };
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          io.disconnect();
+          run();
+        }
+      },
+      { threshold: 0.4 }
+    );
+    io.observe(root);
+  }
+  document.addEventListener('astro:page-load', initStats);
+</script>

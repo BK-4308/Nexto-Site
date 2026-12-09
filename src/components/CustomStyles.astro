@@ -1,5 +1,8 @@
 ---
 import '@fontsource-variable/inter';
+// 제목용 세리프(B안 — 2026-12-09 사용자 선택). 사이트에 직접 포함(한글은 unicode-range 조각으로 필요한 글자만 내려받음).
+import '@fontsource/noto-serif-kr/700.css';
+import '@fontsource/noto-serif-kr/800.css';
 
 // 'DM Sans'
 // Nunito
@@ -21,10 +24,11 @@ import '@fontsource-variable/inter';
 
 <style is:inline>
   :root {
-    /* 한글 가독성을 위한 Pretendard 우선, 라틴/숫자는 Inter 폴백 (tailwind.css 에서 @import) */
+    /* 본문·메뉴: 한글 가독성을 위한 Pretendard 우선, 라틴/숫자는 Inter 폴백 (tailwind.css 에서 @import) */
     --aw-font-sans: 'Pretendard Variable', 'Inter Variable';
     --aw-font-serif: 'Pretendard Variable', 'Inter Variable';
-    --aw-font-heading: 'Pretendard Variable', 'Inter Variable';
+    /* 제목 = Noto Serif KR(B안) · 메뉴·본문 = Pretendard(사업 분야 상세와 같은 글꼴) */
+    --aw-font-heading: 'Noto Serif KR', 'Pretendard Variable', serif;
 
     /* 넥스투 브랜드 블루 (로고 "T" 컬러 #1C75BC) */
     --aw-color-primary: rgb(28 117 188);
@@ -46,7 +50,8 @@ import '@fontsource-variable/inter';
   .dark {
     --aw-font-sans: 'Pretendard Variable', 'Inter Variable';
     --aw-font-serif: 'Pretendard Variable', 'Inter Variable';
-    --aw-font-heading: 'Pretendard Variable', 'Inter Variable';
+    /* 제목 = Noto Serif KR(B안) · 메뉴·본문 = Pretendard(사업 분야 상세와 같은 글꼴) */
+    --aw-font-heading: 'Noto Serif KR', 'Pretendard Variable', serif;
 
     --aw-color-primary: rgb(78 150 214);
     --aw-color-secondary: rgb(28 117 188);

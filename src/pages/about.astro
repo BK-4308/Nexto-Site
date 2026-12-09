@@ -6,11 +6,11 @@
  */
 import Features2 from '~/components/widgets/Features2.astro';
 import Hero from '~/components/widgets/Hero.astro';
-import Stats from '~/components/widgets/Stats.astro';
+import StatsBand from '~/components/nexto/StatsBand.astro';
 import Steps2 from '~/components/widgets/Steps2.astro';
 import BusinessAreas from '~/components/nexto/BusinessAreas.astro';
 import Layout from '~/layouts/PageLayout.astro';
-import { COMPANY, COMPANY_STATS } from '~/data/company';
+import { COMPANY } from '~/data/company';
 import { businessAreas } from '~/data/business';
 import { breadcrumbLd } from '~/data/seo';
 
@@ -45,7 +45,7 @@ const overview: [string, string][] = [
   </Hero>
 
   <!-- Stats ****************** -->
-  <Stats title="넥스투의 발자취" stats={COMPANY_STATS} />
+  <StatsBand title="넥스투의 발자취" />
 
   <!-- 사업 분야 ************** -->
   <BusinessAreas tagline="Business" title="사업 분야" subtitle="현장에서 검증한 기술로 제품과 서비스를 만듭니다." />

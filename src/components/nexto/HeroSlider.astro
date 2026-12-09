@@ -1,0 +1,371 @@
+---
+/**
+ * 홈 히어로 슬라이더 (B안 — 2026-12-09)
+ * -------------------------------------------------------------
+ * 슬라이드 내용 = src/data/hero.ts (문구·순서·배경을 그 파일에서만 바꾼다).
+ *
+ * 동작
+ * - 자동 전환(HERO_INTERVAL_MS) · 크로스페이드 · 사진은 천천히 확대(켄 번스) · 문구는 차례로 떠오름
+ * - 아래 진행 막대 = 슬라이드 이름 버튼(누르면 그 장으로) + 채워지는 진행선
+ * - 마우스를 올리거나 키보드 포커스가 들어오면 멈춤 · 탭이 가려지면 멈춤 · [일시정지] 버튼(접근성)
+ * - 시스템 "동작 줄이기" 사용자는 자동 전환·애니메이션 없이 첫 장(버튼으로만 이동)
+ * - 검색엔진: 첫 장 제목만 h1, 나머지는 h2(페이지에 h1 하나). 모든 장의 글은 HTML 에 그대로 있다.
+ * - View Transitions(ClientRouter) 대응: astro:page-load 마다 초기화, 이전 타이머는 정리.
+ */
+import { Image } from 'astro:assets';
+import { Icon } from 'astro-icon/components';
+import { heroSlides, HERO_INTERVAL_MS } from '~/data/hero';
+---
+
+<section class="hs" data-hs data-interval={HERO_INTERVAL_MS} aria-roledescription="carousel" aria-label="넥스투 소개">
+  <div class="hs-stage">
+    {
+      heroSlides.map((s, i) => {
+        const lines = s.title.split('\n');
+        const Heading = i === 0 ? 'h1' : 'h2';
+        return (
+          <div
+            class:list={['hs-slide', `hs-v-${s.visual}`, { 'is-active': i === 0 }]}
+            data-hs-slide
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${i + 1} / ${heroSlides.length} — ${s.tab}`}
+            aria-hidden={i === 0 ? 'false' : 'true'}
+          >
+            {/* ── 배경 ── */}
+            {s.visual === 'photo' && s.image && (
+              <Image
+                src={s.image}
+                alt={s.alt ?? ''}
+                widths={[640, 1024, 1600, 2000]}
+                sizes="100vw"
+                loading={i === 0 ? 'eager' : 'lazy'}
+                class="hs-bg"
+              />
+            )}
+
+            {s.visual === 'signage' && (
+              <div class="hs-art hs-art-sig" aria-hidden="true">
+                <div class="sig-wall">
+                  <div class="sig-screen sig-main">
+                    <div class="sig-strip">
+                      <div class="sig-card sig-c1"><span>오늘의 안내</span><b>본점 로비 · 10:00 고객 설명회</b></div>
+                      <div class="sig-card sig-c2"><span>환율 · 금리</span><b>USD 1,382.50 ▲ · 예금 3.10%</b></div>
+                      <div class="sig-card sig-c3"><span>프로모션</span><b>신메뉴 출시 · 전 지점 동시</b></div>
+                    </div>
+                  </div>
+                  <div class="sig-screen sig-kiosk">
+                    <div class="sig-kiosk-in">
+                      <span class="sig-clock">14:20</span>
+                      <span class="sig-temp">맑음 12°</span>
+                      <span class="sig-bars"><i /><i /><i /><i /></span>
+                    </div>
+                  </div>
+                  <div class="sig-status">
+                    <span class="sig-dot" /> 단말 24대 · 정상 24
+                    <small>예약 송출 3건 진행 중</small>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {s.visual === 'remote' && (
+              <div class="hs-art hs-art-rem" aria-hidden="true">
+                <svg viewBox="0 0 560 420" class="rem-svg">
+                  {/* 연결선(흐르는 점선) */}
+                  <g class="rem-links" fill="none" stroke-width="2">
+                    <path d="M280 210 L110 90" />
+                    <path d="M280 210 L470 100" />
+                    <path d="M280 210 L130 340" />
+                    <path d="M280 210 L450 330" />
+                  </g>
+                  {/* 가운데: 지원 PC */}
+                  <g class="rem-hub">
+                    <rect x="215" y="160" width="130" height="86" rx="8" />
+                    <rect x="225" y="170" width="110" height="64" rx="3" class="rem-screen" />
+                    <path d="M200 252 h160 l-12 12 h-136 z" />
+                    <path class="rem-cursor" d="M0 0 l0 14 l4 -4 l3 7 l3 -1 l-3 -7 l5 0 z" />
+                  </g>
+                  {/* 주변 기기 */}
+                  <g class="rem-node">
+                    <rect x="66" y="58" width="88" height="60" rx="6" /><text x="110" y="140">Windows PC</text>
+                  </g>
+                  <g class="rem-node">
+                    <rect x="430" y="66" width="80" height="66" rx="6" /><path d="M444 84 h52 M444 98 h52 M444 112 h52" class="rem-line" /><text x="470" y="152">Linux 서버</text>
+                  </g>
+                  <g class="rem-node">
+                    <rect x="108" y="296" width="44" height="76" rx="8" /><text x="130" y="392">Android 단말</text>
+                  </g>
+                  <g class="rem-node">
+                    <rect x="404" y="296" width="92" height="62" rx="6" /><text x="450" y="378">macOS</text>
+                  </g>
+                </svg>
+                <div class="rem-badge"><span class="sig-dot" /> 암호화 연결 · 4대 접속 중</div>
+              </div>
+            )}
+
+            {/* 글 읽기용 그라디언트 */}
+            <div class="hs-shade" />
+
+            {/* ── 글 ── */}
+            <div class="hs-content">
+              <p class="hs-eyebrow hs-anim" style="--i:0">{s.eyebrow}</p>
+              <Heading class="hs-title hs-anim" style="--i:1">
+                {lines.map((l, j) => (j < lines.length - 1 ? <>{l}<br /></> : <span class="hs-hl">{l}</span>))}
+              </Heading>
+              <p class="hs-desc hs-anim" style="--i:2">{s.description}</p>
+              <div class="hs-btns hs-anim" style="--i:3">
+                <a href={s.cta.href} class="hs-btn hs-btn-p" tabindex={i === 0 ? undefined : -1}>
+                  {s.cta.text}
+                  <Icon name="tabler:arrow-right" class="h-4 w-4" />
+                </a>
+                <a href="/contact" class="hs-btn hs-btn-g" tabindex={i === 0 ? undefined : -1}>문의하기</a>
+              </div>
+            </div>
+          </div>
+        );
+      })
+    }
+
+    {/* ── 진행 막대(슬라이드 이름) + 일시정지 ── */}
+    <div class="hs-nav">
+      <div class="hs-tabs" role="tablist" aria-label="슬라이드 선택">
+        {
+          heroSlides.map((s, i) => (
+            <button class:list={['hs-tab', { 'is-active': i === 0 }]} role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-hs-tab={i}>
+              <span class="hs-tab-n">{String(i + 1).padStart(2, '0')}</span>
+              <span class="hs-tab-t">{s.tab}</span>
+              <span class="hs-prog"><span /></span>
+            </button>
+          ))
+        }
+      </div>
+      <button class="hs-pause" data-hs-pause aria-label="자동 넘김 멈춤" aria-pressed="false">
+        <Icon name="tabler:player-pause-filled" class="hs-i-pause h-4 w-4" />
+        <Icon name="tabler:player-play-filled" class="hs-i-play h-4 w-4" />
+      </button>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* 팔레트(B안): 남색 #0d2a4a · 브랜드 블루 #1c75bc · 하이라이트 #9fd0ff */
+  .hs { padding: 12px clamp(8px, 2vw, 24px) 0; background: var(--aw-color-bg-page); }
+  .hs-stage {
+    position: relative; overflow: hidden; border-radius: 22px; isolation: isolate;
+    min-height: clamp(540px, 72vh, 700px); background: #0a1f36; color: #fff;
+  }
+  .hs-slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 1s ease, visibility 0s linear 1s; }
+  .hs-slide.is-active { opacity: 1; visibility: visible; transition: opacity 1s ease, visibility 0s; z-index: 1; }
+
+  /* 사진 배경 + 켄 번스 */
+  .hs-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.02); }
+  .hs-slide.is-active .hs-bg { animation: hsZoom 9s ease-out both; }
+  @keyframes hsZoom { from { transform: scale(1.02); } to { transform: scale(1.14) translateX(-1.5%); } }
+
+  /* 글 가독 그라디언트(왼쪽 진하게) */
+  .hs-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(8 26 46 / .92) 0%, rgb(8 26 46 / .72) 38%, rgb(8 26 46 / .15) 75%, rgb(8 26 46 / .05) 100%), linear-gradient(0deg, rgb(8 26 46 / .55), transparent 40%); }
+  .hs-v-signage .hs-shade, .hs-v-remote .hs-shade { background: linear-gradient(90deg, rgb(8 26 46 / .95) 0%, rgb(8 26 46 / .6) 45%, transparent 70%); }
+
+  /* 글 */
+  .hs-content { position: relative; z-index: 2; max-width: 760px; padding: clamp(56px, 9vh, 96px) clamp(24px, 5vw, 64px) 140px; }
+  .hs-eyebrow { font-size: 13px; letter-spacing: .18em; color: #9fd0ff; font-weight: 600; }
+  .hs-title {
+    font-family: var(--aw-font-heading); font-weight: 800; font-size: clamp(32px, 4.4vw, 58px); line-height: 1.2;
+    margin: 16px 0 20px; letter-spacing: -0.015em; word-break: keep-all;
+  }
+  .hs-hl { background: linear-gradient(90deg, #ffffff, #9fd0ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hs-desc { font-size: clamp(15px, 1.3vw, 18px); line-height: 1.75; color: rgb(226 236 246 / .88); max-width: 46ch; word-break: keep-all; }
+  .hs-btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .hs-btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 24px; border-radius: 999px; font-weight: 700; font-size: 15px; transition: transform .2s, background .2s; }
+  .hs-btn-p { background: #fff; color: #0d2a4a; }
+  .hs-btn-p:hover { transform: translateY(-2px); background: #e8f3fd; }
+  .hs-btn-g { border: 1px solid rgb(255 255 255 / .35); color: #fff; backdrop-filter: blur(6px); }
+  .hs-btn-g:hover { background: rgb(255 255 255 / .1); }
+  .hs-btn:focus-visible, .hs-tab:focus-visible, .hs-pause:focus-visible { outline: 2px solid #9fd0ff; outline-offset: 3px; }
+
+  /* 문구 차례로 떠오름 */
+  .hs-slide.is-active .hs-anim { animation: hsUp .9s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i) * 130ms + 250ms); }
+  @keyframes hsUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+
+  /* 진행 막대 */
+  .hs-nav { position: absolute; z-index: 3; left: clamp(24px, 5vw, 64px); right: clamp(24px, 5vw, 64px); bottom: 28px; display: flex; align-items: flex-end; gap: 16px; }
+  .hs-tabs { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .hs-tab { text-align: left; color: rgb(255 255 255 / .6); display: grid; grid-template-columns: auto 1fr; column-gap: 8px; row-gap: 10px; font-size: 13.5px; padding: 4px 0; cursor: pointer; min-width: 0; }
+  .hs-tab-n { font-variant-numeric: tabular-nums; font-size: 12px; opacity: .8; }
+  .hs-tab-t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+  .hs-tab.is-active, .hs-tab:hover { color: #fff; }
+  .hs-prog { grid-column: 1 / -1; height: 2px; background: rgb(255 255 255 / .22); border-radius: 2px; overflow: hidden; }
+  .hs-prog span { display: block; height: 100%; width: 0; background: #fff; }
+  .hs-tab.is-done .hs-prog span { width: 100%; }
+  .hs-pause { width: 36px; height: 36px; border-radius: 50%; border: 1px solid rgb(255 255 255 / .35); display: grid; place-items: center; color: #fff; flex: none; }
+  .hs-pause .hs-i-play { display: none; }
+  .hs-pause[aria-pressed='true'] .hs-i-play { display: block; }
+  .hs-pause[aria-pressed='true'] .hs-i-pause { display: none; }
+
+  /* ── 사이니지 그림 ── */
+  .hs-art { position: absolute; inset: 0; }
+  .hs-art-sig, .hs-art-rem {
+    background: radial-gradient(ellipse at 75% 40%, #1d5d93 0%, #0e2f52 45%, #0a1f36 80%);
+  }
+  .hs-art-sig::before, .hs-art-rem::before {
+    content: ''; position: absolute; inset: 0; opacity: .25;
+    background-image: linear-gradient(rgb(255 255 255 / .12) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .12) 1px, transparent 1px);
+    background-size: 44px 44px; mask-image: radial-gradient(ellipse at 70% 50%, #000 20%, transparent 75%);
+  }
+  .sig-wall { position: absolute; right: 6%; top: 50%; transform: translateY(-58%); width: min(46%, 560px); aspect-ratio: 16 / 11; }
+  .sig-screen { position: absolute; border-radius: 10px; background: #071628; border: 6px solid #1b2d42; box-shadow: 0 30px 60px rgb(0 0 0 / .45); overflow: hidden; }
+  .sig-main { left: 0; top: 0; width: 74%; aspect-ratio: 16 / 9; }
+  .sig-strip { display: flex; width: 300%; height: 100%; animation: sigSlide 9s infinite; }
+  .sig-card { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; padding: 7% 8%; }
+  .sig-card span { font-size: 12px; letter-spacing: .1em; color: rgb(255 255 255 / .7); }
+  .sig-card b { font-size: clamp(14px, 1.5vw, 20px); font-weight: 700; }
+  .sig-c1 { background: linear-gradient(135deg, #1c75bc, #0d4f86); }
+  .sig-c2 { background: linear-gradient(135deg, #0f766e, #0b4f4a); }
+  .sig-c3 { background: linear-gradient(135deg, #b45309, #7c2d12); }
+  @keyframes sigSlide { 0%, 28% { transform: translateX(0); } 33%, 61% { transform: translateX(-33.333%); } 66%, 94% { transform: translateX(-66.666%); } 100% { transform: translateX(0); } }
+  .sig-kiosk { right: 0; top: 12%; width: 22%; aspect-ratio: 9 / 16; }
+  .sig-kiosk-in { height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: 14% 12%; background: linear-gradient(180deg, #13385e, #0a1f36); }
+  .sig-clock { font-size: clamp(16px, 1.6vw, 22px); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .sig-temp { font-size: 11px; color: rgb(255 255 255 / .75); }
+  .sig-bars { display: flex; align-items: flex-end; gap: 4px; height: 38%; }
+  .sig-bars i { flex: 1; background: #9fd0ff; border-radius: 2px; animation: sigBar 2.4s ease-in-out infinite; }
+  .sig-bars i:nth-child(2) { animation-delay: .3s; } .sig-bars i:nth-child(3) { animation-delay: .6s; } .sig-bars i:nth-child(4) { animation-delay: .9s; }
+  @keyframes sigBar { 0%, 100% { height: 30%; } 50% { height: 95%; } }
+  .sig-status { position: absolute; left: 6%; bottom: 0; padding: 12px 16px; border-radius: 12px; background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .18); backdrop-filter: blur(8px); font-size: 13px; font-weight: 600; display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: center; }
+  .sig-status small { grid-column: 2; font-weight: 400; color: rgb(255 255 255 / .7); font-size: 11.5px; }
+  .sig-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 0 rgb(52 211 153 / .6); animation: sigPulse 2s infinite; display: inline-block; }
+  @keyframes sigPulse { 0% { box-shadow: 0 0 0 0 rgb(52 211 153 / .6); } 70% { box-shadow: 0 0 0 8px rgb(52 211 153 / 0); } 100% { box-shadow: 0 0 0 0 rgb(52 211 153 / 0); } }
+
+  /* ── 원격 연결 그림 ── */
+  .rem-svg { position: absolute; right: 4%; top: 50%; transform: translateY(-55%); width: min(48%, 600px); height: auto; }
+  .rem-links path { stroke: #9fd0ff; stroke-dasharray: 6 10; opacity: .8; animation: remFlow 1.6s linear infinite; }
+  @keyframes remFlow { to { stroke-dashoffset: -32; } }
+  .rem-hub rect, .rem-hub path { fill: #13385e; stroke: #9fd0ff; stroke-width: 1.5; }
+  .rem-hub .rem-screen { fill: #1c75bc; stroke: none; }
+  .rem-cursor { fill: #fff; stroke: #0a1f36 !important; stroke-width: 1 !important; animation: remCursor 5s ease-in-out infinite; }
+  @keyframes remCursor { 0%, 100% { transform: translate(250px, 185px); } 35% { transform: translate(300px, 205px); } 65% { transform: translate(270px, 215px); } }
+  .rem-node rect { fill: #10304f; stroke: rgb(255 255 255 / .55); stroke-width: 1.5; }
+  .rem-node .rem-line { stroke: rgb(255 255 255 / .45); stroke-width: 2; }
+  .rem-node text { fill: rgb(255 255 255 / .85); font-size: 13px; text-anchor: middle; font-family: var(--aw-font-sans); }
+  /* 기기 테두리만 깜박임(상자는 불투명 — 연결선이 비치지 않게) */
+  .rem-node rect { animation: remBlink 3s ease-in-out infinite; }
+  .rem-node:nth-of-type(3) rect { animation-delay: .7s; } .rem-node:nth-of-type(4) rect { animation-delay: 1.4s; } .rem-node:nth-of-type(5) rect { animation-delay: 2.1s; }
+  @keyframes remBlink { 0%, 100% { stroke: rgb(255 255 255 / .55); } 50% { stroke: #9fd0ff; } }
+  .rem-badge { position: absolute; right: 8%; bottom: 120px; padding: 10px 14px; border-radius: 999px; background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .2); backdrop-filter: blur(8px); font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+
+  /* 좁은 화면: 그림은 글 뒤로 옅게, 진행 막대는 이름 숨김 */
+  @media (max-width: 900px) {
+    .sig-wall, .rem-svg { width: 78%; right: -14%; opacity: .35; }
+    .rem-badge { display: none; }
+    .hs-content { padding-bottom: 120px; }
+    .hs-tab-t { display: none; }
+    .hs-tabs { gap: 8px; }
+  }
+
+  /* 동작 줄이기: 애니메이션 끔(자동 넘김은 스크립트가 끔) */
+  @media (prefers-reduced-motion: reduce) {
+    .hs-slide, .hs-slide.is-active { transition: none; }
+    .hs-slide.is-active .hs-bg, .hs-slide.is-active .hs-anim, .sig-strip, .sig-bars i, .sig-dot, .rem-links path, .rem-cursor, .rem-node rect { animation: none; }
+  }
+</style>
+
+<script>
+  /**
+   * 슬라이더 동작. 페이지 이동(View Transitions) 때마다 다시 붙고, 이전 반복은 정리한다.
+   * 진행선은 requestAnimationFrame 으로 채운다(멈추면 그 자리에서 정지 → 다시 시작하면 이어서).
+   */
+  type Cleanup = () => void;
+  let cleanup: Cleanup | null = null;
+
+  function init(): void {
+    cleanup?.();
+    cleanup = null;
+    const root = document.querySelector<HTMLElement>('[data-hs]');
+    if (!root) return;
+
+    const slides = [...root.querySelectorAll<HTMLElement>('[data-hs-slide]')];
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-hs-tab]')];
+    const pauseBtn = root.querySelector<HTMLButtonElement>('[data-hs-pause]');
+    const interval = Number(root.dataset.interval) || 6500;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let index = 0;
+    let elapsed = 0; // 현재 장에서 흐른 시간(ms)
+    let last = performance.now();
+    let hover = false; // 마우스·포커스로 잠시 멈춤
+    let userPaused = reduced; // [일시정지] 버튼(동작 줄이기면 처음부터 멈춤)
+    let raf = 0;
+
+    const setProgress = (ratio: number) => {
+      const bar = tabs[index]?.querySelector<HTMLElement>('.hs-prog span');
+      if (bar) bar.style.width = `${Math.min(1, ratio) * 100}%`;
+    };
+
+    const go = (next: number) => {
+      index = (next + slides.length) % slides.length;
+      elapsed = 0;
+      slides.forEach((s, i) => {
+        const on = i === index;
+        s.classList.toggle('is-active', on);
+        s.setAttribute('aria-hidden', on ? 'false' : 'true');
+        // 가려진 장의 링크는 탭 순서에서 뺀다
+        s.querySelectorAll<HTMLElement>('a').forEach((a) => (on ? a.removeAttribute('tabindex') : a.setAttribute('tabindex', '-1')));
+      });
+      tabs.forEach((t, i) => {
+        t.classList.toggle('is-active', i === index);
+        t.classList.toggle('is-done', i < index);
+        t.setAttribute('aria-selected', i === index ? 'true' : 'false');
+        const bar = t.querySelector<HTMLElement>('.hs-prog span');
+        if (bar) bar.style.width = i < index ? '100%' : '0%';
+      });
+    };
+
+    const tick = (now: number) => {
+      const dt = now - last;
+      last = now;
+      if (!hover && !userPaused && !document.hidden) {
+        elapsed += dt;
+        setProgress(elapsed / interval);
+        if (elapsed >= interval) go(index + 1);
+      }
+      raf = requestAnimationFrame(tick);
+    };
+
+    const onEnter = () => (hover = true);
+    const onLeave = () => (hover = false);
+    const onFocusIn = () => (hover = true);
+    const onFocusOut = (e: FocusEvent) => {
+      if (!root.contains(e.relatedTarget as Node)) hover = false;
+    };
+    const onTab = (e: Event) => go(Number((e.currentTarget as HTMLElement).dataset.hsTab));
+    const onPause = () => {
+      userPaused = !userPaused;
+      pauseBtn?.setAttribute('aria-pressed', String(userPaused));
+      pauseBtn?.setAttribute('aria-label', userPaused ? '자동 넘김 다시 시작' : '자동 넘김 멈춤');
+    };
+
+    root.addEventListener('mouseenter', onEnter);
+    root.addEventListener('mouseleave', onLeave);
+    root.addEventListener('focusin', onFocusIn);
+    root.addEventListener('focusout', onFocusOut);
+    tabs.forEach((t) => t.addEventListener('click', onTab));
+    pauseBtn?.addEventListener('click', onPause);
+    if (userPaused) pauseBtn?.setAttribute('aria-pressed', 'true');
+
+    go(0);
+    raf = requestAnimationFrame(tick);
+
+    cleanup = () => {
+      cancelAnimationFrame(raf);
+      root.removeEventListener('mouseenter', onEnter);
+      root.removeEventListener('mouseleave', onLeave);
+      root.removeEventListener('focusin', onFocusIn);
+      root.removeEventListener('focusout', onFocusOut);
+      tabs.forEach((t) => t.removeEventListener('click', onTab));
+      pauseBtn?.removeEventListener('click', onPause);
+    };
+  }
+
+  document.addEventListener('astro:page-load', init);
+</script>

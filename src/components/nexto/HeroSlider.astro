@@ -248,6 +248,37 @@ import { COMPANY } from '~/data/company';
   }
 
   /* 동작 줄이기: 애니메이션 끔(자동 넘김은 스크립트가 끔) */
+  /* ── 라이트 테마(2026-12-09 사용자 "라이트·다크 차이가 없어졌다") — 무대·글·진행 막대를 밝게. 화면(모니터·사이니지)은 실제 기기라 어두운 채로 ── */
+  :global(html:not(.dark)) .hs-stage { background: linear-gradient(135deg, #f6faff 0%, #e4eefa 100%); color: #0b2c49; box-shadow: inset 0 0 0 1px rgb(11 44 73 / .06); }
+  :global(html:not(.dark)) .hs-eyebrow { color: #1c75bc; }
+  /* 첫 장 슬로건(Slogan tone=dark 는 어두운 바탕용 색) → 밝은 바탕용 색으로 */
+  :global(html:not(.dark)) .hs-eyebrow :global(.slogan-dark) { color: rgb(11 44 73 / .5); }
+  :global(html:not(.dark)) .hs-eyebrow :global(.slogan-dark .s-nex) { color: #0b2c49; }
+  :global(html:not(.dark)) .hs-eyebrow :global(.slogan-dark .s-t) { color: #1c75bc; }
+  :global(html:not(.dark)) .hs-hl { background-image: linear-gradient(90deg, #1c75bc, #0ea5c6); }
+  :global(html:not(.dark)) .hs-desc { color: #334155; }
+  :global(html:not(.dark)) .hs-btn-p { background: #0b2c49; color: #fff; }
+  :global(html:not(.dark)) .hs-btn-p:hover { background: #1c75bc; }
+  :global(html:not(.dark)) .hs-btn-g { border-color: rgb(11 44 73 / .28); color: #0b2c49; }
+  :global(html:not(.dark)) .hs-btn-g:hover { background: rgb(11 44 73 / .06); }
+  :global(html:not(.dark)) .hs-tab { color: rgb(11 44 73 / .55); }
+  :global(html:not(.dark)) .hs-tab.is-active, :global(html:not(.dark)) .hs-tab:hover { color: #0b2c49; }
+  :global(html:not(.dark)) .hs-prog { background: rgb(11 44 73 / .14); }
+  :global(html:not(.dark)) .hs-prog span { background: #1c75bc; }
+  :global(html:not(.dark)) .hs-pause { border-color: rgb(11 44 73 / .3); color: #0b2c49; }
+  :global(html:not(.dark)) .hs-btn:focus-visible, :global(html:not(.dark)) .hs-tab:focus-visible, :global(html:not(.dark)) .hs-pause:focus-visible { outline-color: #1c75bc; }
+  /* 글 쪽 그늘 = 밝은 안개 */
+  :global(html:not(.dark)) .hs-shade { background: linear-gradient(90deg, rgb(246 250 255 / .95) 0%, rgb(246 250 255 / .75) 38%, rgb(246 250 255 / .1) 75%, transparent 100%), linear-gradient(0deg, rgb(246 250 255 / .6), transparent 40%); }
+  :global(html:not(.dark)) .hs-v-remote .hs-shade { background: linear-gradient(90deg, rgb(246 250 255 / .95) 0%, rgb(246 250 255 / .6) 45%, transparent 70%); }
+  :global(html:not(.dark)) .hs-v-hub .hs-shade, :global(html:not(.dark)) .hs-v-mes .hs-shade, :global(html:not(.dark)) .hs-v-signage .hs-shade { background: linear-gradient(90deg, rgb(246 250 255 / .92) 0%, rgb(246 250 255 / .5) 32%, transparent 46%); }
+  :global(html:not(.dark)) .hs-art-pat { background: radial-gradient(ellipse at 75% 40%, #cfe2f7 0%, #e6f0fb 50%, #f4f8fd 85%); }
+  :global(html:not(.dark)) .hs-art-pat::before { background-image: linear-gradient(rgb(11 44 73 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(11 44 73 / .07) 1px, transparent 1px); opacity: .8; }
+  /* 원격 연결 그림 */
+  :global(html:not(.dark)) .rem-links path { stroke: #1c75bc; }
+  :global(html:not(.dark)) .rem-node text { fill: #0b2c49; }
+  :global(html:not(.dark)) .rem-hub rect, :global(html:not(.dark)) .rem-hub path { stroke: #1c75bc; }
+  :global(html:not(.dark)) .rem-badge { background: #fff; border-color: rgb(11 44 73 / .12); color: #0b2c49; box-shadow: 0 10px 24px rgb(11 44 73 / .1); }
+
   @media (prefers-reduced-motion: reduce) {
     .hs-slide, .hs-slide.is-active { transition: none; }
     .hs-slide.is-active .hs-bg, .hs-slide.is-active .hs-anim, .sig-dot, .rem-links path, .rem-cursor, .rem-node rect { animation: none; }

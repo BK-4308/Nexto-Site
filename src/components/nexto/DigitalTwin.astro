@@ -140,6 +140,29 @@ const V_BOT = Y_PHYS - 8;
   .dt-status i { width: 1.6cqw; height: 1.6cqw; border-radius: 50%; background: #34d399; animation: dtBlink 1.4s infinite; }
   @keyframes dtBlink { 50% { opacity: .3; } }
 
+  /* ── 라이트 테마: 밝은 패널 · 흰 노드 타일 · 진한 파랑/청록 아이콘·글 · AI 노드는 브랜드 파랑 그대로 ── */
+  :global(html:not(.dark)) .dt { color: #0b2c49; background: radial-gradient(ellipse 70% 45% at 62% 28%, rgb(14 165 198 / .14), transparent 70%), radial-gradient(ellipse 80% 40% at 50% 85%, rgb(28 117 188 / .14), transparent 70%), linear-gradient(180deg, #f7fbff, #edf4fc 52%, #e3eefa); box-shadow: 0 0 0 1px rgb(11 44 73 / .08), 0 24px 50px rgb(11 44 73 / .14); }
+  :global(html:not(.dark)) .dt::before { background-image: linear-gradient(rgb(28 117 188 / .1) 1px, transparent 1px), linear-gradient(90deg, rgb(28 117 188 / .1) 1px, transparent 1px); }
+  :global(html:not(.dark)) .dt-link { stroke: rgb(14 116 144 / .35); }
+  :global(html:not(.dark)) .dt-link-flow { stroke: #0e7490; }
+  :global(html:not(.dark)) .dt-v { stroke: rgb(28 117 188 / .3); }
+  :global(html:not(.dark)) .dt-pulse.up { stroke: #0891b2; filter: drop-shadow(0 0 3px rgb(8 145 178 / .5)); }
+  :global(html:not(.dark)) .dt-pulse.down { stroke: #d97706; filter: drop-shadow(0 0 3px rgb(217 119 6 / .5)); }
+  :global(html:not(.dark)) .dt-horizon { stroke: rgb(28 117 188 / .45); }
+  :global(html:not(.dark)) .dt-sweep { background: linear-gradient(90deg, transparent, #1c75bc, transparent); }
+  :global(html:not(.dark)) .dt-zone-c { color: #0e7490; }
+  :global(html:not(.dark)) .dt-zone-p { color: #1c75bc; }
+  :global(html:not(.dark)) .dt-sig { background: #fff; }
+  :global(html:not(.dark)) .dt-sig-up { color: #0e7490; border-color: rgb(14 116 144 / .35); }
+  :global(html:not(.dark)) .dt-sig-down { color: #b45309; border-color: rgb(217 119 6 / .35); }
+  :global(html:not(.dark)) .dt-ic { background: #fff; border-color: rgb(28 117 188 / .3); box-shadow: 0 2cqw 4cqw rgb(11 44 73 / .1); }
+  :global(html:not(.dark)) .dt-c .dt-ic { color: #0e7490; border-color: rgb(14 116 144 / .35); }
+  :global(html:not(.dark)) .dt-p .dt-ic { color: #1c75bc; background: #fff; }
+  :global(html:not(.dark)) .dt-node b { color: #0b2c49; }
+  :global(html:not(.dark)) .dt-c.core .dt-ic { background: radial-gradient(circle, #2a8bd6, #0b4f86 75%); color: #fff; border-color: transparent; }
+  :global(html:not(.dark)) .dt-c.core .dt-ic::after { border-color: rgb(28 117 188 / .5); }
+  :global(html:not(.dark)) .dt-status { background: #fff; border-color: rgb(11 44 73 / .12); color: #0b2c49; }
+
   @media (prefers-reduced-motion: reduce) {
     .dt-link-flow, .dt-pulse, .dt-sweep, .dt-c .dt-ic, .dt-c.core .dt-ic::after, .dt-status i { animation: none; }
   }

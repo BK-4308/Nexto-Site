@@ -335,6 +335,11 @@ const ad0 = signageElevator.ads[0];
 
   @media (max-width: 900px) { .sg { width: 90%; right: -22%; top: auto; bottom: 80px; transform: none; opacity: .22; } .sg-status { display: none; } }
   /* 동작 줄이기: 첫 장면 고정 · 흐름 정지 */
+  /* ── 라이트 테마: 상태 카드 흰색 (사이니지 화면은 실제 기기라 어두운 채로) ── */
+  :global(html:not(.dark)) .sg-status { background: #fff; border-color: rgb(11 44 73 / .12); color: #0b2c49; box-shadow: 0 10px 24px rgb(11 44 73 / .12); }
+  :global(html:not(.dark)) .sg-status small { color: #64748b; }
+  :global(html:not(.dark)) .sg-screen { box-shadow: 0 24px 50px rgb(11 44 73 / .25); }
+
   @media (prefers-reduced-motion: reduce) {
     .sc, .bb.on .bb-t b, .bb-led::after, .pr-orb, .ev-i, .tv-live i, .tv-sun, .tv-marq, .el-arrow, .mn-r, .sg-dot, .ks-num.flash { animation: none; }
   }

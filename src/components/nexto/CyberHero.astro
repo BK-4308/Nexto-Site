@@ -243,6 +243,21 @@ nodes.forEach((a, i) => nodes.slice(i + 1).forEach((b) => Math.hypot(a.x - b.x, 
   @keyframes cyBlink { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 
   /* 동작 줄이기 — 모든 움직임 정지 */
+  /* ── 라이트 테마: 밝은 바탕 · 진한 글 · 선/펄스/점을 진한 청록·파랑으로(밝은 바탕에서 보이게) · AI 칩은 실제 칩처럼 어두운 채로 ── */
+  :global(html:not(.dark)) .cy { background: linear-gradient(180deg, #f6faff 0%, #e6f0fb 60%, #f6faff 100%); color: #0b2c49; }
+  :global(html:not(.dark)) .cy-glow { background: radial-gradient(ellipse 50% 60% at 78% 45%, rgb(14 165 198 / .16), transparent 70%), radial-gradient(ellipse 40% 50% at 10% 10%, rgb(28 117 188 / .12), transparent 70%); }
+  :global(html:not(.dark)) .cy-floor { background-image: linear-gradient(rgb(28 117 188 / .2) 1px, transparent 1px), linear-gradient(90deg, rgb(28 117 188 / .2) 1px, transparent 1px); }
+  :global(html:not(.dark)) .cy-scan { background: linear-gradient(to bottom, transparent, rgb(14 165 198 / .08), transparent); }
+  :global(html:not(.dark)) .cy :global(.text-cyan-300) { color: #0e7490; }
+  :global(html:not(.dark)) .cy :global(.text-slate-300) { color: #334155; }
+  :global(html:not(.dark)) .cy-grad { background-image: linear-gradient(90deg, #0e7490, #1c75bc 55%, #1d4ed8); }
+  :global(html:not(.dark)) .cy li { border-color: rgb(14 116 144 / .3); background: rgb(255 255 255 / .7); color: #0e5a6e; }
+  :global(html:not(.dark)) .cy-net line { stroke: #1c75bc; stroke-opacity: .22; }
+  :global(html:not(.dark)) .cy-net circle { fill: #1c75bc; }
+  :global(html:not(.dark)) .cy-traces path { stroke: #0e7490; stroke-opacity: .35; }
+  :global(html:not(.dark)) .cy-pulses path { stroke: #0ea5c6; filter: drop-shadow(0 0 3px rgb(14 165 198 / .6)); }
+  :global(html:not(.dark)) .cy-ends circle { fill: #fff; stroke: #0e7490; }
+
   @media (prefers-reduced-motion: reduce) {
     .cy-floor, .cy-scan, .cy-dot, .cy-net circle, .cy-pulses path, .cy-ring { animation: none; }
     .cy-scan { display: none; }

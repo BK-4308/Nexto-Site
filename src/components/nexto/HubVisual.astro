@@ -63,7 +63,7 @@ const nodes = businessAreas.map((a, i) => {
     <g class="hub-ring" style={`transform-origin:${CX}px ${CY}px`}>
       <circle cx={CX} cy={CY} r="72" fill="none" stroke="#9fd0ff" stroke-opacity=".45" stroke-dasharray="3 9"></circle>
     </g>
-    <circle cx={CX} cy={CY} r="56" fill="url(#hubCore)" stroke="#9fd0ff" stroke-opacity=".6" stroke-width="1.5"></circle>
+    <circle cx={CX} cy={CY} r="56" class="hub-core" fill="url(#hubCore)" stroke="#9fd0ff" stroke-opacity=".6" stroke-width="1.5"></circle>
     <text x={CX} y={CY + 8} text-anchor="middle" class="hub-word">NEX<tspan fill="#5fb0f0">T</tspan>O</text>
   </svg>
 
@@ -126,8 +126,17 @@ const nodes = businessAreas.map((a, i) => {
     .hub { width: 96%; right: -22%; top: auto; bottom: 90px; transform: none; opacity: .3; }
     .hub-node { width: auto; height: auto; padding: 8px; }
     .hub-node b, .hub-node small { display: none; }
-    .hub-word { display: none; }
+    .hub-word, .hub-core, .hub-wave, .hub-ring { display: none; } /* 가운데 원이 버튼 뒤에 비쳐 지저분 → 모바일에선 숨김 */
   }
+  /* ── 라이트 테마: 흰 카드 · 진한 파랑 선 · 가운데 원은 브랜드 남색 그대로(대비) ── */
+  :global(html:not(.dark)) .hub-orbit { stroke: rgb(28 117 188 / .22); }
+  :global(html:not(.dark)) .hub-link { stroke: rgb(28 117 188 / .4); }
+  :global(html:not(.dark)) .hub-link.soon { stroke: rgb(11 44 73 / .2); }
+  :global(html:not(.dark)) .hub-pulse { stroke: #1c75bc; filter: drop-shadow(0 0 4px rgb(28 117 188 / .5)); }
+  :global(html:not(.dark)) .hub-node { background: rgb(255 255 255 / .92); border-color: rgb(28 117 188 / .22); color: #0b2c49; box-shadow: 0 14px 30px rgb(11 44 73 / .12); }
+  :global(html:not(.dark)) .hub-node small { color: #64748b; }
+  :global(html:not(.dark)) .hub-node.soon small { color: #b45309; }
+
   @media (prefers-reduced-motion: reduce) {
     .hub-orbit-in, .hub-pulse, .hub-wave, .hub-ring, .hub-node { animation: none; }
     .hub-wave { display: none; }

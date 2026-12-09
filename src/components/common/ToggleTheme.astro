@@ -11,18 +11,42 @@ export interface Props {
 }
 
 const {
-  label = 'Toggle between Dark and Light mode',
+  label = '라이트/다크 화면 전환',
   class:
     className = 'text-muted dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5 inline-flex items-center',
   iconClass = 'w-6 h-6',
-  iconName = 'tabler:sun',
-} = Astro.props;
+} = Astro.props; // iconName 은 더 이상 쓰지 않음(해·달 두 아이콘 고정) — 호출부 호환 위해 Props 에만 남김
 ---
 
 {
+  /*
+   * 현재 테마가 한눈에 보이게(2026-12-09 사용자 "다크인지 라이트인지 분간이 안 된다"):
+   *  라이트 = 주황 해 + "라이트" · 다크 = 하늘색 달 + "다크" (글자는 넓은 화면에서만).
+   *  어느 쪽을 보일지는 CSS(html.dark)로 정하므로 첫 화면 깜박임이 없다. 눌렀을 때 전환은 BasicScripts 가 처리.
+   */
   !(UI.theme && UI.theme.endsWith(':only')) && (
-    <button type="button" class={className} aria-label={label} data-aw-toggle-color-scheme>
-      <Icon name={iconName} class={iconClass} />
+    <button type="button" class:list={['theme-pill', className]} aria-label={label} title={label} data-aw-toggle-color-scheme>
+      <span class="theme-light">
+        <Icon name="tabler:sun-filled" class={iconClass} />
+        <span class="theme-txt">라이트</span>
+      </span>
+      <span class="theme-dark">
+        <Icon name="tabler:moon-filled" class={iconClass} />
+        <span class="theme-txt">다크</span>
+      </span>
     </button>
   )
 }
+
+<style>
+  .theme-pill { border: 1px solid rgb(15 23 42 / .14); border-radius: 999px; padding: 6px 12px 6px 9px; gap: 6px; }
+  :global(.dark) .theme-pill { border-color: rgb(255 255 255 / .18); }
+  .theme-light, .theme-dark { display: inline-flex; align-items: center; gap: 6px; }
+  .theme-light { color: #f59e0b; }
+  .theme-dark { color: #7dd3fc; display: none; }
+  :global(.dark) .theme-light { display: none; }
+  :global(.dark) .theme-dark { display: inline-flex; }
+  .theme-txt { font-size: 13px; font-weight: 700; color: #334155; }
+  :global(.dark) .theme-txt { color: #e2e8f0; }
+  @media (max-width: 767px) { .theme-txt { display: none; } .theme-pill { padding: 7px; } }
+</style>

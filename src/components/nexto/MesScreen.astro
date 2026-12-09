@@ -306,6 +306,11 @@ const ship0 = mesShipments[0];
   .ms-toast b { font-size: 13px; font-weight: 700; white-space: nowrap; }
 
   @media (max-width: 900px) { .ms { opacity: .2; } .ms-plant { width: 100%; } .ms-hmi, .ms-mon, .ms-tag { display: none; } }
+  /* ── 라이트 테마: 플랜트 아래·위 그늘을 밝은 안개로 · 알림 카드 흰색 (모니터·HMI·꼬리표는 실제 화면이라 어두운 채로) ── */
+  :global(html:not(.dark)) .ms-plant::after { background: linear-gradient(0deg, rgb(246 250 255 / .85), transparent 35%), linear-gradient(180deg, rgb(246 250 255 / .3), transparent 25%); }
+  :global(html:not(.dark)) .ms-toast { background: #fff; border-color: rgb(11 44 73 / .12); color: #0b2c49; box-shadow: 0 12px 30px rgb(11 44 73 / .18); }
+  :global(html:not(.dark)) .ms-toast small { color: #64748b; }
+
   @media (prefers-reduced-motion: reduce) {
     .st-run .m-st, .m-lamp, .ms-toast.pop, .ms-plant-img, .ms-tag, .h-dot, .h-flow, .h-rot, .h-die, .h-trend-g { animation: none; }
   }

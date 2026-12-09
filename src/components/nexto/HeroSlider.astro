@@ -17,6 +17,8 @@ import { Icon } from 'astro-icon/components';
 import { heroSlides, HERO_INTERVAL_MS } from '~/data/hero';
 import Slogan from '~/components/nexto/Slogan.astro';
 import SignageScreen from '~/components/nexto/SignageScreen.astro';
+import MesScreen from '~/components/nexto/MesScreen.astro';
+import HubVisual from '~/components/nexto/HubVisual.astro';
 import { COMPANY } from '~/data/company';
 ---
 
@@ -47,14 +49,26 @@ import { COMPANY } from '~/data/company';
               />
             )}
 
+            {s.visual === 'hub' && (
+              <div class="hs-art hs-art-pat" aria-hidden="true">
+                <HubVisual />
+              </div>
+            )}
+
+            {s.visual === 'mes' && (
+              <div class="hs-art hs-art-pat" aria-hidden="true">
+                <MesScreen />
+              </div>
+            )}
+
             {s.visual === 'signage' && (
-              <div class="hs-art hs-art-sig" aria-hidden="true">
+              <div class="hs-art hs-art-pat hs-art-sig" aria-hidden="true">
                 <SignageScreen />
               </div>
             )}
 
             {s.visual === 'remote' && (
-              <div class="hs-art hs-art-rem" aria-hidden="true">
+              <div class="hs-art hs-art-pat hs-art-rem" aria-hidden="true">
                 <svg viewBox="0 0 560 420" class="rem-svg">
                   {/* 연결선(흐르는 점선) */}
                   <g class="rem-links" fill="none" stroke-width="2">
@@ -153,6 +167,8 @@ import { COMPANY } from '~/data/company';
   /* 글 가독 그라디언트(왼쪽 진하게) */
   .hs-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(8 26 46 / .92) 0%, rgb(8 26 46 / .72) 38%, rgb(8 26 46 / .15) 75%, rgb(8 26 46 / .05) 100%), linear-gradient(0deg, rgb(8 26 46 / .55), transparent 40%); }
   .hs-v-signage .hs-shade, .hs-v-remote .hs-shade { background: linear-gradient(90deg, rgb(8 26 46 / .95) 0%, rgb(8 26 46 / .6) 45%, transparent 70%); }
+  /* 연결도·MES 는 그림이 왼쪽까지 넓어 그늘을 글 쪽에만(그림이 어두워지지 않게) */
+  .hs-v-hub .hs-shade, .hs-v-mes .hs-shade { background: linear-gradient(90deg, rgb(8 26 46 / .9) 0%, rgb(8 26 46 / .55) 32%, transparent 46%); }
 
   /* 글 */
   .hs-content { position: relative; z-index: 2; max-width: 760px; padding: clamp(56px, 9vh, 96px) clamp(24px, 5vw, 64px) 140px; }
@@ -192,12 +208,12 @@ import { COMPANY } from '~/data/company';
   .hs-pause[aria-pressed='true'] .hs-i-play { display: block; }
   .hs-pause[aria-pressed='true'] .hs-i-pause { display: none; }
 
-  /* ── 사이니지·원격 공통 바탕(사이니지 화면 자체는 SignageScreen.astro) ── */
+  /* ── 그림 장 공통 바탕(넥스투 연결도·MES·사이니지·원격 — 그림 자체는 각 컴포넌트) ── */
   .hs-art { position: absolute; inset: 0; }
-  .hs-art-sig, .hs-art-rem {
+  .hs-art-pat {
     background: radial-gradient(ellipse at 75% 40%, #1d5d93 0%, #0e2f52 45%, #0a1f36 80%);
   }
-  .hs-art-sig::before, .hs-art-rem::before {
+  .hs-art-pat::before {
     content: ''; position: absolute; inset: 0; opacity: .25;
     background-image: linear-gradient(rgb(255 255 255 / .12) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / .12) 1px, transparent 1px);
     background-size: 44px 44px; mask-image: radial-gradient(ellipse at 70% 50%, #000 20%, transparent 75%);

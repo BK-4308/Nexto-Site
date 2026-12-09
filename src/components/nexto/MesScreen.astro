@@ -1,0 +1,361 @@
+---
+/**
+ * 히어로 "산업 자동화" 장의 그림 — 사료공장 MES "통합 운영 현황" 모니터 (2026-12-09 사용자: 실사 대신 그림으로 · 제안서 참조)
+ * 예시 콘텐츠 = src/data/hero.ts (mesProducts · mesEquipment · mesSilos · mesShipments · mesFlow)
+ * 참조 = 농협사료 MES 제안서(2026-03-02) "통합 운영 현황" · "End-to-End 통합 아키텍처" 장
+ *
+ * 구성
+ * - 모니터(16:10): 위 막대(MES · 화면 이름 · 공장 · 실제 날짜·시계) · 지표 4칸(금일 목표/생산/달성률 고리/설비 가동률) ·
+ *   생산 현황 표(진행 중 제품 생산량이 올라가고 끝나면 다음 제품 진행) · 설비 가동 램프 · 벌크 사일로 재고
+ * - 출하 알림 카드: 차량·거래처·품목이 차례로 떠오름
+ * - 아래 흐름 띠: 입고 → 생산 → 출고 → 설비 관리 (빛이 단계 사이를 흐르고 단계가 차례로 켜짐)
+ * 글자 크기는 모니터 폭 비례(cqw) — 어느 화면 폭에서도 잘리지 않는다. 동작 줄이기 사용자는 멈춘 화면.
+ */
+import { Icon } from 'astro-icon/components';
+import { mesProducts, mesEquipment, mesSilos, mesShipments, mesFlow } from '~/data/hero';
+
+/** 천 단위 쉼표 */
+const n = (v: number) => v.toLocaleString('ko-KR');
+/** 처음 화면의 진행 중 제품 = 목표에 못 미친 첫 제품 */
+const runningIdx = mesProducts.findIndex((p) => p.produced < p.target && p.produced > 0);
+const statusOf = (i: number) => (i < runningIdx ? 'done' : i === runningIdx ? 'run' : 'wait');
+const STATUS_LABEL = { done: '완료', run: '진행', wait: '대기' } as const;
+const totalTarget = mesProducts.reduce((a, p) => a + p.target, 0);
+const totalProduced = mesProducts.reduce((a, p) => a + Math.min(p.produced, p.target), 0);
+const ratio = Math.round((totalProduced / totalTarget) * 100);
+const runCount = mesEquipment.filter((e) => e.state === 'run').length;
+const ship0 = mesShipments[0];
+---
+
+<div class="ms" aria-hidden="true" data-ms>
+  <!-- 모니터 -->
+  <div class="ms-mon">
+    <div class="ms-scr">
+      <div class="m">
+        <div class="m-top">
+          <span class="m-logo">NEX<b>T</b>O <i>MES</i></span>
+          <span class="m-title">통합 운영 현황</span>
+          <span class="m-site">사료 1공장</span>
+          <span class="m-time" data-ms-clock>2026.12.09 (화) 14:50:36</span>
+        </div>
+
+        <!-- 지표 4칸 -->
+        <div class="m-kpis">
+          <div class="m-kpi"><span>금일 목표</span><b>{(totalTarget / 1000).toFixed(1)}<small>Ton</small></b></div>
+          <div class="m-kpi"><span>금일 생산</span><b><em data-ms-total>{(totalProduced / 1000).toFixed(1)}</em><small>Ton</small></b></div>
+          <div class="m-kpi m-kpi-ring">
+            <div class="m-ring" data-ms-ring style={`--p:${ratio}`}><em data-ms-ratio>{ratio}</em>%</div>
+            <span>달성률</span>
+          </div>
+          <div class="m-kpi"><span>설비 가동</span><b>{runCount}<small>/ {mesEquipment.length}대</small></b></div>
+        </div>
+
+        <div class="m-body">
+          <!-- 생산 현황 -->
+          <div class="m-card m-prod">
+            <div class="m-h">생산 현황</div>
+            <div class="m-tr m-th"><span>상태</span><span>제품명</span><span>목표량</span><span>생산량</span></div>
+            {
+              mesProducts.map((p, i) => {
+                const st = statusOf(i);
+                return (
+                  <div class={`m-tr st-${st}`} data-ms-row data-target={p.target} data-produced={p.produced}>
+                    <span><i class="m-st" data-ms-st>{STATUS_LABEL[st]}</i></span>
+                    <span>{p.name}</span>
+                    <span>{n(p.target)}</span>
+                    <span data-ms-val>{p.produced ? n(p.produced) : '-'}</span>
+                    <span class="m-bar"><span data-ms-bar style={`width:${Math.min(100, (p.produced / p.target) * 100)}%`} /></span>
+                  </div>
+                );
+              })
+            }
+          </div>
+
+          <!-- 설비 가동 현황 -->
+          <div class="m-card m-eq">
+            <div class="m-h">설비 가동 현황</div>
+            <div class="m-eq-grid">
+              {
+                mesEquipment.map((e) => (
+                  <div class={`m-eq-i eq-${e.state}`} data-ms-eq={e.state === 'run' ? e.value : ''}>
+                    <i class="m-lamp" />
+                    <span>{e.name}</span>
+                    <b>
+                      {e.state === 'run' ? <em data-ms-eqv>{e.value}</em> : <em>점검</em>}
+                      {e.state === 'run' && <small>{e.unit}</small>}
+                    </b>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+
+          <!-- 벌크 재고(사일로) -->
+          <div class="m-card m-silo">
+            <div class="m-h">벌크 재고</div>
+            <div class="m-silos">
+              {
+                mesSilos.map((s) => (
+                  <div class:list={['m-s', { low: s.level < 25 }]} data-ms-silo={s.level}>
+                    <em data-ms-pct>{s.level}%</em>
+                    <div class="m-tank"><span data-ms-fill style={`height:${s.level}%`} /></div>
+                    <span>{s.name}</span>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- 출하 알림(모니터 기준 위치 — 생산 현황 표 아래 빈 자리에 겹침) -->
+    <div class="ms-toast" data-ms-toast data-list={JSON.stringify(mesShipments)}>
+      <Icon name="tabler:truck" class="ms-toast-i" />
+      <div>
+        <small>출하 완료 · 계근 연동</small>
+        <b data-ms-ship>{ship0 ? `${ship0.car} · ${ship0.client} · ${ship0.item}` : ''}</b>
+      </div>
+    </div>
+  </div>
+  <div class="ms-stand"></div>
+
+  <!-- 흐름 띠: 입고 → 생산 → 출고 → 설비 관리 -->
+  <div class="ms-flow" style={`--n:${mesFlow.length}`}>
+    {
+      mesFlow.map((f, i) => (
+        <div class="ms-step" style={`--k:${i}`}>
+          <Icon name={f.icon} class="ms-step-i" />
+          <b>{f.step}</b>
+          <small>{f.desc}</small>
+        </div>
+      ))
+    }
+    <span class="ms-flow-line"><i></i></span>
+  </div>
+</div>
+
+<style>
+  /* 배치: 오른쪽 모니터 · 왼쪽 위 출하 알림 · 아래 흐름 띠 (사이니지 장 SignageScreen 과 같은 자리·크기 감각) */
+  /* 모니터+받침+흐름 띠 전체 높이가 무대 안에 들도록 위에서부터 놓는다(가운데 정렬하면 위가 잘림) */
+  /* 폭은 화면 높이로도 제한 — 낮은 창에서도 아래 진행 막대와 겹치지 않게 */
+  .ms { position: absolute; right: 4.5%; top: 7%; width: min(44%, 560px, calc(98vh - 200px)); }
+  .ms-mon { position: relative; border-radius: 12px; background: #1a2b3f; padding: 7px; box-shadow: 0 30px 60px rgb(0 0 0 / .45); }
+  .ms-scr { aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; background: #071427; container-type: inline-size; }
+  .ms-stand { width: 22%; height: 16px; margin: 0 auto; background: linear-gradient(#1a2b3f, #12202f); clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%); }
+
+  /* ── 모니터 화면(글자 = 화면 폭 비례 cqw) ── */
+  .m { height: 100%; display: grid; grid-template-rows: auto auto 1fr; gap: 1.4cqw; padding: 0 0 1.6cqw; color: #e6eef8; font-size: 1.75cqw; }
+  .m-top { display: flex; align-items: center; gap: 2cqw; padding: 1.3cqw 2cqw; background: #0c2340; border-bottom: 1px solid rgb(255 255 255 / .06); }
+  .m-logo { font-weight: 800; font-size: 2.3cqw; letter-spacing: -0.02em; }
+  .m-logo b { color: #5fb0f0; }
+  .m-logo i { font-style: normal; font-size: 1.5cqw; font-weight: 700; color: #0c2340; background: #5fb0f0; border-radius: .6cqw; padding: .2cqw .7cqw; margin-left: .6cqw; vertical-align: .3cqw; }
+  .m-title { font-weight: 700; font-size: 2.1cqw; }
+  .m-site { color: rgb(255 255 255 / .55); }
+  .m-time { margin-left: auto; font-variant-numeric: tabular-nums; color: rgb(255 255 255 / .8); }
+
+  .m-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.4cqw; padding: 0 2cqw; }
+  .m-kpi { background: #0d2038; border: 1px solid rgb(255 255 255 / .06); border-radius: 1.2cqw; padding: 1.2cqw 1.6cqw; display: grid; gap: .4cqw; }
+  .m-kpi span { color: rgb(255 255 255 / .6); font-size: 1.55cqw; }
+  .m-kpi b { font-size: 3.4cqw; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.05; }
+  .m-kpi b em { font-style: normal; }
+  .m-kpi small { font-size: 1.5cqw; font-weight: 500; color: rgb(255 255 255 / .55); margin-left: .5cqw; }
+  .m-kpi-ring { grid-template-columns: auto 1fr; align-items: center; column-gap: 1.4cqw; }
+  .m-ring {
+    --p: 50; width: 6.4cqw; height: 6.4cqw; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(closest-side, #0d2038 72%, transparent 73% 100%), conic-gradient(#34d399 calc(var(--p) * 1%), rgb(255 255 255 / .1) 0);
+    font-size: 1.3cqw; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .m-ring em { font-style: normal; }
+
+  .m-body { display: grid; grid-template-columns: 1.35fr 1fr .8fr; gap: 1.4cqw; padding: 0 2cqw; min-height: 0; }
+  .m-card { background: #0d2038; border: 1px solid rgb(255 255 255 / .06); border-radius: 1.2cqw; padding: 1.3cqw 1.5cqw; min-width: 0; min-height: 0; overflow: hidden; }
+  .m-h { font-weight: 700; font-size: 1.8cqw; margin-bottom: 1cqw; color: #9fd0ff; }
+
+  /* 생산 현황 표 */
+  .m-tr { display: grid; grid-template-columns: 5.2cqw 1fr 1fr 1fr; align-items: center; gap: .6cqw; padding: .75cqw 0; border-top: 1px solid rgb(255 255 255 / .06); font-variant-numeric: tabular-nums; font-size: 1.55cqw; position: relative; }
+  .m-tr > span:nth-child(n + 3) { text-align: right; }
+  .m-th { color: rgb(255 255 255 / .5); border-top: 0; padding-top: 0; }
+  .m-st { font-style: normal; display: inline-block; padding: .2cqw .8cqw; border-radius: .6cqw; font-size: 1.35cqw; font-weight: 700; }
+  .st-done .m-st { background: rgb(52 211 153 / .18); color: #6ee7b7; }
+  .st-run .m-st { background: rgb(96 165 250 / .22); color: #93c5fd; animation: msBlink 1.4s ease-in-out infinite; }
+  .st-wait .m-st { background: rgb(255 255 255 / .08); color: rgb(255 255 255 / .55); }
+  .st-run { color: #fff; }
+  .m-bar { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; }
+  .m-bar span { display: block; height: 100%; background: #60a5fa; transition: width .5s linear; }
+  .st-done .m-bar span { background: #34d399; opacity: .5; }
+  .st-wait .m-bar span { opacity: 0; }
+
+  /* 설비 가동 */
+  .m-eq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .9cqw; }
+  .m-eq-i { display: grid; grid-template-columns: auto 1fr; column-gap: .9cqw; align-items: center; padding: .9cqw 1cqw; border-radius: .9cqw; background: rgb(255 255 255 / .04); }
+  .m-eq-i span { font-size: 1.45cqw; color: rgb(255 255 255 / .75); white-space: nowrap; }
+  .m-eq-i b { grid-column: 2; font-size: 2.1cqw; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .m-eq-i b em { font-style: normal; }
+  .m-eq-i small { font-size: 1.2cqw; font-weight: 500; color: rgb(255 255 255 / .5); margin-left: .3cqw; }
+  .m-lamp { grid-row: span 2; width: 1.4cqw; height: 1.4cqw; border-radius: 50%; background: #34d399; box-shadow: 0 0 1.2cqw #34d399; animation: msBlink 2s ease-in-out infinite; }
+  .eq-check .m-lamp { background: #f59e0b; box-shadow: 0 0 1.2cqw #f59e0b; animation-duration: .9s; }
+  .eq-check b { color: #fbbf24; font-size: 1.7cqw; }
+
+  /* 사일로 */
+  .m-silos { display: grid; grid-template-columns: repeat(5, 1fr); gap: .8cqw; height: calc(100% - 3.2cqw); }
+  .m-s { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: .5cqw; font-size: 1.3cqw; min-height: 0; }
+  .m-s em { font-style: normal; font-variant-numeric: tabular-nums; color: rgb(255 255 255 / .8); }
+  .m-s > span { color: rgb(255 255 255 / .55); }
+  .m-tank { position: relative; width: 100%; border-radius: 1.4cqw 1.4cqw .5cqw .5cqw; background: rgb(255 255 255 / .06); overflow: hidden; }
+  .m-tank span { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(0deg, #1c75bc, #5fb0f0); transition: height 1.2s ease; }
+  .m-s.low .m-tank span { background: linear-gradient(0deg, #b91c1c, #f87171); }
+  .m-s.low em { color: #fca5a5; }
+
+  @keyframes msBlink { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
+
+  /* ── 출하 알림 ── */
+  .ms-toast {
+    /* 생산 현황 표 아래 빈 자리 위에 겹쳐 지표를 가리지 않게 */
+    position: absolute; left: -9%; bottom: 5%; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px;
+    background: rgb(255 255 255 / .12); border: 1px solid rgb(255 255 255 / .2); backdrop-filter: blur(10px); color: #fff; box-shadow: 0 12px 30px rgb(0 0 0 / .3);
+    max-width: 300px;
+  }
+  .ms-toast.pop { animation: msPop .6s cubic-bezier(.2, .8, .2, 1.2); }
+  @keyframes msPop { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+  .ms-toast-i { width: 28px; height: 28px; padding: 5px; border-radius: 8px; background: #34d399; color: #062b1f; flex: none; }
+  .ms-toast small { display: block; font-size: 11px; color: rgb(255 255 255 / .7); }
+  .ms-toast b { font-size: 13px; font-weight: 700; white-space: nowrap; }
+
+  /* ── 흐름 띠 ── */
+  .ms-flow {
+    position: relative; margin-top: 12px; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 8px; padding: 9px 10px;
+    border-radius: 14px; background: rgb(255 255 255 / .07); border: 1px solid rgb(255 255 255 / .14); backdrop-filter: blur(8px);
+  }
+  .ms-flow-line { position: absolute; left: 12%; right: 12%; top: 22px; height: 2px; background: rgb(159 208 255 / .2); z-index: 0; overflow: hidden; }
+  .ms-flow-line i { position: absolute; top: 0; left: 0; width: 18%; height: 100%; background: linear-gradient(90deg, transparent, #9fd0ff, transparent); animation: msFlow 4s linear infinite; }
+  @keyframes msFlow { from { transform: translateX(-100%); } to { transform: translateX(560%); } }
+  .ms-step { position: relative; z-index: 1; display: grid; justify-items: center; text-align: center; gap: 2px; color: rgb(255 255 255 / .75); }
+  .ms-step-i { width: 26px; height: 26px; padding: 5px; border-radius: 50%; background: #10304f; border: 1px solid rgb(159 208 255 / .4); color: #9fd0ff; margin-bottom: 4px; animation: msStep 4s ease-in-out infinite; animation-delay: calc(var(--k) * 1s); }
+  @keyframes msStep { 0%, 30%, 100% { background: #10304f; color: #9fd0ff; box-shadow: none; } 10%, 20% { background: #1c75bc; color: #fff; box-shadow: 0 0 0 5px rgb(28 117 188 / .25); } }
+  .ms-step b { font-size: 13px; color: #fff; }
+  .ms-step small { font-size: 11px; color: rgb(255 255 255 / .6); white-space: nowrap; }
+
+  @media (max-width: 900px) { .ms { width: 86%; right: -18%; opacity: .35; } .ms-toast, .ms-flow { display: none; } }
+  @media (max-width: 1180px) { .ms-step small { display: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .st-run .m-st, .m-lamp, .ms-flow-line i, .ms-step-i, .ms-toast.pop { animation: none; }
+  }
+</style>
+
+<script>
+  /**
+   * 화면 속 살아 있는 값: 실제 날짜·시계(초) · 진행 중 제품 생산량 증가(끝나면 다음 제품) · 설비 값 흔들림 ·
+   * 사일로 재고 오르내림 · 출하 알림 교체. 페이지 이동마다 다시 붙고 이전 타이머는 정리. 동작 줄이기면 시계만.
+   */
+  let timers: number[] = [];
+
+  function initMes(): void {
+    timers.forEach((t) => clearInterval(t));
+    timers = [];
+    const root = document.querySelector<HTMLElement>('[data-ms]');
+    if (!root) return;
+
+    const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+    const pad = (v: number) => String(v).padStart(2, '0');
+    const fmt = (v: number) => v.toLocaleString('ko-KR');
+    const clockEl = root.querySelector<HTMLElement>('[data-ms-clock]');
+    const tickClock = () => {
+      const d = new Date();
+      if (clockEl)
+        clockEl.textContent = `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} (${DAYS[d.getDay()]}) ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    };
+    tickClock();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    timers.push(window.setInterval(tickClock, 1000));
+
+    /* 생산 현황: 진행 중 제품에 조금씩 더한다 → 목표 도달 시 완료 · 다음 제품 진행 · 모두 끝나면 초기값으로 */
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-ms-row]')];
+    const init = rows.map((r) => Number(r.dataset.produced));
+    const target = rows.map((r) => Number(r.dataset.target));
+    const prod = [...init];
+    const totalTarget = target.reduce((a, b) => a + b, 0);
+    const totalEl = root.querySelector<HTMLElement>('[data-ms-total]');
+    const ratioEl = root.querySelector<HTMLElement>('[data-ms-ratio]');
+    const ringEl = root.querySelector<HTMLElement>('[data-ms-ring]');
+    const LABEL = { done: '완료', run: '진행', wait: '대기' } as const;
+
+    const render = () => {
+      const running = prod.findIndex((p, i) => p < target[i]);
+      rows.forEach((r, i) => {
+        const st = running === -1 || i < running ? 'done' : i === running ? 'run' : 'wait';
+        r.className = `m-tr st-${st}`;
+        const stEl = r.querySelector<HTMLElement>('[data-ms-st]');
+        if (stEl) stEl.textContent = LABEL[st];
+        const val = r.querySelector<HTMLElement>('[data-ms-val]');
+        if (val) val.textContent = prod[i] ? fmt(Math.round(prod[i])) : '-';
+        const bar = r.querySelector<HTMLElement>('[data-ms-bar]');
+        if (bar) bar.style.width = `${Math.min(100, (prod[i] / target[i]) * 100)}%`;
+      });
+      const done = prod.reduce((a, p, i) => a + Math.min(p, target[i]), 0);
+      const pct = Math.round((done / totalTarget) * 100);
+      if (totalEl) totalEl.textContent = (done / 1000).toFixed(1);
+      if (ratioEl) ratioEl.textContent = String(pct);
+      ringEl?.style.setProperty('--p', String(pct));
+    };
+    timers.push(
+      window.setInterval(() => {
+        const running = prod.findIndex((p, i) => p < target[i]);
+        if (running === -1) {
+          init.forEach((v, i) => (prod[i] = v)); // 하루치가 끝나면 처음 화면으로
+        } else {
+          // 한 번에 목표의 2.5~4% — 몇 초 안에 눈에 띄게 올라가도록
+          prod[running] = Math.min(target[running], prod[running] + target[running] * (0.025 + Math.random() * 0.015));
+        }
+        render();
+      }, 700)
+    );
+
+    /* 설비 값: 기준값 ±3% 흔들림 */
+    const eqs = [...root.querySelectorAll<HTMLElement>('[data-ms-eq]')].filter((e) => e.dataset.msEq);
+    timers.push(
+      window.setInterval(() => {
+        eqs.forEach((e) => {
+          const base = Number(e.dataset.msEq);
+          const v = e.querySelector<HTMLElement>('[data-ms-eqv]');
+          if (v) v.textContent = String(Math.round(base * (1 + (Math.random() - 0.5) * 0.06)));
+        });
+      }, 1600)
+    );
+
+    /* 사일로: 하나씩 ±6% 오르내림(15~95%) · 25% 미만은 빨강 */
+    const silos = [...root.querySelectorAll<HTMLElement>('[data-ms-silo]')];
+    let si = 0;
+    timers.push(
+      window.setInterval(() => {
+        const s = silos[si++ % silos.length];
+        if (!s) return;
+        const cur = Number(s.dataset.msSilo);
+        const next = Math.max(15, Math.min(95, Math.round(cur + (Math.random() - 0.5) * 12)));
+        s.dataset.msSilo = String(next);
+        s.classList.toggle('low', next < 25);
+        const fill = s.querySelector<HTMLElement>('[data-ms-fill]');
+        if (fill) fill.style.height = `${next}%`;
+        const pct = s.querySelector<HTMLElement>('[data-ms-pct]');
+        if (pct) pct.textContent = `${next}%`;
+      }, 1200)
+    );
+
+    /* 출하 알림: 차례로 교체 + 떠오름 */
+    const toast = root.querySelector<HTMLElement>('[data-ms-toast]');
+    const shipEl = root.querySelector<HTMLElement>('[data-ms-ship]');
+    const list: { car: string; client: string; item: string }[] = JSON.parse(toast?.dataset.list ?? '[]');
+    let k = 0;
+    timers.push(
+      window.setInterval(() => {
+        if (!toast || !shipEl || !list.length) return;
+        const s = list[++k % list.length];
+        shipEl.textContent = `${s.car} · ${s.client} · ${s.item}`;
+        toast.classList.remove('pop');
+        void toast.offsetWidth; // 애니메이션 다시 시작
+        toast.classList.add('pop');
+      }, 3800)
+    );
+  }
+
+  document.addEventListener('astro:page-load', initMes);
+</script>

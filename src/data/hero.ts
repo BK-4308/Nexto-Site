@@ -6,11 +6,11 @@
  *     'photo'   → image 사진(천천히 확대되는 켄 번스 효과)
  *     'signage' → 디스플레이 여러 대의 콘텐츠가 바뀌는 애니메이션(사진이 없는 DID 용)
  *     'remote'  → 기기들이 원격으로 연결되는 애니메이션(RemoteSupport 용)
- *   실제 현장 사진이 생기면 visual 을 'photo' 로 바꾸고 image 만 넣으면 된다.
+ *     'hub'     → 가운데 NEXTO 와 사업 분야(business.ts)를 잇는 연결 그림(nexto/HubVisual.astro)
+ *     'mes'     → 사료공장 MES "통합 운영 현황" 모니터 + 입고→생산→출고→설비 흐름(nexto/MesScreen.astro)
+ *   2026-12-09 사용자: 실사 사진 대신 모든 장을 그림(움직이는 화면)으로 — 'photo' 는 남겨 두되 지금은 안 쓴다.
  */
 import type { ImageMetadata } from 'astro';
-import automationLine from '~/assets/images/automation-line.jpg';
-import industrialPipes from '~/assets/images/industrial-pipes.jpg';
 import factoryInterior from '~/assets/images/factory-interior.jpg';
 import plantStructure from '~/assets/images/plant-structure.jpg';
 import machinery from '~/assets/images/machinery.jpg';
@@ -27,7 +27,7 @@ export interface HeroSlide {
   /** 주 버튼 */
   cta: { text: string; href: string; external?: boolean };
   /** 배경 종류 */
-  visual: 'photo' | 'signage' | 'remote';
+  visual: 'photo' | 'signage' | 'remote' | 'hub' | 'mes';
   /** visual = 'photo' 일 때 사진 */
   image?: ImageMetadata;
   /** 사진 설명(대체 텍스트) */
@@ -44,9 +44,7 @@ export const heroSlides: HeroSlide[] = [
     title: '현장의 기술,\n넥스투가 연결합니다',
     description: '공장의 공정 제어부터 디지털 사이니지, 원격 지원까지. 현장에서 검증한 소프트웨어로 고객의 일을 더 쉽게 만듭니다.',
     cta: { text: '사업 분야 보기', href: '/business' },
-    visual: 'photo',
-    image: automationLine,
-    alt: '자동화 생산 라인의 로봇 설비',
+    visual: 'hub',
   },
   {
     tab: '산업 자동화',
@@ -54,9 +52,7 @@ export const heroSlides: HeroSlide[] = [
     title: '멈추면 안 되는 공정을\n안정적으로 움직입니다',
     description: '사료공장·하수처리장·소각장·일반 공장의 공정 제어와 생산 관리(MES)를 설계·구축하고 운영까지 함께합니다.',
     cta: { text: '산업 자동화 자세히', href: '/services' },
-    visual: 'photo',
-    image: industrialPipes,
-    alt: '플랜트 배관 설비',
+    visual: 'mes',
   },
   {
     tab: '디지털 사이니지',
@@ -101,4 +97,53 @@ export const signageTicker = [
   '12월 정기 점검: 12/20(토) 02:00~04:00 일부 화면 송출 중단',
   '방문 고객 주차 2시간 무료 · 안내데스크에서 등록',
   '사내 안전교육 이수율 98% — 감사합니다',
+];
+
+/* ───────────────────────────────────────────────────────────
+ * 히어로 "산업 자동화" 장의 MES 화면 예시 콘텐츠(MesScreen.astro)
+ * 출처: 농협사료 MES 제안서(2026-03-02) "통합 운영 현황" 장의 화면 구성·예시 값.
+ * 실제 고객 데이터가 아니라 표본 — 화면에서 생산량·재고·설비 값이 조금씩 움직인다.
+ * ─────────────────────────────────────────────────────────── */
+
+/** 생산 현황 표(목표·생산량 단위 kg). 차례로 진행 → 다 끝나면 처음부터 다시 */
+export const mesProducts: { name: string; target: number; produced: number }[] = [
+  { name: '제품 001', target: 15000, produced: 14945 },
+  { name: '제품 002', target: 4000, produced: 4006 },
+  { name: '제품 003', target: 8000, produced: 3427 },
+  { name: '제품 004', target: 4000, produced: 0 },
+  { name: '제품 005', target: 6000, produced: 0 },
+];
+
+/** 설비 가동 현황 — state 'run' = 가동(초록) · 'check' = 점검(주황) · value = 표시 값 기준(조금씩 흔들림) */
+export const mesEquipment: { name: string; state: 'run' | 'check'; value: number; unit: string }[] = [
+  { name: '분쇄기', state: 'run', value: 142, unit: 'A' },
+  { name: '배합기', state: 'run', value: 38, unit: '℃' },
+  { name: '펠렛기 1', state: 'run', value: 86, unit: '℃' },
+  { name: '펠렛기 2', state: 'check', value: 0, unit: '℃' },
+  { name: '냉각기', state: 'run', value: 27, unit: '℃' },
+  { name: '포장기', state: 'run', value: 24, unit: '포/분' },
+];
+
+/** 벌크 재고(사일로 채움 %) */
+export const mesSilos: { name: string; level: number }[] = [
+  { name: 'B-1', level: 78 },
+  { name: 'B-2', level: 54 },
+  { name: 'B-3', level: 22 },
+  { name: 'B-4', level: 91 },
+  { name: 'B-5', level: 63 },
+];
+
+/** 출하 알림(차례로 떠오름) */
+export const mesShipments: { car: string; client: string; item: string }[] = [
+  { car: '12가 3456', client: '가나다 농장', item: '벌크 12톤' },
+  { car: '34나 7812', client: '라마 축산', item: '지대 400포' },
+  { car: '56다 1029', client: '바사 영농조합', item: '톤백 8개' },
+];
+
+/** 아래 흐름 띠(제안서 "End-to-End 통합 아키텍처" 4단계) */
+export const mesFlow: { step: string; desc: string; icon: string }[] = [
+  { step: '입고', desc: '차량 인식 · 자동 재고', icon: 'tabler:truck-delivery' },
+  { step: '생산', desc: '배합 · 펠렛 정밀 제어', icon: 'tabler:building-factory-2' },
+  { step: '출고', desc: '계근 · 모바일 출하', icon: 'tabler:truck' },
+  { step: '설비 관리', desc: 'QR 점검 · 예측 정비', icon: 'tabler:tool' },
 ];

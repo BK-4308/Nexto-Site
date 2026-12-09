@@ -1,0 +1,129 @@
+---
+/**
+ * 히어로 첫 장("현장의 기술, 넥스투가 연결합니다") 그림 — 가운데 NEXTO 와 사업 분야를 잇는 연결도
+ * (2026-12-09 사용자: 실사 사진 대신 다른 장처럼 그림으로)
+ * - 사업 분야 = src/data/business.ts (분야를 더하면 자동으로 둘레에 배치 — 데이터 주도)
+ * - 가운데: 워드마크 + 회전하는 궤도 링 + 퍼져 나가는 파동
+ * - 연결선: 곡선 위로 빛 펄스가 오감(준비 중 분야는 점선 · 펄스 없음)
+ * - 분야 카드: HTML 로 그림 위에 겹쳐 놓는다(아이콘·한글 렌더가 SVG 보다 깔끔)
+ * 동작 줄이기 사용자는 멈춘 그림.
+ */
+import { Icon } from 'astro-icon/components';
+import { businessAreas } from '~/data/business';
+
+/* 그림 좌표계 — 카드 위치는 이 좌표를 % 로 바꿔 쓴다 */
+const W = 560;
+const H = 440;
+const CX = W / 2;
+const CY = H / 2;
+const RX = 205; // 분야 카드가 놓이는 타원 반지름(가로)
+const RY = 150; // (세로)
+
+/** 이름 짧게: "디지털 사이니지 (DID)" → "디지털 사이니지", "원격 지원 RemoteSupport" → "원격 지원" */
+const shortTitle = (t: string) => t.replace(/\s*\(.*\)$/, '').replace(/\s+[A-Za-z][A-Za-z0-9]*$/, '');
+
+/* 분야를 타원 둘레에 고르게 — 왼쪽 위(-135°)부터 시계 방향 */
+const nodes = businessAreas.map((a, i) => {
+  const ang = (-135 + (360 / businessAreas.length) * i) * (Math.PI / 180);
+  const x = CX + RX * Math.cos(ang);
+  const y = CY + RY * Math.sin(ang);
+  // 가운데 → 분야 곡선(살짝 휘게: 중간점을 수직 방향으로 밀기)
+  const mx = (CX + x) / 2 + (y - CY) * 0.25;
+  const my = (CY + y) / 2 - (x - CX) * 0.25;
+  return { area: a, x, y, d: `M${CX} ${CY} Q${mx.toFixed(1)} ${my.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`, soon: a.status === 'soon', i };
+});
+---
+
+<div class="hub" aria-hidden="true">
+  <svg viewBox={`0 0 ${W} ${H}`} class="hub-svg">
+    <defs>
+      <radialGradient id="hubCore">
+        <stop offset="0" stop-color="#1c75bc"></stop>
+        <stop offset="1" stop-color="#0b2c49"></stop>
+      </radialGradient>
+    </defs>
+
+    <!-- 궤도 -->
+    <ellipse cx={CX} cy={CY} rx={RX} ry={RY} class="hub-orbit"></ellipse>
+    <ellipse cx={CX} cy={CY} rx={RX * 0.62} ry={RY * 0.62} class="hub-orbit hub-orbit-in"></ellipse>
+
+    <!-- 연결선 + 펄스(가운데 → 분야, 분야 → 가운데 번갈아) -->
+    {nodes.map((nd) => <path d={nd.d} class:list={['hub-link', { soon: nd.soon }]} />)}
+    {
+      nodes
+        .filter((nd) => !nd.soon)
+        .map((nd) => (
+          <path d={nd.d} pathLength="100" class:list={['hub-pulse', { rev: nd.i % 2 === 1 }]} style={`animation-delay:${(-nd.i * 0.7).toFixed(1)}s`} />
+        ))
+    }
+
+    <!-- 가운데 -->
+    <circle cx={CX} cy={CY} r="58" class="hub-wave"></circle>
+    <circle cx={CX} cy={CY} r="58" class="hub-wave hub-wave2"></circle>
+    <g class="hub-ring" style={`transform-origin:${CX}px ${CY}px`}>
+      <circle cx={CX} cy={CY} r="72" fill="none" stroke="#9fd0ff" stroke-opacity=".45" stroke-dasharray="3 9"></circle>
+    </g>
+    <circle cx={CX} cy={CY} r="56" fill="url(#hubCore)" stroke="#9fd0ff" stroke-opacity=".6" stroke-width="1.5"></circle>
+    <text x={CX} y={CY + 8} text-anchor="middle" class="hub-word">NEX<tspan fill="#5fb0f0">T</tspan>O</text>
+  </svg>
+
+  <!-- 분야 카드 -->
+  {
+    nodes.map((nd) => (
+      <div class:list={['hub-node', { soon: nd.soon }]} style={`left:${((nd.x / W) * 100).toFixed(2)}%;top:${((nd.y / H) * 100).toFixed(2)}%;--k:${nd.i}`}>
+        <span class="hub-ic" style={`background:linear-gradient(135deg, ${nd.area.tone[0]}, ${nd.area.tone[1]})`}>
+          <Icon name={nd.area.icon} />
+        </span>
+        <b>{shortTitle(nd.area.title)}</b>
+        <small>{nd.soon ? '준비 중' : nd.area.label}</small>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  /* 배치: 다른 장 그림과 같은 자리(오른쪽 절반) */
+  .hub { position: absolute; right: 4%; top: 50%; transform: translateY(-58%); width: min(50%, 640px); aspect-ratio: 560 / 440; }
+  .hub-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+  .hub-orbit { fill: none; stroke: rgb(159 208 255 / .18); stroke-width: 1; }
+  .hub-orbit-in { stroke-dasharray: 2 8; animation: hubDash 30s linear infinite; }
+  @keyframes hubDash { to { stroke-dashoffset: -400; } }
+
+  .hub-link { fill: none; stroke: rgb(159 208 255 / .35); stroke-width: 1.5; }
+  .hub-link.soon { stroke-dasharray: 4 6; stroke: rgb(255 255 255 / .2); }
+  .hub-pulse {
+    fill: none; stroke: #bfe1ff; stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 5px #5fb0f0);
+    stroke-dasharray: 8 100; stroke-dashoffset: 108; animation: hubPulse 2.8s linear infinite;
+  }
+  .hub-pulse.rev { animation-direction: reverse; }
+  @keyframes hubPulse { to { stroke-dashoffset: 0; } }
+
+  .hub-wave { fill: none; stroke: #5fb0f0; stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: hubWave 3.2s ease-out infinite; }
+  .hub-wave2 { animation-delay: 1.6s; }
+  @keyframes hubWave { from { transform: scale(1); opacity: .7; } to { transform: scale(2.1); opacity: 0; } }
+  .hub-ring { animation: hubSpin 20s linear infinite; }
+  @keyframes hubSpin { to { transform: rotate(360deg); } }
+  .hub-word { font: 800 26px/1 var(--aw-font-heading); fill: #fff; letter-spacing: -0.02em; }
+
+  /* 분야 카드 — 좌표 점을 카드 가운데로 */
+  .hub-node {
+    position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 4px; text-align: center;
+    padding: 12px 14px 10px; min-width: 128px; border-radius: 14px; color: #fff;
+    background: rgb(10 31 54 / .78); border: 1px solid rgb(159 208 255 / .3); backdrop-filter: blur(8px); box-shadow: 0 14px 30px rgb(0 0 0 / .3);
+    animation: hubFloat 6s ease-in-out infinite; animation-delay: calc(var(--k) * -1.5s);
+  }
+  @keyframes hubFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+  .hub-ic { width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; margin-bottom: 2px; }
+  .hub-ic :global(svg) { width: 22px; height: 22px; color: #fff; }
+  .hub-node b { font-size: 14px; font-weight: 700; white-space: nowrap; }
+  .hub-node small { font-size: 10.5px; letter-spacing: .08em; color: rgb(255 255 255 / .6); white-space: nowrap; text-transform: uppercase; }
+  .hub-node.soon { opacity: .7; border-style: dashed; }
+  .hub-node.soon small { color: #fcd34d; letter-spacing: 0; }
+
+  @media (max-width: 900px) { .hub { width: 86%; right: -18%; opacity: .35; } }
+  @media (prefers-reduced-motion: reduce) {
+    .hub-orbit-in, .hub-pulse, .hub-wave, .hub-ring, .hub-node { animation: none; }
+    .hub-wave { display: none; }
+  }
+</style>

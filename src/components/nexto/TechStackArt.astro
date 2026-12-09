@@ -92,11 +92,11 @@ const TREND = 'M30 220 L70 190 L105 205 L140 150 L175 165 L210 110 L245 125 L275
 <style>
   .ts {
     /* 크기·간격 한 곳에서: 판 한 변 · 층 간격 */
-    --plate: 250px;
-    --gap: 104px;
-    position: relative; width: 100%; max-width: 520px; height: 440px; margin: 0 auto;
+    --plate: 220px;
+    --gap: 88px;
+    position: relative; width: 100%; max-width: 480px; height: 360px; margin: 0 auto;
   }
-  @media (max-width: 640px) { .ts { --plate: 190px; --gap: 80px; height: 340px; } }
+  @media (max-width: 640px) { .ts { --plate: 170px; --gap: 70px; height: 290px; } }
 
   /* ── 층: 같은 아이소메트릭 변형 ── */
   .ts-layer { position: absolute; left: 50%; top: 50%; width: var(--plate); height: var(--plate); margin: calc(var(--plate) / -2) 0 0 calc(var(--plate) / -2); }

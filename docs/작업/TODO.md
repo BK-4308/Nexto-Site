@@ -20,6 +20,12 @@
 - [x] (Claude) 검증 — 빌드 15페이지 · `astro check` 0 오류 · 7페이지 × 데스크톱/모바일 캡처(가로 넘침 0 · 콘솔 오류 0)
 - [x] (Claude) 디자인 시안 3종 → **사용자 B안 선택**(2026-12-09) · 제목·메뉴·본문 모두 Pretendard(제목 명조→고딕 12-09) · 다크 바탕 더 어둡게(--nx-dark-* 토큰) · **홈 히어로 슬라이더(움직임)** · 사진 카드 · 남색 지표 띠 — 설계 03 §0
       · 글꼴 변수 따옴표 버그 수정(그동안 시스템 글꼴) · 제목 keep-all · 검증: 빌드 15 · check 0 · 자동 넘김 확인 · 가로 넘침 0 · 콘솔 오류 0
+- [x] (Claude) 사용자 피드백 반영 다듬기(2026-12-09) — 설계 03 각 행
+      · Dark Reader(사용자 Chrome 확장) 강제 다크 차단(darkreader-lock · color-scheme) · 사업 카드 4종 장면 그림(BusinessCardArt) · RemoteSupport 히어로 OS 4종 아이콘
+      · /business 히어로 3층 기술 스택 그림(TechStackArt) · /services 히어로 공장 홀로그램(FactoryHoloArt · HUD 4장: 사일로/배합라인/벌크출하/펠렛기)
+      · 여백·제목 크기 공통 유틸(nx-sec-y · nx-hero-y · nx-title) · 솔루션 카드(SolutionCards) · 구역 머리 공통(SectionHead) · 소식 화면 한글화
+      · 검증: 14페이지 × 라이트/다크 × 390/360 가로 넘침 0 · 화면 밖 0 · 콘솔 오류 0
+- [ ] (선택 · 사용자 답 대기) 디지털 사이니지 · RemoteSupport 상세 히어로에도 그림 넣기 · /services 남은 공장 사진 2장 교체 · "설립 2018년 vs 업력 20년" 문구 확인
 - [ ] (사용자) 완성본 검토 — 디자인(B안 적용본) · 문구(특히 DID · RemoteSupport 소개) · ~~반려동물 카드 노출 여부~~(12-09 결정: "모니터링 서비스"로 두루뭉술하게 표기 · 키워드·자세히 보기 다른 카드와 같게) · 소식 글 2건(샘플) 유지 여부
 - [ ] (사용자) 실제 현장 사진(있으면) — 사료공장 · 제어반 · 사이니지 설치 · 제품 화면 → 카드·히어로 교체
 - [ ] (Claude) 운영 서버 게시 — `~/docker/web/nginx/html/`(nexto.co.kr 루트) 에 빌드 결과 복사 · 원본 백업 · 기존 zip/download*.html/the-lesson/image 유지 · nginx 설정 무변경

@@ -4,9 +4,9 @@
  * (2026-12-09 사용자 "여기도 개선 — 첨단기술, AI, 사이버틱").
  *
  * 구성
- *  - 아이소메트릭 선화 공장(건물·사일로 3기·버킷 엘리베이터 타워·설비 2대)을 빛나는 홀로그램 판 위에
+ *  - 아이소메트릭 선화 공장(생산동·사일로 3기·버킷 엘리베이터 타워·펠렛기·벌크 트럭+적재 호퍼)을 빛나는 홀로그램 판 위에
  *  - AI 스캔 면이 공장을 아래→위로 훑음 · 판 둘레 점선 고리(점선이 흐름) · 컨베이어 위 데이터 점 이동 · 설비 상태등 깜박임
- *  - HUD 카드 3장(AI 예측 정비 · 가동률 · 온도) + 지시선 · 아래 키워드 칩(props.tags)
+ *  - HUD 카드 4장(사일로 온도 · 배합라인 가동률 · 벌크출하 · 펠렛기 AI 예측 정비) + 지시선 · 아래 키워드 칩(props.tags)
  *
  * 좌표: 공장 바닥 격자 (x, y) ∈ [-4, 4], 높이 z — iso() 가 화면 좌표로 바꾼다(한 칸 = S px, 30° 투영).
  * 물체는 뒤(x+y 작은 것)부터 그려 앞 물체가 위에 온다. PageHero 는 두 테마 모두 남색 띠라 한 가지 색만 쓴다.
@@ -28,12 +28,15 @@ const COS = 0.866;
 const iso = (x: number, y: number, z = 0): [number, number] => [CX + (x - y) * COS * S, CY + (x + y) * 0.5 * S - z * S];
 const pts = (list: [number, number, number][]) => list.map(([x, y, z]) => iso(x, y, z).map((v) => v.toFixed(1)).join(',')).join(' ');
 
-/** 상자(직육면체) → 보이는 세 면(윗면·x 앞면·y 앞면) */
-const box = (x0: number, y0: number, x1: number, y1: number, h: number) => ({
+/**
+ * 상자(직육면체) → 보이는 세 면(윗면·x 앞면·y 앞면)
+ * @param h  윗면 높이 · @param z0 아랫면 높이(공중에 뜬 호퍼 등) · @param lift 그리는 순서 보정(+ 면 나중에 = 앞)
+ */
+const box = (x0: number, y0: number, x1: number, y1: number, h: number, z0 = 0, lift = 0) => ({
   top: pts([[x0, y0, h], [x1, y0, h], [x1, y1, h], [x0, y1, h]]),
-  right: pts([[x1, y0, 0], [x1, y1, 0], [x1, y1, h], [x1, y0, h]]),
-  left: pts([[x0, y1, 0], [x1, y1, 0], [x1, y1, h], [x0, y1, h]]),
-  depth: x1 + y1,
+  right: pts([[x1, y0, z0], [x1, y1, z0], [x1, y1, h], [x1, y0, h]]),
+  left: pts([[x0, y1, z0], [x1, y1, z0], [x1, y1, h], [x0, y1, h]]),
+  depth: x1 + y1 + lift,
 });
 /** 원기둥(사일로) → 화면 타원·옆선·원뿔 꼭지 */
 const silo = (x: number, y: number, r: number, h: number, cone: number) => {
@@ -47,7 +50,10 @@ const BOXES = [
   box(0.6, -3.6, 3.6, -0.6, 2.4), // 생산동
   box(-0.7, -3.8, 0.1, -3.0, 5.2), // 버킷 엘리베이터 타워
   box(1.2, 0.8, 2.6, 2.0, 1.1), // 펠렛기
-  box(-1.4, 1.4, -0.2, 2.6, 0.8), // 포장기
+  // 벌크출하(12-09 사용자): 벌크 트레일러 + 운전석 + 위에 뜬 적재 호퍼
+  box(-2.7, 1.3, -1.5, 3.3, 1.0), // 트레일러(앞쪽으로 길게)
+  box(-2.7, 3.45, -1.5, 4.15, 0.9), // 운전석
+  box(-2.5, 1.7, -1.7, 2.5, 2.9, 2.1, 6), // 적재 호퍼(공중)
 ];
 const SILOS = [silo(-2.8, -3.0, 0.65, 3.4, 0.6), silo(-2.8, -1.4, 0.65, 3.4, 0.6), silo(-2.8, 0.2, 0.65, 3.4, 0.6)];
 /** 그리는 순서(뒤 → 앞) */
@@ -65,11 +71,22 @@ const GRID = [-3, -2, -1, 0, 1, 2, 3].flatMap((k) => [
 const CONV = [iso(-0.3, -3.4, 5.0), iso(-2.8, -3.0, 4.2), iso(-2.8, 0.2, 4.2)];
 const CONV_D = `M${CONV.map((p) => p.join(' ')).join(' L')}`;
 /** 상태등 위치(설비 윗면 가운데) */
-const LEDS = [iso(1.9, 1.4, 1.1), iso(-0.8, 2.0, 0.8), iso(2.1, -2.1, 2.4)];
+const LEDS = [iso(1.9, 1.4, 1.1), iso(-2.1, 3.8, 0.9), iso(2.1, -2.1, 2.4)];
+/** 호퍼 → 트레일러 상차 흐름(점선이 아래로 흐름) */
+const SPOUT = [iso(-2.1, 2.1, 2.1), iso(-2.1, 2.1, 1.0)];
 /** 스캔 면 높이(바닥 → 지붕 위) — CSS 이동 거리 */
 const SCAN_RISE = Math.round(5.4 * S);
-/** HUD 지시선 끝(공장 위 지점) */
-const HUD_ANCHORS = { pm: iso(1.9, 1.4, 1.1), op: iso(2.1, -2.1, 2.4), tp: iso(-2.8, -1.4, 4.0) };
+/**
+ * HUD 카드 4장 = 네 귀퉁이(12-09 "배합라인·벌크출하도 펠렛기처럼"):
+ *   tp 사일로 온도(왼쪽 위) · mix 배합라인(오른쪽 위, 생산동) · bulk 벌크출하(왼쪽 아래, 트럭) · pm 펠렛기 AI 예측 정비(오른쪽 아래)
+ * anchor = 설비 위 지점 · elbow = 지시선이 꺾이는 점 · end = 카드 쪽 끝
+ */
+const HUD_LEADS = [
+  { anchor: iso(-2.8, -1.4, 4.0), elbow: [70, 92], end: 40 },
+  { anchor: iso(2.1, -2.1, 2.4), elbow: [430, 70], end: 480 },
+  { anchor: iso(-2.1, 2.8, 1.0), elbow: [110, 330], end: 40 },
+  { anchor: iso(1.9, 1.4, 1.1), elbow: [440, 330], end: 480 },
+];
 ---
 
 <div class="fh" aria-hidden="true" style={`--rise:${SCAN_RISE}px`}>
@@ -120,6 +137,9 @@ const HUD_ANCHORS = { pm: iso(1.9, 1.4, 1.1), op: iso(2.1, -2.1, 2.4), tp: iso(-
     <path d={CONV_D} class="fh-conv"></path>
     <circle r="3.5" class="fh-pkt"><animateMotion dur="2.6s" repeatCount="indefinite" path={CONV_D}></animateMotion></circle>
 
+    {/* 벌크 상차 흐름 */}
+    <path d={`M${SPOUT[0].join(' ')} L${SPOUT[1].join(' ')}`} class="fh-spout"></path>
+
     {/* 설비 상태등 */}
     {LEDS.map(([x, y], i) => <circle cx={x} cy={y} r="3.2" class={`fh-led fh-led-${i}`} />)}
 
@@ -129,10 +149,10 @@ const HUD_ANCHORS = { pm: iso(1.9, 1.4, 1.1), op: iso(2.1, -2.1, 2.4), tp: iso(-
     </g>
 
     {/* HUD 지시선 */}
-    <path d={`M${HUD_ANCHORS.tp[0]} ${HUD_ANCHORS.tp[1]} L70 92 H40`} class="fh-lead"></path>
-    <path d={`M${HUD_ANCHORS.op[0]} ${HUD_ANCHORS.op[1]} L430 70 H480`} class="fh-lead"></path>
-    <path d={`M${HUD_ANCHORS.pm[0]} ${HUD_ANCHORS.pm[1]} L440 330 H480`} class="fh-lead"></path>
-    {[HUD_ANCHORS.tp, HUD_ANCHORS.op, HUD_ANCHORS.pm].map(([x, y]) => <circle cx={x} cy={y} r="4" class="fh-anchor" />)}
+    {HUD_LEADS.map((l) => (
+      <path d={`M${l.anchor[0]} ${l.anchor[1]} L${l.elbow[0]} ${l.elbow[1]} H${l.end}`} class="fh-lead" />
+    ))}
+    {HUD_LEADS.map((l) => <circle cx={l.anchor[0]} cy={l.anchor[1]} r="4" class="fh-anchor" />)}
   </svg>
 
   {/* HUD 카드(예시 값) */}
@@ -142,9 +162,14 @@ const HUD_ANCHORS = { pm: iso(1.9, 1.4, 1.1), op: iso(2.1, -2.1, 2.4), tp: iso(-
     <i class="ok">정상</i>
   </div>
   <div class="fh-hud fh-hud-op">
-    <span class="k">가동률</span>
+    <span class="k">배합라인 · 가동률</span>
     <b>98.2<small>%</small></b>
-    <span class="spark"><em style="height:40%"></em><em style="height:65%"></em><em style="height:55%"></em><em style="height:80%"></em><em style="height:92%"></em></span>
+    <span class="row"><span class="spark"><em style="height:40%"></em><em style="height:65%"></em><em style="height:55%"></em><em style="height:80%"></em><em style="height:92%"></em></span><i>배치 3/5</i></span>
+  </div>
+  <div class="fh-hud fh-hud-bk">
+    <span class="k">벌크출하</span>
+    <b>18.4<small>t</small></b>
+    <i class="ok"><span class="dot"></span>차량 2대 · 상차 중</i>
   </div>
   <div class="fh-hud fh-hud-pm">
     <span class="k"><span class="ai">AI</span> 예측 정비</span>
@@ -209,6 +234,11 @@ const HUD_ANCHORS = { pm: iso(1.9, 1.4, 1.1), op: iso(2.1, -2.1, 2.4), tp: iso(-
   .fh-hud-tp { left: 0; top: 13%; }
   .fh-hud-op { right: 0; top: 8%; }
   .fh-hud-pm { right: 0; top: 68%; }
+  .fh-hud-bk { left: 0; top: 66%; }
+  .fh-hud .row { display: flex; align-items: flex-end; gap: 8px; }
+  .fh-hud .row i { font-style: normal; font-size: 10.5px; color: rgb(186 230 253 / .8); }
+  .fh-hud .dot { display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: #5eead4; vertical-align: middle; }
+  .fh-spout { stroke: #fcd34d; stroke-width: 3; stroke-dasharray: 3 5; filter: drop-shadow(0 0 4px #fcd34d); }
 
   .fh-tags { margin-top: 6px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .fh-tags span { font-size: 12.5px; font-weight: 600; color: #e0f2fe; padding: 5px 12px; border-radius: 999px; border: 1px solid rgb(125 211 252 / .3); background: rgb(12 42 69 / .6); }
@@ -227,11 +257,14 @@ const HUD_ANCHORS = { pm: iso(1.9, 1.4, 1.1), op: iso(2.1, -2.1, 2.4), tp: iso(-
     .fh-led-1 { animation-delay: -.5s; } .fh-led-2 { animation-delay: -1s; }
     .fh-scan { animation: fhScan 4.5s ease-in-out infinite; }
     .fh-hud { animation: fhFloat 6s ease-in-out infinite; }
-    .fh-hud-op { animation-delay: -2s; } .fh-hud-pm { animation-delay: -4s; }
+    .fh-hud-op { animation-delay: -2s; } .fh-hud-pm { animation-delay: -4s; } .fh-hud-bk { animation-delay: -3s; }
+    .fh-spout { animation: fhPour .8s linear infinite; }
+    .fh-hud .dot { animation: fhBlink 1.4s ease-in-out infinite; }
   }
   @media (prefers-reduced-motion: reduce) { .fh-scan, .fh-pkt { display: none; } }
   @keyframes fhRing { to { stroke-dashoffset: -480; } }
   @keyframes fhFlow { to { stroke-dashoffset: -20; } }
+  @keyframes fhPour { to { stroke-dashoffset: -16; } }
   @keyframes fhBlink { 50% { opacity: .3; } }
   @keyframes fhScan { 0% { transform: translateY(0); opacity: 0; } 10% { opacity: .9; } 80% { opacity: .9; } 100% { transform: translateY(calc(var(--rise) * -1)); opacity: 0; } }
   @keyframes fhFloat { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }

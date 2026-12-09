@@ -121,7 +121,13 @@ const nodes = businessAreas.map((a, i) => {
   .hub-node.soon { opacity: .7; border-style: dashed; }
   .hub-node.soon small { color: #fcd34d; letter-spacing: 0; }
 
-  @media (max-width: 900px) { .hub { width: 86%; right: -18%; opacity: .35; } }
+  /* 좁은 화면: 글 뒤에 옅게 — 카드 글자는 숨기고 아이콘·연결선만(본문 글과 겹쳐 읽기 어려움 방지) */
+  @media (max-width: 900px) {
+    .hub { width: 96%; right: -22%; top: auto; bottom: 90px; transform: none; opacity: .3; }
+    .hub-node { width: auto; height: auto; padding: 8px; }
+    .hub-node b, .hub-node small { display: none; }
+    .hub-word { display: none; }
+  }
   @media (prefers-reduced-motion: reduce) {
     .hub-orbit-in, .hub-pulse, .hub-wave, .hub-ring, .hub-node { animation: none; }
     .hub-wave { display: none; }

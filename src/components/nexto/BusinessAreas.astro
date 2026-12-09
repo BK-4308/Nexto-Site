@@ -4,9 +4,12 @@
  * 데이터 = `src/data/business.ts`(단일 소스). 사진(`image`)이 없는 분야는 분야 색(`tone`) 그라디언트 + 큰 아이콘 그림.
  * 상세가 있는 분야는 카드 전체가 링크, 준비 중(status='soon') 분야는 링크 없이 "준비 중" 배지.
  *
- * @prop tagline  섹션 상단 작은 라벨(기본 "Business")
- * @prop title    섹션 제목(HTML 허용 — <br/> 등)
- * @prop subtitle 섹션 설명
+ * 머리줄(2026-12-09 사용자 "더 세련되게"): [라벨 + 짧은 제목] ── 얇은 선 ── [분야 수 04 Fields] [전체 보기 →]
+ *
+ * @prop tagline  제목 위 작은 라벨(기본 "Our Business")
+ * @prop title    섹션 제목(짧게 — HTML 허용)
+ * @prop subtitle 제목 아래 한 줄 설명(선택 — 없으면 안 보임)
+ * @prop more     오른쪽 "전체 보기" 링크(기본 true — 사업 분야 허브 페이지 자신에서는 false)
  */
 import { Image } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
@@ -16,12 +19,13 @@ export interface Props {
   tagline?: string;
   title?: string;
   subtitle?: string;
+  more?: boolean;
 }
-const {
-  tagline = 'Business',
-  title = '현장의 설비와 화면을<br class="hidden sm:block" /> 소프트웨어로 연결합니다',
-  subtitle = '산업 자동화에서 디지털 사이니지, 원격 지원까지 — 넥스투의 사업 분야.',
-} = Astro.props;
+const { tagline = 'Our Business', title = '사업 분야', subtitle, more = true } = Astro.props;
+/** 분야 수(두 자리) — 분야를 더하면 자동으로 바뀐다 */
+const count = String(businessAreas.length).padStart(2, '0');
+/** 사업 분야 허브 주소 */
+const HUB_HREF = '/business';
 
 const cards = businessAreas.map((a) => ({ ...a, href: businessHref(a) }));
 ---
@@ -29,11 +33,20 @@ const cards = businessAreas.map((a) => ({ ...a, href: businessHref(a) }));
 <section class="ba" id="business">
   <div class="mx-auto max-w-7xl px-6 lg:px-8 py-20 md:py-28">
     <div class="ba-head">
-      <div>
+      <div class="ba-h">
         <p class="ba-tag">{tagline}</p>
         <h2 class="ba-title" set:html={title} />
+        {subtitle && <p class="ba-sub">{subtitle}</p>}
       </div>
-      <p class="ba-sub">{subtitle}</p>
+      <span class="ba-rule" aria-hidden="true"></span>
+      <span class="ba-count"><b>{count}</b> Fields</span>
+      {
+        more && (
+          <a href={HUB_HREF} class="ba-more">
+            전체 보기 <Icon name="tabler:arrow-right" class="h-4 w-4" />
+          </a>
+        )
+      }
     </div>
 
     <div class="ba-grid">
@@ -77,12 +90,20 @@ const cards = businessAreas.map((a) => ({ ...a, href: businessHref(a) }));
 
 <style>
   .ba { background: var(--aw-color-bg-page); }
-  .ba-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 40px; }
-  .ba-tag { font-size: 13px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--aw-color-primary); }
-  .ba-title { margin-top: 10px; font-family: var(--aw-font-heading); font-weight: 800; font-size: clamp(28px, 3.6vw, 44px); line-height: 1.25; color: var(--aw-color-text-heading); word-break: keep-all; }
-  .ba-sub { max-width: 38ch; color: var(--aw-color-text-muted); font-size: 16px; word-break: keep-all; }
+  /* 머리줄: 제목 ─ 선 ─ 분야 수 · 전체 보기 (아래 기준선 맞춤) */
+  .ba-head { display: flex; align-items: flex-end; gap: 24px; }
+  .ba-h { flex: none; max-width: 60%; }
+  .ba-tag { font-size: 12px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--aw-color-primary); }
+  .ba-title { margin-top: 8px; font-family: var(--aw-font-heading); font-weight: 800; font-size: clamp(26px, 2.6vw, 34px); line-height: 1.2; letter-spacing: -0.015em; color: var(--aw-color-text-heading); word-break: keep-all; }
+  .ba-sub { margin-top: 8px; color: var(--aw-color-text-muted); font-size: 15px; word-break: keep-all; }
+  .ba-rule { flex: 1; height: 1px; margin-bottom: 12px; background: linear-gradient(90deg, rgb(28 117 188 / .5), rgb(127 127 127 / .18) 40%); }
+  .ba-count { flex: none; margin-bottom: 4px; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--aw-color-text-muted); }
+  .ba-count b { font-size: 22px; font-weight: 800; letter-spacing: 0; color: var(--aw-color-text-heading); margin-right: 4px; font-variant-numeric: tabular-nums; }
+  .ba-more { flex: none; margin-bottom: 2px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 999px; font-size: 14px; font-weight: 700; color: var(--aw-color-primary); border: 1px solid rgb(28 117 188 / .35); transition: background .2s, color .2s; }
+  .ba-more:hover { background: var(--aw-color-primary); color: #fff; }
+  @media (max-width: 640px) { .ba-rule, .ba-count { display: none; } .ba-head { justify-content: space-between; } .ba-h { max-width: none; flex: 1; } }
 
-  .ba-grid { margin-top: 48px; display: grid; gap: 22px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ba-grid { margin-top: 36px; display: grid; gap: 22px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
   @media (max-width: 1024px) { .ba-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 560px) { .ba-grid { grid-template-columns: 1fr; } }
 

@@ -9,6 +9,7 @@
  * @prop icon      오른쪽 큰 아이콘(tabler) — 없으면 오른쪽 영역 생략
  * @prop chips     오른쪽 칩 목록(지원 플랫폼 등)
  * @prop actions   버튼들(첫 번째가 주 버튼). external=true 면 새 창.
+ * @slot art       오른쪽 그림(선택 — 넣으면 icon 타일 대신 이 그림. 예: 사업 분야 허브의 TechStackArt)
  */
 import { Icon } from 'astro-icon/components';
 
@@ -22,6 +23,9 @@ export interface Props {
 }
 const { tagline, headline, intro, icon, chips = [], actions = [] } = Astro.props;
 const lines = headline.split('\n');
+/** 오른쪽 영역 = art 슬롯 우선, 없으면 icon 타일, 둘 다 없으면 생략 */
+const hasArt = Astro.slots.has('art');
+const hasRight = hasArt || !!icon;
 ---
 
 <section class="relative isolate overflow-hidden bg-[#0a2540] text-white dark:bg-nx-band">
@@ -37,7 +41,7 @@ const lines = headline.split('\n');
 
   <div class="relative mx-auto max-w-7xl px-6 lg:px-8 py-16 md:py-24">
     <div class="grid items-center gap-12 lg:grid-cols-12">
-      <div class={icon ? 'lg:col-span-7' : 'lg:col-span-10'}>
+      <div class={hasRight ? (hasArt ? 'lg:col-span-6' : 'lg:col-span-7') : 'lg:col-span-10'}>
         <p class="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-blue-200">
           <span class="h-px w-8 bg-blue-300"></span>
           {tagline}
@@ -70,8 +74,14 @@ const lines = headline.split('\n');
         }
       </div>
 
+      {hasArt && (
+        <div class="lg:col-span-6">
+          <slot name="art" />
+        </div>
+      )}
+
       {
-        icon && (
+        !hasArt && icon && (
           <div class="lg:col-span-5">
             <div class="relative mx-auto max-w-sm">
               <div class="absolute -inset-6 -z-10 rounded-[2rem] bg-gradient-to-tr from-primary/40 to-sky-300/20 blur-2xl" />

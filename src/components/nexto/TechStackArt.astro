@@ -1,0 +1,172 @@
+---
+/**
+ * "기술 스택 3층" 입체 그림 — 사업 분야 허브(/business) 히어로 오른쪽(2026-12-09 사용자 "너무 허전 → 첨단 기술 비즈니스처럼").
+ * 홈 연결도(HubVisual)·회사소개 AI 칩(CyberHero)과 겹치지 않는 그림:
+ *
+ *   ┌ CLOUD · AI  — 데이터 추세선 + AI 코어
+ *   ├ PLATFORM    — 연결망(흐르는 점선)
+ *   └ FIELD       — 사업 분야 아이콘 타일(business.ts 에서 자동 · 분야 색)
+ *   층 사이 빛줄기 = 아래(현장 데이터)로부터 위로 오르는 펄스 / 위에서 내려오는 제어 신호
+ *
+ * 세 층은 같은 아이소메트릭 변형(LAYER_TF)을 쓰는 정사각 유리판 — 층 간격·크기는 CSS 변수 한 곳에서.
+ * PageHero 는 두 테마 모두 남색 띠라 이 그림도 한 가지 색(밝은 하늘·청록)만 쓴다.
+ * 동작 줄이기 사용자는 떠다님·펄스 없음.
+ */
+import { Icon } from 'astro-icon/components';
+import { businessAreas } from '~/data/business';
+
+/** 층 이름(위 → 아래) — 오른쪽 꼬리표 */
+const LAYERS = ['CLOUD · AI', 'PLATFORM', 'FIELD'] as const;
+/** 가운데층 연결망 점(정사각 300 좌표) */
+const NET_NODES: [number, number][] = [
+  [60, 70], [150, 50], [240, 90], [90, 160], [200, 170], [130, 240], [250, 230],
+];
+const NET_LINKS: [number, number][] = [
+  [0, 1], [1, 2], [0, 3], [1, 4], [2, 4], [3, 4], [3, 5], [4, 6], [5, 6], [1, 3],
+];
+/** 위층 추세선 */
+const TREND = 'M30 220 L70 190 L105 205 L140 150 L175 165 L210 110 L245 125 L275 70';
+---
+
+<div class="ts" aria-hidden="true">
+  <!-- 층 사이 빛줄기(변형 없는 평면 — 세 층 중심을 세로로 잇는다) -->
+  <span class="ts-beam ts-beam-l"><i class="up"></i></span>
+  <span class="ts-beam ts-beam-c"><i class="down"></i></span>
+  <span class="ts-beam ts-beam-r"><i class="up d2"></i></span>
+
+  {/* 아래층 → 위층 순서로 그려 위층이 앞에 보이게 */}
+  <div class="ts-layer ts-l3">
+    <div class="ts-plate">
+      <div class="ts-tiles">
+        {
+          businessAreas.map((a) => (
+            <span class="ts-tile" style={`background:linear-gradient(135deg, ${a.tone[0]}, ${a.tone[1]})`}>
+              <Icon name={a.icon} />
+            </span>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="ts-layer ts-l2">
+    <div class="ts-plate">
+      <svg viewBox="0 0 300 300" class="ts-svg">
+        {NET_LINKS.map(([a, b]) => (
+          <line x1={NET_NODES[a][0]} y1={NET_NODES[a][1]} x2={NET_NODES[b][0]} y2={NET_NODES[b][1]} class="ts-link" />
+        ))}
+        {NET_NODES.map(([x, y], i) => (
+          <circle cx={x} cy={y} r={i === 4 ? 9 : 6} class:list={['ts-node', { 'ts-node-hub': i === 4 }]} />
+        ))}
+      </svg>
+    </div>
+  </div>
+
+  <div class="ts-layer ts-l1">
+    <div class="ts-plate">
+      <svg viewBox="0 0 300 300" class="ts-svg">
+        {[60, 120, 180, 240].map((y) => <line x1="20" y1={y} x2="280" y2={y} class="ts-grid" />)}
+        <path d={`${TREND} L275 270 L30 270 Z`} class="ts-area" />
+        <path d={TREND} class="ts-trend" />
+        <circle cx="275" cy="70" r="6" class="ts-peak" />
+        <g class="ts-ai">
+          <circle cx="92" cy="92" r="34" class="ts-ai-ring" />
+          <circle cx="92" cy="92" r="22" class="ts-ai-core" />
+          <text x="92" y="98" text-anchor="middle">AI</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  {/* 층 꼬리표 */}
+  {
+    LAYERS.map((name, i) => (
+      <span class={`ts-tag ts-tag-${i + 1}`}>
+        <b>{String(i + 1).padStart(2, '0')}</b>
+        {name}
+      </span>
+    ))
+  }
+</div>
+
+<style>
+  .ts {
+    /* 크기·간격 한 곳에서: 판 한 변 · 층 간격 */
+    --plate: 250px;
+    --gap: 104px;
+    position: relative; width: 100%; max-width: 520px; height: 440px; margin: 0 auto;
+  }
+  @media (max-width: 640px) { .ts { --plate: 190px; --gap: 80px; height: 340px; } }
+
+  /* ── 층: 같은 아이소메트릭 변형 ── */
+  .ts-layer { position: absolute; left: 50%; top: 50%; width: var(--plate); height: var(--plate); margin: calc(var(--plate) / -2) 0 0 calc(var(--plate) / -2); }
+  .ts-l1 { translate: -4% calc(var(--gap) * -1); }
+  .ts-l2 { translate: -4% 0; }
+  .ts-l3 { translate: -4% var(--gap); }
+  .ts-plate {
+    width: 100%; height: 100%; border-radius: 22px; position: relative;
+    transform: rotateX(58deg) rotateZ(-42deg);
+    background: linear-gradient(135deg, rgb(125 211 252 / .16), rgb(28 117 188 / .1));
+    border: 1px solid rgb(159 208 255 / .45);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / .04) inset, 0 30px 60px rgb(0 0 0 / .3), 0 0 40px rgb(56 189 248 / .12);
+    /* 흐림(backdrop-filter) 없음 — 아래층 타일이 위층 판에 가려 뿌옇게 보였음 */
+  }
+  /* 판 가장자리 빛 */
+  .ts-plate::after { content: ''; position: absolute; inset: -1px; border-radius: inherit; background: linear-gradient(135deg, rgb(125 211 252 / .55), transparent 35%, transparent 70%, rgb(45 212 191 / .45)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; padding: 1px; pointer-events: none; }
+  .ts-svg { width: 100%; height: 100%; display: block; }
+
+  /* 위층: 추세선 + AI 코어 */
+  .ts-grid { stroke: rgb(159 208 255 / .15); stroke-width: 1; }
+  .ts-area { fill: rgb(56 189 248 / .14); }
+  .ts-trend { fill: none; stroke: #7dd3fc; stroke-width: 3; stroke-linejoin: round; stroke-dasharray: 420; animation: tsDraw 4s ease-in-out infinite; }
+  .ts-peak { fill: #e0f2fe; filter: drop-shadow(0 0 6px #38bdf8); }
+  .ts-ai-ring { fill: none; stroke: rgb(45 212 191 / .6); stroke-width: 1.5; stroke-dasharray: 4 5; }
+  .ts-ai-core { fill: rgb(20 145 155 / .55); stroke: #5eead4; stroke-width: 1.5; }
+  .ts-ai text { fill: #ecfeff; font: 800 15px var(--aw-font-sans); }
+
+  /* 가운데층: 연결망 */
+  .ts-link { stroke: rgb(125 211 252 / .55); stroke-width: 1.6; stroke-dasharray: 5 6; animation: tsFlow 1.8s linear infinite; }
+  .ts-node { fill: #0b2c49; stroke: #7dd3fc; stroke-width: 2; }
+  .ts-node-hub { fill: #1c75bc; stroke: #e0f2fe; filter: drop-shadow(0 0 8px #38bdf8); }
+
+  /* 아래층: 사업 분야 타일 2×2 */
+  .ts-tiles { position: absolute; inset: 16%; display: grid; grid-template-columns: 1fr 1fr; gap: 12%; }
+  .ts-tile { border-radius: 14px; display: grid; place-items: center; color: #fff; box-shadow: 0 10px 18px rgb(0 0 0 / .3), inset 0 1px 0 rgb(255 255 255 / .3); }
+  .ts-tile :global(svg) { width: 46%; height: 46%; }
+
+  /* ── 빛줄기(층 사이 세로선 + 오르내리는 펄스) ── */
+  .ts-beam { position: absolute; top: calc(50% - var(--gap)); height: calc(var(--gap) * 2); width: 2px; background: linear-gradient(180deg, transparent, rgb(125 211 252 / .5), transparent); overflow: hidden; }
+  .ts-beam-l { left: calc(50% - 4% - 70px); }
+  .ts-beam-c { left: calc(50% - 4%); }
+  .ts-beam-r { left: calc(50% - 4% + 70px); }
+  .ts-beam i { position: absolute; left: -2px; width: 6px; height: 26px; border-radius: 3px; background: linear-gradient(180deg, transparent, #a5f3fc, transparent); }
+  .ts-beam i.up { animation: tsUp 2.4s linear infinite; }
+  .ts-beam i.down { animation: tsDown 2.4s linear infinite .8s; background: linear-gradient(180deg, transparent, #fcd34d, transparent); }
+  .ts-beam i.d2 { animation-delay: 1.2s; }
+
+  /* ── 층 꼬리표(오른쪽) ── */
+  .ts-tag { position: absolute; right: 0; display: inline-flex; align-items: center; gap: 8px; padding: 5px 11px; border-radius: 999px; font: 700 11px var(--aw-font-sans); letter-spacing: .14em; color: #e0f2fe; background: rgb(11 44 73 / .65); border: 1px solid rgb(159 208 255 / .3); backdrop-filter: blur(6px); }
+  .ts-tag b { color: #5eead4; font-variant-numeric: tabular-nums; }
+  .ts-tag-1 { top: calc(50% - var(--gap) - 14px); }
+  .ts-tag-2 { top: calc(50% - 14px); }
+  .ts-tag-3 { top: calc(50% + var(--gap) - 14px); }
+  @media (max-width: 640px) { .ts-tag { display: none; } }
+
+  @keyframes tsDraw { 0% { stroke-dashoffset: 420; } 45%, 100% { stroke-dashoffset: 0; } }
+  @keyframes tsFlow { to { stroke-dashoffset: -22; } }
+  @keyframes tsUp { from { top: 100%; } to { top: -30px; } }
+  @keyframes tsDown { from { top: -30px; } to { top: 100%; } }
+
+  /* 층이 번갈아 살짝 떠다님 */
+  @media (prefers-reduced-motion: no-preference) {
+    .ts-layer { animation: tsFloat 6s ease-in-out infinite; }
+    .ts-l2 { animation-delay: -2s; }
+    .ts-l3 { animation-delay: -4s; }
+    @keyframes tsFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ts-trend, .ts-link, .ts-beam i { animation: none; }
+    .ts-trend { stroke-dasharray: none; }
+    .ts-beam i { display: none; }
+  }
+</style>

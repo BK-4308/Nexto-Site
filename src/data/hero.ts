@@ -37,7 +37,7 @@ export const HERO_INTERVAL_MS = 6500;
 export const heroSlides: HeroSlide[] = [
   {
     tab: '넥스투',
-    eyebrow: 'WE ARE ALWAYS NEXT TO YOU',
+    eyebrow: 'WE ARE ALWAYS NEXT TO YOU', // 회사 슬로건과 같으면 NEX·T 강조 표기로 나온다(Slogan.astro)
     title: '현장의 기술,\n넥스투가 연결합니다',
     description: '공장의 공정 제어부터 디지털 사이니지, 원격 지원까지. 현장에서 검증한 소프트웨어로 고객의 일을 더 쉽게 만듭니다.',
     cta: { text: '사업 분야 보기', href: '/business' },

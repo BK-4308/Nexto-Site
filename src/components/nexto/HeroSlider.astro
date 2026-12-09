@@ -15,6 +15,8 @@
 import { Image } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
 import { heroSlides, HERO_INTERVAL_MS } from '~/data/hero';
+import Slogan from '~/components/nexto/Slogan.astro';
+import { COMPANY } from '~/data/company';
 ---
 
 <section class="hs" data-hs data-interval={HERO_INTERVAL_MS} aria-roledescription="carousel" aria-label="넥스투 소개">
@@ -109,7 +111,10 @@ import { heroSlides, HERO_INTERVAL_MS } from '~/data/hero';
 
             {/* ── 글 ── */}
             <div class="hs-content">
-              <p class="hs-eyebrow hs-anim" style="--i:0">{s.eyebrow}</p>
+              {/* 라벨이 회사 슬로건이면 NEX·T 강조 표기(Slogan) — 아니면 일반 라벨 */}
+              <p class="hs-eyebrow hs-anim" style="--i:0">
+                {s.eyebrow === COMPANY.slogan ? <Slogan tone="dark" class="hs-slogan" /> : s.eyebrow}
+              </p>
               <Heading class="hs-title hs-anim" style="--i:1">
                 {lines.map((l, j) => (j < lines.length - 1 ? <>{l}<br /></> : <span class="hs-hl">{l}</span>))}
               </Heading>
@@ -170,6 +175,8 @@ import { heroSlides, HERO_INTERVAL_MS } from '~/data/hero';
   /* 글 */
   .hs-content { position: relative; z-index: 2; max-width: 760px; padding: clamp(56px, 9vh, 96px) clamp(24px, 5vw, 64px) 140px; }
   .hs-eyebrow { font-size: 13px; letter-spacing: .18em; color: #9fd0ff; font-weight: 600; }
+  /* 첫 장 슬로건은 라벨보다 조금 크게 */
+  .hs-eyebrow :global(.hs-slogan) { font-size: clamp(13px, 1.25vw, 16px); }
   .hs-title {
     font-family: var(--aw-font-heading); font-weight: 800; font-size: clamp(32px, 4.4vw, 58px); line-height: 1.2;
     margin: 16px 0 20px; letter-spacing: -0.015em; word-break: keep-all;

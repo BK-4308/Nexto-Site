@@ -1,0 +1,40 @@
+---
+/**
+ * 브랜드 슬로건 "WE ARE ALWAYS NEXT TO YOU" — 로고 이름(NEXTO)의 뿌리를 보여 주는 강조 표기.
+ * "NEXT" 의 "NEX" 와 "TO" 의 "T" 만 워드마크와 같은 색으로 굵게(NEX = 제목색 · T = 브랜드 블루).
+ * 쓰는 곳(2026-12-09 사용자 결정): 홈 히어로 첫 장 라벨 · 푸터 로고 아래. (헤더 로고에는 넣지 않는다 — 좁아서 어색)
+ *
+ * @prop tone  'light' = 밝은 바탕용(기본) · 'dark' = 어두운 바탕(히어로 사진 위)용
+ * @prop class 크기·간격 등 추가 클래스
+ * 스크린 리더는 한 문장으로 읽는다(숨김 글 sr-only · 강조 조각은 aria-hidden).
+ */
+import { COMPANY } from '~/data/company';
+
+export interface Props {
+  tone?: 'light' | 'dark';
+  class?: string;
+}
+const { tone = 'light', class: cls = '' } = Astro.props;
+---
+
+<span class:list={['slogan', `slogan-${tone}`, cls]}>
+  <span class="sr-only">{COMPANY.slogan}</span>
+  <span aria-hidden="true">WE ARE ALWAYS <b class="s-nex">NEX</b>T <b class="s-t">T</b>O YOU</span>
+</span>
+
+<style>
+  .slogan { letter-spacing: 0.14em; font-weight: 500; white-space: nowrap; }
+  .slogan b { font-weight: 800; }
+
+  /* 밝은 바탕: 나머지 = 옅은 회색 · NEX = 진한 남색 · T = 브랜드 블루 */
+  .slogan-light { color: rgb(16 16 16 / 0.45); }
+  .slogan-light .s-nex { color: rgb(11 44 73); }
+  .slogan-light .s-t { color: var(--aw-color-primary); }
+  :global(.dark) .slogan-light { color: rgb(229 236 246 / 0.55); }
+  :global(.dark) .slogan-light .s-nex { color: #fff; }
+
+  /* 어두운 바탕: 나머지 = 옅은 하늘색 · NEX = 흰색 · T = 밝은 블루(어두운 바탕 대비) */
+  .slogan-dark { color: rgb(159 208 255 / 0.75); }
+  .slogan-dark .s-nex { color: #fff; }
+  .slogan-dark .s-t { color: #5fb0f0; }
+</style>

@@ -80,7 +80,9 @@ const split = (t: string) => {
 </section>
 
 <style>
-  .cc { background: var(--aw-color-bg-page); }
+  /* 라이트: 옅은 회청 바탕 위 흰 카드(구분) · 다크: 페이지 바탕 */
+  .cc { background: #f3f6fa; }
+  :global(.dark) .cc { background: var(--aw-color-bg-page); }
   .cc-head { text-align: center; max-width: 680px; margin: 0 auto; }
   .cc-tag { font-size: 12px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--aw-color-primary); }
   .cc-title { margin-top: 8px; font-family: var(--aw-font-heading); font-weight: 800; font-size: clamp(24px, 2.4vw, 32px); letter-spacing: -0.015em; color: var(--aw-color-text-heading); word-break: keep-all; }
@@ -91,12 +93,14 @@ const split = (t: string) => {
 
   .cc-card {
     position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding: 26px 26px 24px; border-radius: 18px;
-    background: #fff; border: 1px solid rgb(15 23 42 / .08); box-shadow: 0 1px 2px rgb(15 23 42 / .04);
+    background: #fff; border: 1px solid rgb(15 23 42 / .1); box-shadow: 0 1px 2px rgb(15 23 42 / .05), 0 8px 24px rgb(15 23 42 / .05);
     transition: transform .3s cubic-bezier(.2, .7, .2, 1), box-shadow .3s, border-color .3s;
   }
-  /* 오른쪽 위 은은한 빛 */
-  .cc-card::before { content: ''; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, rgb(20 145 155 / .12), transparent 70%); pointer-events: none; }
-  .cc-card:hover { transform: translateY(-3px); box-shadow: 0 18px 40px rgb(15 23 42 / .1); border-color: rgb(20 145 155 / .35); }
+  /* 위쪽 얇은 색 띠(카드 경계 강조) */
+  .cc-card::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, #14919b, #1c75bc); opacity: .85; }
+  /* 오른쪽 위 은은한 빛 — 다크에서만(라이트에선 얼룩처럼 보임) */
+  :global(.dark) .cc-card::before { content: ''; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, rgb(20 145 155 / .12), transparent 70%); pointer-events: none; }
+  .cc-card:hover { transform: translateY(-3px); box-shadow: 0 20px 44px rgb(15 23 42 / .12); border-color: rgb(20 145 155 / .4); }
   :global(.dark) .cc-card { background: rgb(255 255 255 / .035); border-color: rgb(255 255 255 / .08); box-shadow: none; }
   :global(.dark) .cc-card:hover { border-color: rgb(45 212 191 / .35); box-shadow: 0 18px 40px rgb(0 0 0 / .35); }
 

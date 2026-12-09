@@ -6,6 +6,7 @@
  */
 import CallToAction from '~/components/widgets/CallToAction.astro';
 import Content from '~/components/widgets/Content.astro';
+import CaseCards from '~/components/nexto/CaseCards.astro';
 import Features from '~/components/widgets/Features.astro';
 import Features2 from '~/components/widgets/Features2.astro';
 import Steps from '~/components/widgets/Steps.astro';
@@ -13,7 +14,7 @@ import PageHero from '~/components/nexto/PageHero.astro';
 import Layout from '~/layouts/PageLayout.astro';
 import { services } from '~/data/services';
 import { businessAreas } from '~/data/business';
-import { automationCases, automationIndustries, automationSteps } from '~/data/automation';
+import { automationIndustries, automationSteps } from '~/data/automation';
 import { breadcrumbLd, offeringLd } from '~/data/seo';
 
 // 이 페이지가 맡는 사업 분야(이름·요약은 business.ts 한 곳에서)
@@ -78,14 +79,7 @@ const serviceItems = services.map((service) => ({
   />
 
   <!-- 구축 사례 -->
-  <Features
-    id="cases"
-    tagline="Case Studies"
-    title="구축 사례"
-    subtitle="사료 제조 현장의 생산·출하 자동화를 넥스투가 구축·운영하고 있습니다."
-    columns={2}
-    items={automationCases}
-  />
+  <CaseCards id="cases" title="구축 사례" subtitle="사료 제조 현장의 생산·출하 자동화를 넥스투가 구축·운영하고 있습니다." />
 
   <!-- 강점 -->
   <Content

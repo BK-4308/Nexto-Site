@@ -1,0 +1,126 @@
+---
+/**
+ * 산업 자동화 구축 사례 카드 (홈 · /services 공용 — 2026-12-09 사용자 "아이콘 이미지 부분 개선")
+ * 데이터 = src/data/automation.ts automationCases (title = "고객사 — 범위" · sector · produce · ship · highlight)
+ *
+ * 카드: [분야 색 아이콘 타일 + 번호·업종] · 고객사(크게) + 범위 · 설명 · 공정 칩(생산 / 출하) · 강조 칩(연동)
+ * 아이콘 타일 색 = 사업 분야 "산업 자동화" 카드와 같은 색(business.ts tone) — 사이트 전체 색 통일.
+ *
+ * @prop id / tagline / title / subtitle  구역 머리(가운데 정렬)
+ */
+import { Icon } from 'astro-icon/components';
+import { automationCases } from '~/data/automation';
+import { businessAreas } from '~/data/business';
+
+export interface Props {
+  id?: string;
+  tagline?: string;
+  title?: string;
+  subtitle?: string;
+}
+const { id, tagline = 'Case Studies', title = '산업 자동화 구축 사례', subtitle } = Astro.props;
+
+/** 아이콘 타일 색 = 산업 자동화 분야 색(없으면 브랜드 블루) */
+const tone = businessAreas.find((a) => a.slug === 'industrial-automation')?.tone ?? ['#0d4f86', '#1c75bc'];
+/** "고객사 — 범위" 나누기 */
+const split = (t: string) => {
+  const [client, ...rest] = t.split(' — ');
+  return { client, scope: rest.join(' — ') };
+};
+---
+
+<section class="cc" id={id}>
+  <div class="mx-auto max-w-7xl px-6 lg:px-8 py-20 md:py-24">
+    <div class="cc-head">
+      <p class="cc-tag">{tagline}</p>
+      <h2 class="cc-title">{title}</h2>
+      {subtitle && <p class="cc-sub">{subtitle}</p>}
+    </div>
+
+    <div class="cc-grid">
+      {
+        automationCases.map((c, i) => {
+          const { client, scope } = split(c.title);
+          return (
+            <article class="cc-card">
+              <div class="cc-top">
+                <span class="cc-ic" style={`background:linear-gradient(135deg, ${tone[0]}, ${tone[1]})`}>
+                  <Icon name={c.icon ?? 'tabler:building-factory-2'} />
+                </span>
+                <span class="cc-meta">
+                  <b>{String(i + 1).padStart(2, '0')}</b>
+                  {c.sector}
+                </span>
+              </div>
+              <h3 class="cc-client">
+                {client}
+                <span>{scope}</span>
+              </h3>
+              <p class="cc-desc">{c.description}</p>
+              <div class="cc-chips">
+                <span class="cc-group">생산</span>
+                {c.produce.map((t) => <span class="cc-chip">{t}</span>)}
+                <span class="cc-group">출하</span>
+                {c.ship.map((t) => <span class="cc-chip">{t}</span>)}
+                {
+                  c.highlight && (
+                    <span class="cc-chip cc-hl">
+                      <Icon name="tabler:plug-connected" class="h-3.5 w-3.5" />
+                      {c.highlight}
+                    </span>
+                  )
+                }
+              </div>
+            </article>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .cc { background: var(--aw-color-bg-page); }
+  .cc-head { text-align: center; max-width: 680px; margin: 0 auto; }
+  .cc-tag { font-size: 12px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: var(--aw-color-primary); }
+  .cc-title { margin-top: 8px; font-family: var(--aw-font-heading); font-weight: 800; font-size: clamp(24px, 2.4vw, 32px); letter-spacing: -0.015em; color: var(--aw-color-text-heading); word-break: keep-all; }
+  .cc-sub { margin-top: 10px; color: var(--aw-color-text-muted); font-size: 16px; word-break: keep-all; }
+
+  .cc-grid { margin-top: 44px; display: grid; gap: 20px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 768px) { .cc-grid { grid-template-columns: 1fr; } }
+
+  .cc-card {
+    position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 14px; padding: 26px 26px 24px; border-radius: 18px;
+    background: #fff; border: 1px solid rgb(15 23 42 / .08); box-shadow: 0 1px 2px rgb(15 23 42 / .04);
+    transition: transform .3s cubic-bezier(.2, .7, .2, 1), box-shadow .3s, border-color .3s;
+  }
+  /* 오른쪽 위 은은한 빛 */
+  .cc-card::before { content: ''; position: absolute; right: -60px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle, rgb(20 145 155 / .12), transparent 70%); pointer-events: none; }
+  .cc-card:hover { transform: translateY(-3px); box-shadow: 0 18px 40px rgb(15 23 42 / .1); border-color: rgb(20 145 155 / .35); }
+  :global(.dark) .cc-card { background: rgb(255 255 255 / .035); border-color: rgb(255 255 255 / .08); box-shadow: none; }
+  :global(.dark) .cc-card:hover { border-color: rgb(45 212 191 / .35); box-shadow: 0 18px 40px rgb(0 0 0 / .35); }
+
+  .cc-top { display: flex; align-items: center; justify-content: space-between; }
+  .cc-ic {
+    width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; color: #fff;
+    box-shadow: 0 8px 20px rgb(20 145 155 / .35), inset 0 1px 0 rgb(255 255 255 / .25);
+  }
+  .cc-ic :global(svg) { width: 26px; height: 26px; }
+  .cc-meta { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--aw-color-text-muted); }
+  .cc-meta b { font-size: 13px; font-weight: 800; letter-spacing: .06em; color: #14919b; font-variant-numeric: tabular-nums; }
+  :global(.dark) .cc-meta b { color: #5eead4; }
+
+  .cc-client { font-family: var(--aw-font-heading); font-size: 22px; font-weight: 800; letter-spacing: -0.01em; color: var(--aw-color-text-heading); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .cc-client span { font-size: 15px; font-weight: 600; color: var(--aw-color-text-muted); }
+  .cc-desc { font-size: 14.5px; line-height: 1.7; color: var(--aw-color-text-muted); word-break: keep-all; }
+
+  .cc-chips { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 4px; }
+  .cc-group { font-size: 11px; font-weight: 700; letter-spacing: .08em; color: var(--aw-color-text-muted); margin: 0 2px 0 6px; }
+  .cc-group:first-child { margin-left: 0; }
+  .cc-chip { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: rgb(20 145 155 / .08); color: #0f6f78; border: 1px solid rgb(20 145 155 / .18); }
+  :global(.dark) .cc-chip { background: rgb(45 212 191 / .08); color: #99f6e4; border-color: rgb(45 212 191 / .2); }
+  .cc-hl { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; background: rgb(28 117 188 / .1); color: var(--aw-color-primary); border-color: rgb(28 117 188 / .3); }
+  :global(.dark) .cc-hl { background: rgb(96 165 250 / .12); color: #93c5fd; border-color: rgb(96 165 250 / .35); }
+
+  @media (prefers-reduced-motion: reduce) { .cc-card { transition: none; } }
+</style>

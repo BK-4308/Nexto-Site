@@ -1,13 +1,13 @@
 ---
 import Layout from '~/layouts/PageLayout.astro';
 
-import Features from '~/components/widgets/Features.astro';
 import HeroSlider from '~/components/nexto/HeroSlider.astro';
 import StatsBand from '~/components/nexto/StatsBand.astro';
 import BusinessAreas from '~/components/nexto/BusinessAreas.astro';
 import Content from '~/components/widgets/Content.astro';
+import CaseCards from '~/components/nexto/CaseCards.astro';
+import DigitalTwin from '~/components/nexto/DigitalTwin.astro';
 import CallToAction from '~/components/widgets/CallToAction.astro';
-import { automationCases } from '~/data/automation';
 
 const metadata = {
   title: '주식회사 넥스투 — WE ARE ALWAYS NEXT TO YOU',
@@ -44,11 +44,9 @@ const metadata = {
         description: '원격 지원 기술로 방문 없이 빠르게 점검하고, 운영·유지보수까지 책임집니다.',
       },
     ]}
-    image={{
-      src: '~/assets/images/machinery.jpg',
-      alt: '자동화 현장',
-    }}
   >
+    <!-- 사진 대신 스마트 팩토리 디지털 트윈 그림(2026-12-09 사용자: 첨단·AI 분위기) -->
+    <Fragment slot="image"><DigitalTwin /></Fragment>
     <Fragment slot="content">
       <h3 class="text-2xl font-bold tracking-tight dark:text-white sm:text-3xl mb-2">WE ARE ALWAYS NEXT TO YOU</h3>
       넥스투는 현장의 설비와 화면, 그리고 사람을 소프트웨어로 연결해 고객의 일을 더 쉽고 안정적으로 만듭니다.
@@ -62,14 +60,7 @@ const metadata = {
   <StatsBand />
 
   <!-- 구축 사례 Case Studies ******* -->
-  <Features
-    id="cases"
-    tagline="Case Studies"
-    title="산업 자동화 구축 사례"
-    subtitle="사료 제조 현장의 생산·출하 자동화를 넥스투가 구축·운영하고 있습니다."
-    columns={2}
-    items={automationCases}
-  />
+  <CaseCards id="cases" title="산업 자동화 구축 사례" subtitle="사료 제조 현장의 생산·출하 자동화를 넥스투가 구축·운영하고 있습니다." />
 
   <!-- 최신 소식: 2026-12-09 사용자 요청으로 홈에서 뺌(실제 소식이 쌓이면 다시 넣는다)
        되살리기 = import BlogLatestPosts from '~/components/widgets/BlogLatestPosts.astro' 후

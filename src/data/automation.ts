@@ -12,28 +12,52 @@ export interface InfoItem {
   icon?: string;
 }
 
+/** 구축 사례 카드 — title 은 "고객사 — 범위" 형식(CaseCards 가 둘로 나눠 표시) */
+export interface CaseItem extends InfoItem {
+  /** 업종 라벨 */
+  sector: string;
+  /** 생산 공정 칩 */
+  produce: string[];
+  /** 출하 공정 칩 */
+  ship: string[];
+  /** 강조 칩(시스템 연동 등) */
+  highlight?: string;
+}
+
 /** 구축 사례 */
-export const automationCases: InfoItem[] = [
+export const automationCases: CaseItem[] = [
   {
     title: '대한사료 — 생산/출하 자동화',
     description: '사료 생산(분쇄·배합·펠렛·후레이크) 및 출하(벌크·포장) 전 공정 자동화 구축·운영.',
     icon: 'tabler:building-factory-2',
+    sector: '사료 제조',
+    produce: ['분쇄', '배합', '펠렛', '후레이크'],
+    ship: ['벌크', '포장'],
   },
   {
     title: '고려산업 — 생산/출하 자동화',
     description: '사료 생산(분쇄·배합·펠렛·후레이크) 및 출하(벌크·포장·계근) 자동화 구축·운영.',
     icon: 'tabler:building-factory-2',
+    sector: '사료 제조',
+    produce: ['분쇄', '배합', '펠렛', '후레이크'],
+    ship: ['벌크', '포장', '계근'],
   },
   {
     title: '부국사료 — 생산/출하 자동화',
     description: '사료 생산(분쇄·배합·펠렛·후레이크) 및 출하(벌크·포장·계근) 자동화 구축·운영.',
     icon: 'tabler:building-factory-2',
+    sector: '사료 제조',
+    produce: ['분쇄', '배합', '펠렛', '후레이크'],
+    ship: ['벌크', '포장', '계근'],
   },
   {
-    title: '하림 — 생산/출하 자동화 + SAP(ERP) 연동',
-    description:
-      '사료 생산(원료·분쇄·배합·펠렛·후레이크) 및 출하(벌크·포장·계근) 자동화 구축·운영. SAP(ERP)와 원료·생산·출하·재고 데이터 인터페이스 구축.',
+    title: '하림 — 생산/출하 자동화',
+    description: '사료 생산·출하 자동화 구축·운영. SAP(ERP)와 원료·생산·출하·재고 데이터 인터페이스 구축.',
     icon: 'tabler:plug-connected',
+    sector: '사료 제조',
+    produce: ['원료', '분쇄', '배합', '펠렛', '후레이크'],
+    ship: ['벌크', '포장', '계근'],
+    highlight: 'SAP(ERP) 연동',
   },
 ];
 

@@ -1,0 +1,146 @@
+---
+/**
+ * 스마트 팩토리 "디지털 트윈" 그림 — 홈 "Who We Are" 구역의 사진 자리
+ * (2026-12-09 사용자: 실사 공장 사진 대신 "첨단·AI 분위기" — 제안서 '스마트 팩토리(가상공간 ↔ 현실공간)' 장 참조)
+ *
+ * 구성(정사각형)
+ * - 위 = CYBER SPACE: 클라우드 · 데이터 분석 · 인공지능 · 사이버 물리시스템(서로 이어져 빛이 흐름 · AI 노드는 회전 링)
+ * - 가운데 점선 = 가상/현실 경계(빛이 좌우로 훑음)
+ * - 아래 = PHYSICAL SPACE: 생산 설비 · 로보틱스 · 스마트 게이트웨이 · 제어 시스템
+ * - 세로선: 위로 = IoT 수집 신호(시안) · 아래로 = 최적화 의사결정 피드백(앰버) 펄스
+ * 노드 목록은 아래 배열 하나에서 바꾼다. 동작 줄이기 사용자는 멈춘 그림.
+ */
+import { Icon } from 'astro-icon/components';
+
+/** 위(가상) · 아래(현실) 노드 — x = 가로 위치(%) */
+const CYBER = [
+  { label: '클라우드', icon: 'tabler:cloud-computing', x: 14 },
+  { label: '데이터 분석', icon: 'tabler:database', x: 38 },
+  { label: '인공지능', icon: 'tabler:brain', x: 62, core: true },
+  { label: 'CPS', icon: 'tabler:topology-star-3', x: 86 },
+];
+const PHYSICAL = [
+  { label: '생산 설비', icon: 'tabler:settings-automation', x: 14 },
+  { label: '로보틱스', icon: 'tabler:robot', x: 38 },
+  { label: '게이트웨이', icon: 'tabler:cpu', x: 62 },
+  { label: '제어 시스템', icon: 'tabler:sitemap', x: 86 },
+];
+/** 노드 세로 위치(%) */
+const Y_CYBER = 30;
+const Y_PHYS = 74;
+/** 세로선 시작·끝(%) — 노드 아이콘·이름을 가리지 않게 위는 이름 아래, 아래는 아이콘 위에서 끊는다 */
+const V_TOP = Y_CYBER + 12;
+const V_BOT = Y_PHYS - 8;
+---
+
+<div class="dt" aria-hidden="true">
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none" class="dt-svg">
+    <!-- 가상 노드끼리 연결 -->
+    <path d={`M${CYBER[0].x} ${Y_CYBER} H${CYBER[CYBER.length - 1].x}`} class="dt-link" />
+    <path d={`M${CYBER[0].x} ${Y_CYBER} H${CYBER[CYBER.length - 1].x}`} class="dt-link-flow" />
+    <!-- 세로: 현실 → 가상(IoT) · 가상 → 현실(피드백) -->
+    {
+      PHYSICAL.map((p, i) => (
+        <>
+          <path d={`M${p.x} ${V_BOT} V${V_TOP}`} class="dt-v" />
+          <path
+            d={i % 2 === 0 ? `M${p.x} ${V_BOT} V${V_TOP}` : `M${p.x} ${V_TOP} V${V_BOT}`}
+            pathLength="100"
+            class:list={['dt-pulse', i % 2 === 0 ? 'up' : 'down']}
+            style={`animation-delay:${(-i * 0.6).toFixed(1)}s`}
+          />
+        </>
+      ))
+    }
+    <!-- 가상/현실 경계 -->
+    <path d="M0 52 H100" class="dt-horizon" />
+  </svg>
+  <i class="dt-sweep"></i>
+
+  <span class="dt-zone dt-zone-c">CYBER SPACE</span>
+  <span class="dt-zone dt-zone-p">PHYSICAL SPACE</span>
+  <span class="dt-sig dt-sig-up">▲ IoT 수집 신호</span>
+  <span class="dt-sig dt-sig-down">▼ 최적화 의사결정</span>
+
+  {
+    CYBER.map((n, i) => (
+      <div class:list={['dt-node', 'dt-c', { core: n.core }]} style={`left:${n.x}%;top:${Y_CYBER}%;--k:${i}`}>
+        <span class="dt-ic">
+          <Icon name={n.icon} />
+        </span>
+        <b>{n.label}</b>
+      </div>
+    ))
+  }
+  {
+    PHYSICAL.map((n, i) => (
+      <div class="dt-node dt-p" style={`left:${n.x}%;top:${Y_PHYS}%;--k:${i}`}>
+        <span class="dt-ic">
+          <Icon name={n.icon} />
+        </span>
+        <b>{n.label}</b>
+      </div>
+    ))
+  }
+
+  <div class="dt-status"><i></i> DIGITAL TWIN · 실시간 동기화</div>
+</div>
+
+<style>
+  /* 정사각형 어두운 패널 — 밝은/어두운 테마 모두 같은 모습 */
+  .dt {
+    position: relative; aspect-ratio: 1 / 1; width: 100%; border-radius: 16px; overflow: hidden; isolation: isolate; color: #fff;
+    background: radial-gradient(ellipse 70% 45% at 62% 28%, rgb(34 211 238 / .18), transparent 70%), radial-gradient(ellipse 80% 40% at 50% 85%, rgb(28 117 188 / .3), transparent 70%), linear-gradient(180deg, #06142a, #071a33 52%, #0a2440);
+    box-shadow: 0 30px 60px rgb(5 13 23 / .35);
+    container-type: inline-size;
+  }
+  /* 바탕 격자(위는 옅게 · 아래는 조금 진하게) */
+  .dt::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; opacity: .5;
+    background-image: linear-gradient(rgb(95 176 240 / .12) 1px, transparent 1px), linear-gradient(90deg, rgb(95 176 240 / .12) 1px, transparent 1px);
+    background-size: 6.25% 6.25%;
+    -webkit-mask-image: linear-gradient(180deg, rgb(0 0 0 / .4), #000); mask-image: linear-gradient(180deg, rgb(0 0 0 / .4), #000);
+  }
+  .dt-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .dt-link { fill: none; stroke: rgb(103 232 249 / .3); stroke-width: .5; vector-effect: non-scaling-stroke; }
+  .dt-link-flow { fill: none; stroke: #67e8f9; stroke-width: 2; vector-effect: non-scaling-stroke; stroke-dasharray: 4 14; animation: dtFlow 1.6s linear infinite; }
+  @keyframes dtFlow { to { stroke-dashoffset: -36; } }
+  .dt-v { fill: none; stroke: rgb(159 208 255 / .22); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 3 4; }
+  .dt-pulse { fill: none; stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 10 100; stroke-dashoffset: 110; animation: dtPulse 2.4s linear infinite; }
+  .dt-pulse.up { stroke: #67e8f9; filter: drop-shadow(0 0 4px #22d3ee); }
+  .dt-pulse.down { stroke: #fbbf24; filter: drop-shadow(0 0 4px #f59e0b); }
+  @keyframes dtPulse { to { stroke-dashoffset: 0; } }
+  .dt-horizon { stroke: rgb(95 176 240 / .5); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 6 6; }
+  /* 경계선 위를 좌우로 훑는 빛 */
+  .dt-sweep { position: absolute; top: calc(52% - 1px); left: 0; width: 26%; height: 2px; background: linear-gradient(90deg, transparent, #9fd0ff, transparent); animation: dtSweep 4s ease-in-out infinite alternate; }
+  @keyframes dtSweep { from { transform: translateX(-30%); } to { transform: translateX(310%); } }
+
+  .dt-zone { position: absolute; left: 4.5%; font-size: 2.6cqw; font-weight: 800; letter-spacing: .22em; }
+  .dt-zone-c { top: 5%; color: #67e8f9; }
+  .dt-zone-p { top: 55%; color: #9fd0ff; }
+  .dt-sig { position: absolute; font-size: 2.3cqw; font-weight: 600; padding: .6cqw 1.6cqw; border-radius: 99px; background: rgb(5 13 23 / .6); white-space: nowrap; }
+  .dt-sig-up { left: 4.5%; top: 45.5%; color: #67e8f9; border: 1px solid rgb(103 232 249 / .4); }
+  .dt-sig-down { right: 4.5%; top: 45.5%; color: #fbbf24; border: 1px solid rgb(251 191 36 / .4); }
+
+  /* 노드 */
+  .dt-node { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 1.6cqw; }
+  .dt-ic { width: 13cqw; height: 13cqw; border-radius: 3.4cqw; display: grid; place-items: center; background: #0c2742; border: 1px solid rgb(95 176 240 / .5); box-shadow: 0 2cqw 4cqw rgb(0 0 0 / .35); }
+  .dt-ic :global(svg) { width: 6.6cqw; height: 6.6cqw; }
+  .dt-c .dt-ic { color: #67e8f9; border-color: rgb(103 232 249 / .55); animation: dtGlow 3s ease-in-out infinite; animation-delay: calc(var(--k) * -.75s); }
+  .dt-p .dt-ic { color: #bfdbfe; background: linear-gradient(180deg, #123a63, #0c2742); }
+  .dt-node b { font-size: 2.9cqw; font-weight: 700; white-space: nowrap; color: rgb(255 255 255 / .9); }
+  @keyframes dtGlow { 0%, 100% { box-shadow: 0 0 0 0 rgb(34 211 238 / 0); } 50% { box-shadow: 0 0 3cqw .4cqw rgb(34 211 238 / .45); } }
+  /* AI 노드: 크게 · 회전 링 */
+  .dt-c.core .dt-ic { width: 17cqw; height: 17cqw; border-radius: 50%; background: radial-gradient(circle, #1c75bc, #0c2742 70%); color: #fff; }
+  .dt-c.core .dt-ic :global(svg) { width: 9cqw; height: 9cqw; }
+  .dt-c.core .dt-ic::after { content: ''; position: absolute; width: 23cqw; height: 23cqw; border-radius: 50%; border: 1px dashed rgb(103 232 249 / .6); animation: dtSpin 12s linear infinite; }
+  @keyframes dtSpin { to { transform: rotate(360deg); } }
+
+  .dt-status { position: absolute; right: 4.5%; bottom: 4.5%; display: flex; align-items: center; gap: 1.4cqw; font-size: 2.4cqw; font-weight: 700; letter-spacing: .06em; padding: 1.2cqw 2.4cqw; border-radius: 99px; background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .16); }
+  .dt-status i { width: 1.6cqw; height: 1.6cqw; border-radius: 50%; background: #34d399; animation: dtBlink 1.4s infinite; }
+  @keyframes dtBlink { 50% { opacity: .3; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dt-link-flow, .dt-pulse, .dt-sweep, .dt-c .dt-ic, .dt-c.core .dt-ic::after, .dt-status i { animation: none; }
+  }
+</style>

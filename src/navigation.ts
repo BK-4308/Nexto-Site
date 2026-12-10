@@ -1,6 +1,6 @@
 import { getPermalink, getBlogPermalink } from './utils/permalinks';
 import { businessAreas, businessHref } from './data/business';
-import { COMPANY, telHref } from './data/company';
+import { COMPANY, shownFax, telHref } from './data/company';
 
 // ─────────────────────────────────────────────────────────────
 // 넥스투 글로벌 내비게이션 / 푸터
@@ -48,7 +48,8 @@ export const footerData = {
       links: [
         { text: COMPANY.address },
         { text: `Tel. ${COMPANY.tel}`, href: telHref(COMPANY.tel) },
-        { text: `Fax. ${COMPANY.fax}` },
+        // 팩스는 SHOW_FAX 스위치가 켜져 있을 때만(company.ts)
+        ...(shownFax ? [{ text: `Fax. ${shownFax}` }] : []),
         { text: COMPANY.email, href: `mailto:${COMPANY.email}` },
       ],
     },

@@ -3,7 +3,7 @@ import Layout from '~/layouts/PageLayout.astro';
 import HeroText from '~/components/widgets/HeroText.astro';
 import Features2 from '~/components/widgets/Features2.astro';
 import Button from '~/components/ui/Button.astro';
-import { COMPANY } from '~/data/company';
+import { COMPANY, telFaxText } from '~/data/company';
 import { businessAreas } from '~/data/business';
 import { services } from '~/data/services';
 
@@ -124,7 +124,7 @@ const WEB3FORMS_KEY = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
     items={[
       {
         title: '전화',
-        description: `Tel. ${COMPANY.tel} / Fax. ${COMPANY.fax}<br />Mobile. ${COMPANY.mobile}`,
+        description: `${telFaxText(' / ')}<br />Mobile. ${COMPANY.mobile}`,
         icon: 'tabler:headset',
       },
       {

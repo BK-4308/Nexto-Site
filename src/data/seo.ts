@@ -8,7 +8,7 @@
  * - JSON-LD: 모든 페이지 = Organization + WebSite, 하위 페이지 = BreadcrumbList,
  *   분야 상세 = Service(또는 SoftwareApplication). schema.org 어휘.
  */
-import { COMPANY } from './company';
+import { COMPANY, shownFax } from './company';
 
 /** 사이트 대표 주소(끝 / 없음) — config.yaml site.site 와 맞출 것 */
 export const SITE_URL = 'https://nexto.co.kr';
@@ -38,7 +38,8 @@ export function organizationLd(): JsonLd {
     slogan: COMPANY.slogan,
     email: COMPANY.email,
     telephone: COMPANY.tel,
-    faxNumber: COMPANY.fax,
+    // 팩스는 SHOW_FAX 스위치가 켜져 있을 때만(company.ts)
+    ...(shownFax ? { faxNumber: shownFax } : {}),
     taxID: COMPANY.businessNumber,
     address: {
       '@type': 'PostalAddress',

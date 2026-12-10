@@ -10,7 +10,7 @@ import StatsBand from '~/components/nexto/StatsBand.astro';
 import Steps2 from '~/components/widgets/Steps2.astro';
 import BusinessAreas from '~/components/nexto/BusinessAreas.astro';
 import Layout from '~/layouts/PageLayout.astro';
-import { COMPANY } from '~/data/company';
+import { COMPANY, telFaxText } from '~/data/company';
 import { businessAreas } from '~/data/business';
 import { breadcrumbLd } from '~/data/seo';
 
@@ -27,7 +27,7 @@ const overview: [string, string][] = [
   ['사업자등록번호', COMPANY.businessNumber],
   ['사업 분야', businessAreas.map((a) => (a.status === 'soon' ? `${a.title}(준비 중)` : a.title)).join(' · ')],
   ['주소', COMPANY.address],
-  ['연락처', `Tel. ${COMPANY.tel} · Fax. ${COMPANY.fax} · ${COMPANY.email}`],
+  ['연락처', `${telFaxText()} · ${COMPANY.email}`],
 ];
 ---
 
@@ -85,7 +85,7 @@ const overview: [string, string][] = [
     items={[
       {
         title: '본사',
-        description: `${COMPANY.address}<br />Tel. ${COMPANY.tel} · Fax. ${COMPANY.fax} · ${COMPANY.email}`,
+        description: `${COMPANY.address}<br />${telFaxText()} · ${COMPANY.email}`,
         icon: 'tabler:map-pin',
       },
     ]}

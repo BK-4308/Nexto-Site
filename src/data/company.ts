@@ -35,6 +35,23 @@ export const COMPANY = {
   email: 'admin@nexto.co.kr',
 } as const;
 
+/**
+ * 팩스 표시 스위치 — 2026-12-10 사용자 "팩스 번호는 사이트에서 숨겨 주세요"(번호는 개통, 사무실 회선 연결 전).
+ * false = 푸터·회사소개·문의 페이지·검색엔진 정보(schema.org)에서 모두 빠진다. 회선 연결되면 true 로만 바꾸면 된다.
+ * (팩스는 전자상거래법 사업자 표시 필수 항목이 아니라 숨겨도 된다. 전화번호는 필수라 숨기지 않는다.)
+ */
+export const SHOW_FAX = false;
+
+/** 사이트에 표시할 팩스 번호(숨김이면 undefined) — 팩스를 쓰는 곳은 COMPANY.fax 대신 이것을 쓴다 */
+export const shownFax: string | undefined = SHOW_FAX ? COMPANY.fax : undefined;
+
+/**
+ * "Tel. 02-… · Fax. 02-…" 문구 — 팩스 숨김이면 "Tel. 02-…" 만.
+ * @param sep 전화와 팩스 사이 구분자(기본 ' · ')
+ */
+export const telFaxText = (sep = ' · '): string =>
+  [`Tel. ${COMPANY.tel}`, shownFax && `Fax. ${shownFax}`].filter(Boolean).join(sep);
+
 /** 전화번호를 tel: 링크용으로(하이픈 제거) */
 export const telHref = (n: string): string => `tel:${n.replace(/[^0-9+]/g, '')}`;
 

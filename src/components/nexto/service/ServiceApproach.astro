@@ -1,0 +1,94 @@
+---
+/**
+ * 솔루션 상세 "진행 단계" — 빛이 흐르는 파이프라인(2026-12-10 사진 제거 리디자인).
+ *
+ * 넓은 화면: 단계 노드가 가로 한 줄 · 노드를 잇는 선 위로 빛이 왼→오 흐름 · 노드 아래 카드(제목·설명)
+ * 좁은 화면(≤ 767px): 세로 타임라인(왼쪽 선 + 노드, 오른쪽 카드)
+ * 단계 수가 달라도(3·4단계) 칸 수를 데이터에서 정한다.
+ *
+ * @prop steps  [{ title, description }] (services.ts approach)
+ * @prop tone   [진한, 밝은] 서비스 대표 색(노드 테두리 · 흐름 빛)
+ */
+import SectionHead from '~/components/nexto/SectionHead.astro';
+
+export interface Props {
+  steps: { title: string; description: string }[];
+  tone: [string, string];
+}
+const { steps, tone } = Astro.props;
+const two = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="apr">
+  <div class="mx-auto max-w-7xl px-6 lg:px-8 nx-sec-y">
+    <SectionHead tagline="Approach" title="넥스투는 이렇게 진행합니다" subtitle="현장 진단부터 안정화까지, 단계마다 결과를 확인하며 나아갑니다." />
+
+    <ol class="apr-flow" style={`--n:${steps.length};--t0:${tone[0]};--t1:${tone[1]}`}>
+      <!-- 노드를 잇는 선(넓은 화면 = 가로, 좁은 화면 = 세로) + 흐르는 빛 -->
+      <!-- (ol 의 자식은 li 여야 해서 li 로 — 절대 위치라 격자 칸을 차지하지 않는다) -->
+      <li class="apr-rail" role="presentation" aria-hidden="true"><span class="apr-beam"></span></li>
+      {
+        steps.map((s, i) => (
+          <li class="apr-step">
+            <span class="apr-node">
+              <span class="apr-node-in">{two(i + 1)}</span>
+            </span>
+            <div class="apr-card">
+              <p class="apr-phase">PHASE {two(i + 1)}</p>
+              <h3 class="apr-title">{s.title}</h3>
+              <p class="apr-desc">{s.description}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .apr { background: #f3f6fa; }
+  :global(.dark) .apr { background: var(--nx-dark-bg-alt); }
+
+  /* 노드 크기 — 선 위치 계산에 같이 쓴다 */
+  .apr-flow { --node: 64px; position: relative; margin-top: 48px; display: grid; gap: 20px; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); list-style: none; padding: 0; }
+
+  /* 가로 선: 첫 노드 중심 ~ 마지막 노드 중심 */
+  .apr-rail { position: absolute; top: calc(var(--node) / 2); left: calc(50% / var(--n)); right: calc(50% / var(--n)); height: 2px; border-radius: 2px; overflow: hidden;
+    background: linear-gradient(90deg, rgb(28 117 188 / .25), rgb(28 117 188 / .45)); }
+  :global(.dark) .apr-rail { background: linear-gradient(90deg, rgb(125 211 252 / .15), rgb(125 211 252 / .35)); }
+  .apr-beam { position: absolute; top: 0; bottom: 0; width: 22%; background: linear-gradient(90deg, transparent, #7dd3fc, var(--t1), transparent); animation: apr-beam 3.2s cubic-bezier(.5,0,.5,1) infinite; }
+
+  .apr-step { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .apr-node { position: relative; z-index: 1; width: var(--node); height: var(--node); border-radius: 50%; display: grid; place-items: center; padding: 5px;
+    background: conic-gradient(from 210deg, var(--t1), #7dd3fc, var(--t0), var(--t1)); box-shadow: 0 0 0 6px #f3f6fa, 0 10px 26px rgb(28 117 188 / .3); }
+  :global(.dark) .apr-node { box-shadow: 0 0 0 6px var(--nx-dark-bg-alt), 0 0 28px color-mix(in srgb, var(--t1) 45%, transparent); }
+  .apr-node-in { width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; background: #fff;
+    font: 800 17px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .04em; color: #0b2c49; }
+  :global(.dark) .apr-node-in { background: #081626; color: #e0f2fe; }
+
+  .apr-card { margin-top: 20px; width: 100%; flex: 1; padding: 22px 20px; border-radius: 16px; background: #fff; border: 1px solid rgb(15 23 42 / .08);
+    box-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 10px 28px rgb(15 23 42 / .05); transition: transform .3s cubic-bezier(.2,.7,.2,1), border-color .3s; }
+  :global(.dark) .apr-card { background: rgb(255 255 255 / .03); border-color: rgb(255 255 255 / .08); box-shadow: none; }
+  .apr-step:hover .apr-card { transform: translateY(-3px); border-color: rgb(28 117 188 / .35); }
+  :global(.dark) .apr-step:hover .apr-card { border-color: rgb(125 211 252 / .3); }
+  .apr-phase { font: 700 10.5px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .2em; color: var(--aw-color-primary); }
+  :global(.dark) .apr-phase { color: #7dd3fc; }
+  .apr-title { margin-top: 10px; font-family: var(--aw-font-heading); font-size: 18px; font-weight: 800; letter-spacing: -0.01em; color: var(--aw-color-text-heading); word-break: keep-all; }
+  .apr-desc { margin-top: 6px; font-size: 14.5px; line-height: 1.65; color: var(--aw-color-text-muted); word-break: keep-all; }
+
+  @keyframes apr-beam { from { left: -22%; } to { left: 100%; } }
+
+  /* 좁은 화면: 세로 타임라인 */
+  @media (max-width: 767px) {
+    .apr-flow { --node: 52px; grid-template-columns: 1fr; gap: 16px; margin-top: 36px; }
+    .apr-rail { top: calc(var(--node) / 2); bottom: calc(var(--node) / 2); left: calc(var(--node) / 2 - 1px); right: auto; width: 2px; height: auto;
+      background: linear-gradient(180deg, rgb(28 117 188 / .25), rgb(28 117 188 / .45)); }
+    .apr-beam { left: 0 !important; right: 0; width: auto; height: 22%; background: linear-gradient(180deg, transparent, #7dd3fc, var(--t1), transparent); animation-name: apr-beam-v; }
+    .apr-step { flex-direction: row; align-items: flex-start; text-align: left; gap: 16px; }
+    .apr-node { flex: none; }
+    .apr-node-in { font-size: 14px; }
+    .apr-card { margin-top: 0; padding: 16px 18px; }
+    @keyframes apr-beam-v { from { top: -22%; } to { top: 100%; } }
+  }
+  @media (prefers-reduced-motion: reduce) { .apr-beam { animation: none; display: none; } .apr-card { transition: none; } }
+</style>

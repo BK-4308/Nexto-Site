@@ -2,6 +2,8 @@
 import { Icon } from 'astro-icon/components';
 
 import Image from '~/components/common/Image.astro';
+// 사진이 없는 글 = 분류별 움직이는 표지 그림(2026-12-10)
+import PostCover from '~/components/blog/PostCover.astro';
 import PostTags from '~/components/blog/Tags.astro';
 import SocialShare from '~/components/common/SocialShare.astro';
 
@@ -60,12 +62,12 @@ const { post, url } = Astro.props;
       </div>
 
       <h1
-        class="px-4 sm:px-6 max-w-3xl mx-auto text-3xl md:text-4xl font-bold leading-tighter tracking-tighter font-heading"
+        class="px-4 sm:px-6 max-w-3xl mx-auto text-2xl md:text-[28px] font-bold leading-snug tracking-tight font-heading break-keep"
       >
         {post.title}
       </h1>
       <p
-        class="max-w-3xl mx-auto mt-4 mb-8 px-4 sm:px-6 text-xl md:text-2xl text-muted dark:text-slate-400 text-justify"
+        class="max-w-3xl mx-auto mt-3 mb-8 px-4 sm:px-6 text-base md:text-[17px] leading-relaxed text-muted dark:text-slate-400 break-keep"
       >
         {post.excerpt}
       </p>
@@ -85,14 +87,12 @@ const { post, url } = Astro.props;
             decoding="async"
           />
         ) : (
-          <div class="max-w-3xl mx-auto px-4 sm:px-6">
-            <div class="border-t dark:border-slate-700" />
-          </div>
+          <PostCover category={post.category?.title} class="max-w-full lg:max-w-[900px] aspect-video mx-auto mb-6 sm:rounded-md" />
         )
       }
     </header>
     <div
-      class="mx-auto px-6 sm:px-6 max-w-3xl prose prose-md lg:prose-xl dark:prose-invert dark:prose-headings:text-slate-300 prose-headings:font-heading prose-headings:leading-tighter prose-headings:tracking-tighter prose-headings:font-bold prose-a:text-primary dark:prose-a:text-blue-400 prose-img:rounded-md prose-img:shadow-lg mt-8 prose-headings:scroll-mt-[80px] prose-li:my-0"
+      class="mx-auto px-6 sm:px-6 max-w-3xl prose prose-base dark:prose-invert prose-h2:text-[22px] prose-h2:mt-10 prose-h2:mb-4 prose-h3:text-lg dark:prose-headings:text-slate-300 prose-headings:font-heading prose-headings:leading-snug prose-headings:tracking-tight prose-headings:font-bold prose-a:text-primary dark:prose-a:text-blue-400 prose-img:rounded-md prose-img:shadow-lg mt-8 prose-headings:scroll-mt-[80px] prose-li:my-0"
     >
       <slot />
     </div>

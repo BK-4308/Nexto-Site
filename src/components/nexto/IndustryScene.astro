@@ -1,0 +1,281 @@
+---
+/**
+ * 적용 분야 카드 위 "작은 장면"(2026-12-10 사용자 "적용 분야도 좀 더 비주얼하게").
+ * 업종마다 실제 현장에서 하는 일을 선화 + 움직임으로 보여 준다(BusinessCardArt 와 같은 방식).
+ *
+ *   feed        : 사일로 3기 재고 출렁임 → 배관 흐름 → 배합기 회전 → 컨베이어 → 벌크 트럭
+ *   water       : 수조 2개 물결 · 폭기 기포 상승 · 상부 배관 흐름 · 펌프 임펠러 회전
+ *   incinerator : 소각로 창 안 화염 일렁임 · 덕트 → 굴뚝 연기 상승 · 온도 게이지 바늘
+ *   factory     : 톱니 지붕 공장 · 맞물린 기어 2개 · 컨베이어 위 상자 이동
+ *   agri        : 호퍼에서 곡물 낙하 → 포대 · 계량대 위 포대 · 계량 표시 깜박임
+ *   general     : 연결망 노드 · 선을 따라 흐르는 신호 · 가운데 진단 고리 맥박
+ *
+ * 바탕색은 카드(.ind-media)의 tone 그라데이션 — 그림은 흰색 투명도 + 포인트색(민트·하늘·노랑·주황)만 쓴다.
+ * viewBox 400×200(카드 2:1). 위 왼쪽 영문 라벨·위 오른쪽 배지는 카드가 그리므로 그 자리는 비워 둔다.
+ * 동작 줄이기 사용자는 움직임 없음.
+ *
+ * @prop scene  장면 종류(automation.ts IndustryItem.scene)
+ */
+import type { IndustryItem } from '~/data/automation';
+
+export interface Props {
+  scene: IndustryItem['scene'];
+}
+const { scene } = Astro.props;
+
+/** 바닥선 높이 */
+const GROUND = 172;
+/** 사일로 3기 x 위치 · 재고 높이(0~1) · 출렁임 지연 */
+const SILOS = [
+  { x: 34, level: 0.78, d: 0 },
+  { x: 82, level: 0.55, d: 0.8 },
+  { x: 130, level: 0.9, d: 1.6 },
+];
+/** 물결 경로(가로로 두 주기 — translateX 로 한 주기만큼 밀면 끊김 없이 반복) */
+const wave = (x0: number, y: number, w: number) => {
+  let d = `M${x0 - w},${y}`;
+  for (let x = x0 - w; x < x0 + w; x += 40) d += ` q10,-6 20,0 t20,0`;
+  return d + ` V${y + 80} H${x0 - w} Z`;
+};
+/** 연결망 노드(general) */
+const NET = [
+  [70, 70], [140, 40], [200, 100], [270, 50], [330, 110], [120, 140], [250, 150], [60, 160],
+] as const;
+const NET_LINKS: [number, number][] = [[0, 1], [1, 2], [2, 3], [3, 4], [2, 5], [2, 6], [5, 7], [0, 5], [6, 4]];
+---
+
+<svg viewBox="0 0 400 200" class={`ics ics-${scene}`} aria-hidden="true">
+  <defs>
+    <pattern id={`icsGrid-${scene}`} width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M20 0H0V20" fill="none" stroke="rgb(255 255 255 / .06)" stroke-width="1" />
+    </pattern>
+  </defs>
+  <rect width="400" height="200" fill={`url(#icsGrid-${scene})`} />
+
+  {
+    scene === 'feed' && (
+      <g>
+        <line x1="14" y1={GROUND} x2="386" y2={GROUND} class="ln" />
+        {/* 사일로: 몸통 + 아래 원뿔 + 재고(출렁임) */}
+        {SILOS.map((s) => (
+          <g>
+            <rect x={s.x + 3} y={60 + 86 * (1 - s.level)} width="30" height={86 * s.level} class="fill-mint lvl" style={`animation-delay:-${s.d}s`} />
+            <rect x={s.x} y="56" width="36" height="92" rx="4" class="ln-strong" />
+            <path d={`M${s.x},148 L${s.x + 18},164 L${s.x + 36},148`} class="ln-strong" />
+            <line x1={s.x + 18} y1="164" x2={s.x + 18} y2={GROUND} class="ln" />
+          </g>
+        ))}
+        {/* 배관 → 배합기 */}
+        <path d="M52,164 V178 H230 V156" class="flow" />
+        <circle cx="230" cy="132" r="24" class="ln-strong" />
+        <g class="spin" style="transform-origin:230px 132px">
+          <line x1="212" y1="132" x2="248" y2="132" class="ln-accent" />
+          <line x1="230" y1="114" x2="230" y2="150" class="ln-accent" />
+        </g>
+        <circle cx="230" cy="132" r="4" class="fill-yellow" />
+        {/* 컨베이어 → 벌크 트럭 */}
+        <path d="M254,140 L300,118" class="flow" />
+        <rect x="300" y="128" width="70" height="30" rx="4" class="ln-strong" />
+        <rect x="370" y="138" width="16" height="20" rx="3" class="ln-strong" />
+        <circle cx="318" cy="164" r="7" class="ln-strong" />
+        <circle cx="356" cy="164" r="7" class="ln-strong" />
+        <path d="M312,118 L322,104 H348 L358,118" class="ln" />
+        <text x="388" y="190" text-anchor="end" class="hud">LINE · AUTO</text>
+      </g>
+    )
+  }
+
+  {
+    scene === 'water' && (
+      <g>
+        <defs>
+          <clipPath id="icsTankA"><rect x="30" y="84" width="150" height="84" rx="6" /></clipPath>
+          <clipPath id="icsTankB"><rect x="220" y="84" width="150" height="84" rx="6" /></clipPath>
+        </defs>
+        {/* 상부 배관 + 펌프 */}
+        <path d="M20,58 H380" class="flow" />
+        <line x1="105" y1="58" x2="105" y2="84" class="ln" />
+        <line x1="295" y1="58" x2="295" y2="84" class="ln" />
+        <circle cx="200" cy="58" r="15" class="ln-strong fill-bg" />
+        <g class="spin" style="transform-origin:200px 58px">
+          <path d="M200,58 L200,46 M200,58 L210,64 M200,58 L190,64" class="ln-accent" />
+        </g>
+        {/* 수조 + 물결 */}
+        <g clip-path="url(#icsTankA)"><path d={wave(30, 112, 160)} class="water wv" /></g>
+        <g clip-path="url(#icsTankB)"><path d={wave(220, 104, 160)} class="water wv" style="animation-delay:-1.2s" /></g>
+        <rect x="30" y="84" width="150" height="84" rx="6" class="ln-strong" />
+        <rect x="220" y="84" width="150" height="84" rx="6" class="ln-strong" />
+        {/* 폭기 기포(오른쪽 수조) */}
+        {[240, 262, 284, 306, 328, 350].map((x, i) => (
+          <circle cx={x} cy="160" r={i % 2 ? 2.5 : 3.5} class="bubble" style={`animation-delay:-${(i * 0.37).toFixed(2)}s`} />
+        ))}
+        <line x1="230" y1="163" x2="360" y2="163" class="ln-accent" stroke-dasharray="2 6" />
+        <text x="388" y="190" text-anchor="end" class="hud">AERATION · ON</text>
+      </g>
+    )
+  }
+
+  {
+    scene === 'incinerator' && (
+      <g>
+        <line x1="14" y1={GROUND} x2="386" y2={GROUND} class="ln" />
+        {/* 소각로 + 창 안 화염 */}
+        <rect x="40" y="86" width="170" height="86" rx="6" class="ln-strong" />
+        <rect x="68" y="110" width="114" height="46" rx="5" class="ln fill-bg" />
+        <path d="M86,154 C80,140 92,132 90,118 C102,130 104,142 98,154 Z" class="flame" />
+        <path d="M112,154 C104,136 120,126 116,108 C134,124 134,142 126,154 Z" class="flame flame-b" />
+        <path d="M144,154 C138,140 150,132 148,120 C160,132 160,144 156,154 Z" class="flame" style="animation-delay:-.4s" />
+        {/* 덕트 → 굴뚝 + 연기 */}
+        <path d="M210,104 H262" class="flow" />
+        <rect x="262" y="30" width="24" height="142" rx="3" class="ln-strong" />
+        {[0, 1, 2, 3].map((i) => (
+          <circle cx="274" cy="24" r={6 + i} class="smoke" style={`animation-delay:-${(i * 0.9).toFixed(1)}s`} />
+        ))}
+        {/* 온도 게이지 */}
+        <path d="M318,150 A32,32 0 0 1 382,150" class="ln-strong" />
+        <path d="M318,150 A32,32 0 0 1 362,122" class="gauge" />
+        <g class="needle" style="transform-origin:350px 150px">
+          <line x1="350" y1="150" x2="350" y2="124" class="ln-accent" />
+        </g>
+        <circle cx="350" cy="150" r="3.5" class="fill-yellow" />
+        <text x="350" y="168" text-anchor="middle" class="hud">TEMP</text>
+        <text x="388" y="190" text-anchor="end" class="hud">COMBUSTION · STABLE</text>
+      </g>
+    )
+  }
+
+  {
+    scene === 'factory' && (
+      <g>
+        <line x1="14" y1={GROUND} x2="386" y2={GROUND} class="ln" />
+        {/* 톱니 지붕 공장 */}
+        <path d="M26,172 V100 L64,78 V100 L102,78 V100 L140,78 V100 L178,78 V172" class="ln-strong" />
+        {[44, 82, 120, 158].map((x, i) => (
+          <rect x={x - 9} y="118" width="18" height="22" rx="2" class="win" style={`animation-delay:-${(i * 0.6).toFixed(1)}s`} />
+        ))}
+        <rect x="88" y="148" width="28" height="24" class="ln" />
+        {/* 맞물린 기어 */}
+        <g class="spin" style="transform-origin:252px 78px">
+          <circle cx="252" cy="78" r="22" class="gear" />
+        </g>
+        <circle cx="252" cy="78" r="8" class="ln-strong" />
+        <g class="spin-rev" style="transform-origin:290px 110px">
+          <circle cx="290" cy="110" r="14" class="gear gear-s" />
+        </g>
+        <circle cx="290" cy="110" r="5" class="ln-strong" />
+        {/* 컨베이어 + 상자 */}
+        <line x1="200" y1="156" x2="388" y2="156" class="ln-strong" />
+        {[214, 244, 274, 304, 334, 364].map((x) => (
+          <circle cx={x} cy="162" r="4" class="ln" />
+        ))}
+        {[0, 1, 2].map((i) => (
+          <rect x="196" y="140" width="20" height="16" rx="2" class="box" style={`animation-delay:-${(i * 1.4).toFixed(1)}s`} />
+        ))}
+        <text x="388" y="190" text-anchor="end" class="hud">OEE · LIVE</text>
+      </g>
+    )
+  }
+
+  {
+    scene === 'agri' && (
+      <g>
+        <line x1="14" y1={GROUND} x2="386" y2={GROUND} class="ln" />
+        {/* 호퍼 + 곡물 낙하 + 포대 */}
+        <path d="M50,40 H170 L132,92 H88 Z" class="ln-strong" />
+        <rect x="100" y="92" width="20" height="10" class="ln" />
+        {[0, 1, 2, 3, 4].map((i) => (
+          <circle cx={106 + (i % 3) * 4} cy="106" r="2.2" class="grain" style={`animation-delay:-${(i * 0.24).toFixed(2)}s`} />
+        ))}
+        <path d="M86,172 C80,150 84,140 92,136 H128 C136,140 140,150 134,172 Z" class="ln-strong fill-soft" />
+        {/* 계량대 + 포대 + 표시창 */}
+        <rect x="230" y="160" width="140" height="8" rx="2" class="ln-strong" />
+        <line x1="246" y1="168" x2="246" y2={GROUND} class="ln" />
+        <line x1="354" y1="168" x2="354" y2={GROUND} class="ln" />
+        <path d="M252,160 C248,144 252,136 258,134 H290 C296,136 300,144 296,160 Z" class="ln-strong fill-soft" />
+        <path d="M304,160 C300,144 304,136 310,134 H342 C348,136 352,144 348,160 Z" class="ln-strong fill-soft" />
+        <rect x="256" y="62" width="92" height="40" rx="6" class="ln-strong fill-bg" />
+        <text x="302" y="88" text-anchor="middle" class="readout">WEIGH ✓</text>
+        <line x1="302" y1="102" x2="302" y2="134" class="ln" stroke-dasharray="2 4" />
+        <text x="388" y="190" text-anchor="end" class="hud">BATCH · OK</text>
+      </g>
+    )
+  }
+
+  {
+    scene === 'general' && (
+      <g>
+        {NET_LINKS.map(([a, b], i) => (
+          <g>
+            <line x1={NET[a][0]} y1={NET[a][1]} x2={NET[b][0]} y2={NET[b][1]} class="ln" />
+            <line x1={NET[a][0]} y1={NET[a][1]} x2={NET[b][0]} y2={NET[b][1]} class="signal" style={`animation-delay:-${(i * 0.3).toFixed(1)}s`} />
+          </g>
+        ))}
+        {NET.map(([x, y], i) => (
+          <circle cx={x} cy={y} r={i === 2 ? 7 : 4.5} class={i === 2 ? 'fill-yellow' : 'node'} />
+        ))}
+        {/* 가운데 진단 고리 */}
+        <circle cx="200" cy="100" r="22" class="ln-accent" stroke-dasharray="3 5" />
+        <circle cx="200" cy="100" r="22" class="pulse" />
+        <text x="388" y="190" text-anchor="end" class="hud">DIAGNOSIS · READY</text>
+      </g>
+    )
+  }
+</svg>
+
+<style>
+  .ics { display: block; width: 100%; height: 100%; }
+  .ics :global(*) { vector-effect: non-scaling-stroke; }
+  .ln { fill: none; stroke: rgb(255 255 255 / .35); stroke-width: 1.2; }
+  .ln-strong { fill: none; stroke: rgb(255 255 255 / .75); stroke-width: 1.6; stroke-linejoin: round; }
+  .ln-accent { fill: none; stroke: #7dd3fc; stroke-width: 2; stroke-linecap: round; }
+  .fill-bg { fill: rgb(4 14 28 / .45); }
+  .fill-soft { fill: rgb(255 255 255 / .08); }
+  .fill-mint { fill: rgb(94 234 212 / .35); }
+  .fill-yellow { fill: #fde68a; filter: drop-shadow(0 0 4px #fde68a); }
+  .hud { font: 600 9.5px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .14em; fill: rgb(224 242 254 / .55); }
+  .readout { font: 700 13px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .08em; fill: #5eead4; animation: ics-blink 2.2s ease-in-out infinite; }
+
+  /* 흐름 선(점선이 앞으로) */
+  .flow { fill: none; stroke: #7dd3fc; stroke-width: 2; stroke-dasharray: 5 7; animation: ics-flow 1.1s linear infinite; }
+  .signal { stroke: #7dd3fc; stroke-width: 2; stroke-dasharray: 6 60; animation: ics-signal 2.6s linear infinite; }
+
+  /* 사일로 재고 출렁임(아래 기준) */
+  .lvl { transform-box: fill-box; transform-origin: bottom; animation: ics-level 4.5s ease-in-out infinite; }
+  .spin { animation: ics-spin 3s linear infinite; }
+  .spin-rev { animation: ics-spin 2s linear infinite reverse; }
+
+  .water { fill: rgb(56 189 248 / .3); stroke: #7dd3fc; stroke-width: 1.4; }
+  .wv { animation: ics-wave 3s linear infinite; }
+  .bubble { fill: none; stroke: #e0f2fe; stroke-width: 1.2; animation: ics-bubble 2.2s ease-in infinite; }
+
+  .flame { fill: #fb923c; transform-box: fill-box; transform-origin: bottom; animation: ics-flame 1.1s ease-in-out infinite alternate; filter: drop-shadow(0 0 6px #fb923c); }
+  .flame-b { fill: #fde68a; animation-duration: .9s; }
+  .smoke { fill: rgb(255 255 255 / .18); transform-box: fill-box; transform-origin: center; animation: ics-smoke 3.6s ease-out infinite; }
+  .gauge { fill: none; stroke: #fb923c; stroke-width: 3; stroke-linecap: round; }
+  .needle { animation: ics-needle 3s ease-in-out infinite alternate; }
+
+  .gear { fill: none; stroke: rgb(255 255 255 / .75); stroke-width: 7; stroke-dasharray: 5 4.2; }
+  .gear-s { stroke-width: 6; stroke-dasharray: 4 3.3; }
+  .win { fill: rgb(253 230 138 / .55); animation: ics-blink 3s ease-in-out infinite; }
+  .box { fill: rgb(94 234 212 / .4); stroke: #5eead4; stroke-width: 1.2; animation: ics-box 4.2s linear infinite; }
+
+  .grain { fill: #fde68a; animation: ics-grain .9s linear infinite; }
+  .node { fill: #e0f2fe; }
+  .pulse { fill: none; stroke: #fde68a; stroke-width: 1.5; transform-box: fill-box; transform-origin: center; animation: ics-pulse 2.4s ease-out infinite; }
+
+  @keyframes ics-flow { to { stroke-dashoffset: -24; } }
+  @keyframes ics-signal { to { stroke-dashoffset: -66; } }
+  @keyframes ics-level { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.84); } }
+  @keyframes ics-spin { to { transform: rotate(360deg); } }
+  @keyframes ics-wave { to { transform: translateX(40px); } }
+  @keyframes ics-bubble { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-62px); opacity: 0; } }
+  @keyframes ics-flame { from { transform: scaleY(.82) scaleX(1.05); } to { transform: scaleY(1.08) scaleX(.95); } }
+  @keyframes ics-smoke { 0% { transform: translate(0, 0) scale(.6); opacity: .9; } 100% { transform: translate(26px, -26px) scale(1.8); opacity: 0; } }
+  @keyframes ics-needle { from { transform: rotate(-28deg); } to { transform: rotate(18deg); } }
+  @keyframes ics-box { from { transform: translateX(0); } to { transform: translateX(176px); } }
+  @keyframes ics-grain { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(30px); opacity: 0; } }
+  @keyframes ics-blink { 50% { opacity: .45; } }
+  @keyframes ics-pulse { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(2.2); opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) { .ics :global(*) { animation: none !important; } }
+</style>

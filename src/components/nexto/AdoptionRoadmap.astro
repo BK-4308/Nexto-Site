@@ -1,0 +1,222 @@
+---
+/**
+ * 도입 단계 "단계적으로 함께 만듭니다"(/services) — 2026-12-10 사용자 "실사(생산라인 사진) → 움직이는 그림".
+ * 이전: AstroWind Steps(단계 목록 + 오른쪽 생산라인 사진 large-machine.jpg).
+ *
+ * 왼쪽: 구역 머리 + 세로 타임라인(아이콘 노드 · 단계 번호 · 제목 · 설명)
+ * 오른쪽: "도입 로드맵 홀로그램" — 어두운 화면 판(두 테마 공통) 위에
+ *   - 계단처럼 올라가는 입체 발판 4개(단계 수만큼 · 뒤가 높음) · 발판 윗면이 차례로 켜짐(지금 단계 강조)
+ *   - 발판 윗면을 잇는 경로를 따라 빛 점이 올라감 · 맨 위 발판에서 빛기둥 · 맨 위 라벨 = 민트 강조(목표)
+ *   - 발판 위 라벨(HTML — 그림 크기에 맞춰 cqw 로 줄어듦) · 바닥 원근 격자 · HUD 글자
+ *
+ * @prop id / tagline / title / subtitle  구역 머리
+ * @prop steps  단계 목록(automation.ts automationSteps) — 3~5개 권장
+ */
+import { Icon } from 'astro-icon/components';
+import SectionHead from '~/components/nexto/SectionHead.astro';
+import type { InfoItem } from '~/data/automation';
+
+export interface Props {
+  id?: string;
+  tagline?: string;
+  title: string;
+  subtitle?: string;
+  steps: InfoItem[];
+}
+const { id, tagline = 'Roadmap', title, subtitle, steps } = Astro.props;
+
+/** 그림 좌표계(viewBox) */
+const W = 520;
+const H = 420;
+/** 바닥선 · 발판 반폭/반높이(마름모) · 첫 발판 중심 · 단계마다 이동량 */
+const GROUND = 392;
+const HW = 58;
+const HH = 29;
+const X0 = 96;
+const Y0 = 306;
+/** 단계 수에 맞춰 가로·세로 간격(그림 안에 들어오게) */
+const n = steps.length;
+const DX = n > 1 ? (W - 2 * X0 + 10) / (n - 1) : 0;
+const DY = n > 1 ? 200 / (n - 1) : 0;
+/** 한 단계가 켜져 있는 시간(초) — 전체 주기 = n × STEP_SEC */
+const STEP_SEC = 1.6;
+
+/** 발판 k → 윗면·옆면 점 목록 */
+const PADS = steps.map((s, k) => {
+  const cx = X0 + DX * k;
+  const ty = Y0 - DY * k;
+  const top = `${cx},${ty - HH} ${cx + HW},${ty} ${cx},${ty + HH} ${cx - HW},${ty}`;
+  const left = `${cx - HW},${ty} ${cx},${ty + HH} ${cx},${GROUND} ${cx - HW},${GROUND - HH}`;
+  const right = `${cx},${ty + HH} ${cx + HW},${ty} ${cx + HW},${GROUND - HH} ${cx},${GROUND}`;
+  return {
+    k,
+    cx,
+    ty,
+    top,
+    left,
+    right,
+    label: s.title,
+    // 라벨 위치(그림 대비 %) — 윗면 위쪽
+    lx: ((cx / W) * 100).toFixed(2),
+    ly: (((ty - HH - 26) / H) * 100).toFixed(2),
+    delay: (k * STEP_SEC).toFixed(2),
+  };
+});
+/** 빛 점 경로: 발판 윗면 중심을 차례로 잇는다 */
+const CLIMB = PADS.map((p, i) => `${i ? 'L' : 'M'}${p.cx},${p.ty}`).join(' ');
+const last = PADS[PADS.length - 1];
+const CYCLE = (n * STEP_SEC).toFixed(1);
+/** 바닥 원근 격자(가로선 y 목록 · 세로선 x 목록) */
+const FLOOR_Y = [GROUND - 40, GROUND - 22, GROUND - 8, GROUND + 4, GROUND + 14];
+const FLOOR_X = Array.from({ length: 11 }, (_, i) => i * 52);
+const two = (v: number) => String(v).padStart(2, '0');
+---
+
+<section class="rdm" id={id}>
+  <div class="mx-auto max-w-7xl px-6 lg:px-8 nx-sec-y">
+    <div class="rdm-grid">
+      <div>
+        <div class="rdm-head"><SectionHead tagline={tagline} title={title} subtitle={subtitle} /></div>
+        <ol class="rdm-list">
+          {
+            steps.map((s, i) => (
+              <li class="rdm-item">
+                <span class="rdm-node">{s.icon && <Icon name={s.icon} />}</span>
+                <div>
+                  <p class="rdm-no">STEP {two(i + 1)}</p>
+                  <h3 class="rdm-title">{s.title}</h3>
+                  {s.description && <p class="rdm-desc">{s.description}</p>}
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      <figure class="rdm-panel" style={`--cycle:${CYCLE}s`} aria-hidden="true">
+        <div class="rdm-art">
+          <svg viewBox={`0 0 ${W} ${H}`} class="rdm-svg">
+            <defs>
+              <linearGradient id="rdm-top" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#38bdf8" stop-opacity=".35" />
+                <stop offset="1" stop-color="#14919b" stop-opacity=".15" />
+              </linearGradient>
+              <linearGradient id="rdm-side-l" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#1c75bc" stop-opacity=".35" />
+                <stop offset="1" stop-color="#1c75bc" stop-opacity="0" />
+              </linearGradient>
+              <linearGradient id="rdm-side-r" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#0b4f7a" stop-opacity=".5" />
+                <stop offset="1" stop-color="#0b4f7a" stop-opacity="0" />
+              </linearGradient>
+              <linearGradient id="rdm-beam" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0" stop-color="#7dd3fc" stop-opacity=".55" />
+                <stop offset="1" stop-color="#7dd3fc" stop-opacity="0" />
+              </linearGradient>
+              <!-- 빛기둥 좌우 가장자리를 흐리게(가운데만 밝게) -->
+              <linearGradient id="rdm-beam-x" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#fff" stop-opacity="0" />
+                <stop offset=".5" stop-color="#fff" stop-opacity="1" />
+                <stop offset="1" stop-color="#fff" stop-opacity="0" />
+              </linearGradient>
+              <mask id="rdm-beam-mask" maskContentUnits="objectBoundingBox">
+                <rect width="1" height="1" fill="url(#rdm-beam-x)" />
+              </mask>
+            </defs>
+
+            <!-- 바닥 원근 격자 -->
+            <g class="rdm-floor">
+              {FLOOR_Y.map((y) => <line x1="0" y1={y} x2={W} y2={y} />)}
+              {FLOOR_X.map((x) => <line x1={W / 2 + (x - W / 2) * 0.55} y1={GROUND - 40} x2={x} y2={H} />)}
+            </g>
+
+            <!-- 맨 위 발판 빛기둥 -->
+            <rect x={last.cx - 34} y="0" width="68" height={last.ty - HH} fill="url(#rdm-beam)" mask="url(#rdm-beam-mask)" class="rdm-beam" />
+
+            <!-- 발판: 뒤(높은 것)부터 그려 앞 발판이 위에 오게 -->
+            {
+              [...PADS].reverse().map((p) => (
+                <g class="rdm-pad" style={`--d:${p.delay}s`}>
+                  <polygon points={p.left} fill="url(#rdm-side-l)" class="rdm-edge" />
+                  <polygon points={p.right} fill="url(#rdm-side-r)" class="rdm-edge" />
+                  <polygon points={p.top} fill="url(#rdm-top)" class="rdm-edge rdm-top" />
+                  <polygon points={p.top} class="rdm-glow" />
+                  <text x={p.cx} y={p.ty + 5} text-anchor="middle" class="rdm-num">{two(p.k + 1)}</text>
+                </g>
+              ))
+            }
+
+            <!-- 오르는 경로 + 빛 점 -->
+            <path d={CLIMB} class="rdm-path" />
+            <circle r="5" class="rdm-dot">
+              <animateMotion dur={`${CYCLE}s`} repeatCount="indefinite" path={CLIMB} keyPoints="0;1;1" keyTimes="0;.85;1" calcMode="linear" />
+            </circle>
+
+            <!-- HUD -->
+            <text x="20" y="26" class="rdm-hud">NX · ADOPTION ROADMAP</text>
+            <text x={W - 20} y="26" text-anchor="end" class="rdm-hud"><tspan class="rdm-live">●</tspan> STEP-BY-STEP</text>
+          </svg>
+          {
+            PADS.map((p) => (
+              <span class:list={['rdm-label', { 'is-goal': p.k === PADS.length - 1 }]} style={`left:${p.lx}%;top:${p.ly}%;--d:${p.delay}s`}>
+                {p.label}
+              </span>
+            ))
+          }
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<style>
+  .rdm-grid { display: grid; gap: 48px; align-items: center; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+  @media (max-width: 1023px) { .rdm-grid { grid-template-columns: 1fr; gap: 32px; } }
+  .rdm-head :global(.sh) { text-align: left; margin: 0; }
+
+  /* 왼쪽 세로 타임라인 */
+  .rdm-list { position: relative; margin-top: 28px; display: grid; gap: 18px; list-style: none; padding: 0; }
+  .rdm-list::before { content: ''; position: absolute; left: 21px; top: 22px; bottom: 22px; width: 2px; background: linear-gradient(180deg, rgb(28 117 188 / .5), rgb(20 145 155 / .15)); }
+  :global(.dark) .rdm-list::before { background: linear-gradient(180deg, rgb(125 211 252 / .45), rgb(125 211 252 / .08)); }
+  .rdm-item { position: relative; display: flex; gap: 16px; align-items: flex-start; }
+  .rdm-node { flex: none; position: relative; width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; color: #fff;
+    background: linear-gradient(135deg, #0d4f86, #14919b); box-shadow: 0 0 0 5px var(--aw-color-bg-page), 0 8px 20px rgb(28 117 188 / .3); }
+  .rdm-node :global(svg) { width: 21px; height: 21px; }
+  .rdm-no { font: 700 10.5px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .2em; color: var(--aw-color-primary); margin-top: 3px; }
+  :global(.dark) .rdm-no { color: #7dd3fc; }
+  .rdm-title { margin-top: 6px; font-family: var(--aw-font-heading); font-size: 18px; font-weight: 800; letter-spacing: -0.01em; color: var(--aw-color-text-heading); word-break: keep-all; }
+  .rdm-desc { margin-top: 4px; font-size: 15px; line-height: 1.65; color: var(--aw-color-text-muted); word-break: keep-all; }
+
+  /* 오른쪽 화면 판 */
+  .rdm-panel { margin: 0; padding: 14px; border-radius: 22px; background: radial-gradient(120% 80% at 80% 0%, rgb(28 117 188 / .35), transparent 60%), linear-gradient(160deg, #0b1d33, #06111f 75%);
+    border: 1px solid rgb(125 211 252 / .16); box-shadow: 0 30px 60px -20px rgb(8 24 42 / .55), inset 0 1px 0 rgb(255 255 255 / .05); }
+  .rdm-art { position: relative; aspect-ratio: 520 / 420; container-type: inline-size; }
+  .rdm-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  .rdm-floor line { stroke: #7dd3fc; stroke-opacity: .12; stroke-width: 1; }
+  .rdm-beam { animation: rdm-beam 3s ease-in-out infinite; }
+  .rdm-edge { stroke: #7dd3fc; stroke-opacity: .45; stroke-width: 1; stroke-linejoin: round; }
+  /* 윗면이 차례로 켜짐(단계마다 --d 만큼 늦게) */
+  .rdm-glow { fill: #7dd3fc; fill-opacity: 0; stroke: #e0f2fe; stroke-width: 1.6; stroke-opacity: 0; animation: rdm-on var(--cycle) ease-in-out infinite; animation-delay: var(--d); }
+  .rdm-num { font: 800 15px/1 ui-monospace, 'SF Mono', Menlo, monospace; fill: #e0f2fe; fill-opacity: .9; letter-spacing: .05em; }
+  .rdm-path { fill: none; stroke: #fde68a; stroke-opacity: .55; stroke-width: 1.4; stroke-dasharray: 4 6; animation: rdm-dash 1.2s linear infinite; }
+  .rdm-dot { fill: #fde68a; filter: drop-shadow(0 0 6px #fde68a); }
+  .rdm-hud { font: 600 10.5px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .14em; fill: #bae6fd; fill-opacity: .6; }
+  .rdm-live { fill: #34d399; fill-opacity: 1; }
+
+  .rdm-label { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; padding: .6cqw 1.9cqw; border-radius: 999px; font-size: clamp(10px, 2.6cqw, 13px); font-weight: 700; color: #e0f2fe;
+    background: rgb(8 30 52 / .85); border: 1px solid rgb(125 211 252 / .35); box-shadow: 0 6px 18px rgb(0 0 0 / .3); animation: rdm-label var(--cycle) ease-in-out infinite; animation-delay: var(--d); }
+
+  /* 맨 위(목표) 라벨 — 민트 강조 */
+  .rdm-label.is-goal { color: #082f2c; background: linear-gradient(90deg, #fde68a, #5eead4); border-color: transparent; }
+
+  @keyframes rdm-on { 0%, 30%, 100% { fill-opacity: 0; stroke-opacity: 0; } 8%, 22% { fill-opacity: .22; stroke-opacity: .9; } }
+  @keyframes rdm-label { 0%, 30%, 100% { border-color: rgb(125 211 252 / .35); box-shadow: 0 6px 18px rgb(0 0 0 / .3); } 8%, 22% { border-color: #7dd3fc; box-shadow: 0 0 18px rgb(125 211 252 / .55); } }
+  @keyframes rdm-dash { to { stroke-dashoffset: -20; } }
+  @keyframes rdm-beam { 50% { opacity: .45; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rdm-beam, .rdm-glow, .rdm-path, .rdm-label { animation: none; }
+    .rdm-dot { display: none; }
+  }
+</style>

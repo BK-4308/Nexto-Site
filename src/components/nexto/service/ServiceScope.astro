@@ -1,0 +1,92 @@
+---
+/**
+ * 솔루션 상세 "주요 범위" — HUD 모서리 장식이 달린 아이콘 카드(2026-12-10 사진 제거 리디자인).
+ *
+ * 카드: [아이콘 타일(서비스 tone) · SCOPE.0n] · 항목 이름 · 네 귀퉁이 얇은 괄호(마우스 올리면 밝아짐)
+ * 항목 수가 4개면 2×2, 5개 이상이면 3열(넓은 화면) — 빈칸이 덜 생기게.
+ *
+ * @prop items  [{ title, icon }] (services.ts scope)
+ * @prop tone   [진한, 밝은] 서비스 대표 색
+ */
+import { Icon } from 'astro-icon/components';
+import SectionHead from '~/components/nexto/SectionHead.astro';
+import type { ServiceItem } from '~/data/services';
+
+export interface Props {
+  items: ServiceItem[];
+  tone: [string, string];
+}
+const { items, tone } = Astro.props;
+/** 넓은 화면 열 수 — 4개(이하)면 2열, 그 이상이면 3열 */
+const cols = items.length <= 4 ? 2 : 3;
+/**
+ * 마지막 줄 빈칸 없애기: 격자를 (열 수 × 2) 칸으로 나누고 보통 카드는 2칸,
+ * 마지막 줄에 남은 카드들은 줄 전체를 나눠 가진다(예: 5개·3열 → 위 3장 + 아래 2장이 반반).
+ */
+const TRACK = 2;
+const rem = items.length % cols;
+const spanOf = (i: number) => (rem && i >= items.length - rem ? (cols * TRACK) / rem : TRACK);
+const two = (n: number) => String(n).padStart(2, '0');
+---
+
+<section class="scp">
+  <div class="mx-auto max-w-7xl px-6 lg:px-8 nx-sec-y">
+    <SectionHead tagline="Scope" title="주요 범위" subtitle="넥스투가 제공하는 핵심 항목입니다." />
+
+    <ul class="scp-grid" style={`--cols:${cols};--t0:${tone[0]};--t1:${tone[1]}`}>
+      {
+        items.map((it, i) => (
+          <li class="scp-card" style={`--span:${spanOf(i)}`}>
+            <span class="scp-corner" aria-hidden="true" />
+            <div class="scp-top">
+              <span class="scp-ic">
+                <Icon name={it.icon} />
+              </span>
+              <span class="scp-no">SCOPE.{two(i + 1)}</span>
+            </div>
+            <h3 class="scp-title">{it.title}</h3>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .scp-grid { margin-top: 40px; display: grid; gap: 18px; grid-template-columns: repeat(calc(var(--cols) * 2), minmax(0, 1fr)); list-style: none; padding: 0; }
+  .scp-card { grid-column: span var(--span); }
+  /* 좁은 화면에서는 칸 나누기 없이 2열 → 1열 */
+  @media (max-width: 1023px) { .scp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .scp-card { grid-column: auto; } }
+  @media (max-width: 639px) { .scp-grid { grid-template-columns: 1fr; gap: 12px; } }
+
+  .scp-card { position: relative; overflow: hidden; padding: 24px 24px 26px; border-radius: 16px; background: #fff; border: 1px solid rgb(15 23 42 / .09);
+    box-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 10px 28px rgb(15 23 42 / .05); transition: transform .3s cubic-bezier(.2,.7,.2,1), border-color .3s, box-shadow .3s; }
+  :global(.dark) .scp-card { background: linear-gradient(160deg, rgb(255 255 255 / .045), rgb(255 255 255 / .015)); border-color: rgb(255 255 255 / .08); box-shadow: none; }
+  /* 오른쪽 위 은은한 색 빛 */
+  .scp-card::before { content: ''; position: absolute; right: -60px; top: -60px; width: 170px; height: 170px; border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--t1) 16%, transparent), transparent 70%); pointer-events: none; transition: opacity .3s; opacity: .7; }
+  .scp-card:hover { transform: translateY(-3px); border-color: rgb(28 117 188 / .35); box-shadow: 0 18px 40px rgb(15 23 42 / .1); }
+  .scp-card:hover::before { opacity: 1; }
+  :global(.dark) .scp-card:hover { border-color: rgb(125 211 252 / .3); box-shadow: 0 18px 40px rgb(0 0 0 / .35); }
+
+  /* HUD 네 귀퉁이 괄호 — 배경 그라데이션 8조각으로 그린다 */
+  .scp-corner { position: absolute; inset: 9px; pointer-events: none; opacity: .35; transition: opacity .3s, inset .3s;
+    --c: rgb(28 117 188); --l: 12px;
+    background:
+      linear-gradient(var(--c), var(--c)) top left / var(--l) 1px no-repeat, linear-gradient(var(--c), var(--c)) top left / 1px var(--l) no-repeat,
+      linear-gradient(var(--c), var(--c)) top right / var(--l) 1px no-repeat, linear-gradient(var(--c), var(--c)) top right / 1px var(--l) no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom left / var(--l) 1px no-repeat, linear-gradient(var(--c), var(--c)) bottom left / 1px var(--l) no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom right / var(--l) 1px no-repeat, linear-gradient(var(--c), var(--c)) bottom right / 1px var(--l) no-repeat; }
+  :global(.dark) .scp-corner { --c: #7dd3fc; }
+  .scp-card:hover .scp-corner { opacity: .9; inset: 6px; }
+
+  .scp-top { position: relative; display: flex; align-items: center; justify-content: space-between; }
+  .scp-ic { width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center; color: #fff;
+    background: linear-gradient(135deg, var(--t0), var(--t1)); box-shadow: 0 8px 20px color-mix(in srgb, var(--t1) 35%, transparent), inset 0 1px 0 rgb(255 255 255 / .25); }
+  .scp-ic :global(svg) { width: 23px; height: 23px; }
+  .scp-no { font: 700 10.5px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .18em; color: rgb(28 117 188 / .7); }
+  :global(.dark) .scp-no { color: rgb(125 211 252 / .6); }
+  .scp-title { position: relative; margin-top: 18px; font-family: var(--aw-font-heading); font-size: 17px; font-weight: 700; line-height: 1.45; letter-spacing: -0.01em; color: var(--aw-color-text-heading); word-break: keep-all; }
+
+  @media (prefers-reduced-motion: reduce) { .scp-card, .scp-corner { transition: none; } }
+</style>

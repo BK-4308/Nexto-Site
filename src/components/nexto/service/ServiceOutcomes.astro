@@ -1,0 +1,79 @@
+---
+/**
+ * 솔루션 상세 "기대 효과" — 남색 띠 위 링 타일(2026-12-10 사진 제거 리디자인).
+ *
+ * 남색 띠는 PageHero · 지표 띠와 같은 색(두 테마 공통 — 다크에서는 --nx-dark-band 로 한 단계 눌림).
+ * 타일: 회전하는 점선 링 안의 아이콘 · 효과 이름 · 아래 얇은 진행 막대(채워지는 애니메이션).
+ *
+ * @prop items  [{ title, icon }] (services.ts effects)
+ * @prop tone   [진한, 밝은] 서비스 대표 색
+ */
+import { Icon } from 'astro-icon/components';
+import type { ServiceItem } from '~/data/services';
+
+export interface Props {
+  items: ServiceItem[];
+  tone: [string, string];
+}
+const { items, tone } = Astro.props;
+---
+
+<section class="out relative isolate overflow-hidden text-white" style={`--t0:${tone[0]};--t1:${tone[1]};--n:${items.length}`}>
+  <div class="out-bg" aria-hidden="true"></div>
+  <div class="out-grid-bg" aria-hidden="true"></div>
+  <div class="mx-auto max-w-7xl px-6 lg:px-8 nx-sec-y">
+    <div class="out-head">
+      <p class="out-tag">Benefits</p>
+      <h2 class="out-title nx-title">기대 효과</h2>
+    </div>
+    <ul class="out-list">
+      {
+        items.map((it, i) => (
+          <li class="out-tile" style={`--d:${(i * 0.25).toFixed(2)}s`}>
+            <span class="out-ring" aria-hidden="true">
+              <span class="out-ring-dash" />
+              <Icon name={it.icon} />
+            </span>
+            <h3 class="out-name">{it.title}</h3>
+            <span class="out-bar" aria-hidden="true"><span /></span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .out-bg { position: absolute; inset: 0; z-index: -2; background: linear-gradient(135deg, #0a2038 0%, #0d2f4d 50%, #0f3a5e 100%); }
+  :global(.dark) .out-bg { background: linear-gradient(135deg, var(--nx-dark-band), #0a2236); }
+  .out-grid-bg { position: absolute; inset: 0; z-index: -1; opacity: .16;
+    background-image: linear-gradient(to right, #ffffff26 1px, transparent 1px), linear-gradient(to bottom, #ffffff26 1px, transparent 1px); background-size: 48px 48px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 80% at 50% 50%, #000 30%, transparent 100%); mask-image: radial-gradient(ellipse 70% 80% at 50% 50%, #000 30%, transparent 100%); }
+  .out::after { content: ''; position: absolute; z-index: -1; left: 50%; top: 50%; width: 620px; height: 320px; transform: translate(-50%, -50%); border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--t1) 30%, transparent), transparent); filter: blur(30px); }
+
+  .out-head { text-align: center; }
+  .out-tag { font-size: 12px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; color: #7dd3fc; }
+  .out-title { margin-top: 8px; font-family: var(--aw-font-heading); font-weight: 800; letter-spacing: -0.015em; }
+
+  .out-list { margin-top: 44px; display: grid; gap: 16px; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); list-style: none; padding: 0; }
+  @media (max-width: 1023px) { .out-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  .out-tile { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 28px 18px 22px; border-radius: 18px;
+    background: rgb(255 255 255 / .04); border: 1px solid rgb(125 211 252 / .14); backdrop-filter: blur(6px); transition: border-color .3s, background .3s; }
+  .out-tile:hover { border-color: rgb(125 211 252 / .4); background: rgb(255 255 255 / .07); }
+
+  .out-ring { position: relative; width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; color: #e0f2fe;
+    background: radial-gradient(circle, color-mix(in srgb, var(--t1) 40%, transparent), transparent 70%); }
+  .out-ring :global(svg) { position: relative; width: 30px; height: 30px; filter: drop-shadow(0 0 8px rgb(125 211 252 / .6)); }
+  .out-ring-dash { position: absolute; inset: 0; border-radius: 50%; border: 1.5px dashed rgb(125 211 252 / .55); animation: out-spin 14s linear infinite; }
+  .out-ring::after { content: ''; position: absolute; inset: 8px; border-radius: 50%; border: 1px solid rgb(125 211 252 / .25); }
+
+  .out-name { margin-top: 18px; font-family: var(--aw-font-heading); font-size: 17px; font-weight: 700; letter-spacing: -0.01em; word-break: keep-all; }
+  .out-bar { margin-top: 16px; width: 56%; height: 3px; border-radius: 3px; background: rgb(125 211 252 / .15); overflow: hidden; }
+  .out-bar span { display: block; height: 100%; width: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--t1), #7dd3fc); transform-origin: left; animation: out-fill 3.6s cubic-bezier(.2,.7,.2,1) var(--d) infinite; }
+
+  @keyframes out-spin { to { transform: rotate(360deg); } }
+  @keyframes out-fill { 0% { transform: scaleX(0); } 55%, 85% { transform: scaleX(1); } 100% { transform: scaleX(1); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .out-ring-dash, .out-bar span { animation: none; } }
+</style>

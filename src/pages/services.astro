@@ -1,20 +1,20 @@
 ---
 /**
  * 산업 자동화 허브(/services) — 사업 분야 "산업 자동화"의 상세(business.ts detail='services').
- * 구성: 다크 히어로 → 하위 솔루션 4종(services.ts) → 적용 분야 → 도입 단계 → 구축 사례 → 강점 → CTA
+ * 구성: 다크 히어로 → 하위 솔루션 4종(services.ts) → 적용 분야(IndustryCards) → 도입 단계(AdoptionRoadmap) → 구축 사례 → 강점(WhyNexto) → CTA · 사진 없음(12-10)
  * 주소 /services 는 기존 링크·검색 색인 유지를 위해 그대로 둔다.
  */
 import CallToAction from '~/components/widgets/CallToAction.astro';
-import Content from '~/components/widgets/Content.astro';
 import CaseCards from '~/components/nexto/CaseCards.astro';
-import Features from '~/components/widgets/Features.astro';
+import AdoptionRoadmap from '~/components/nexto/AdoptionRoadmap.astro';
+import WhyNexto from '~/components/nexto/WhyNexto.astro';
+import IndustryCards from '~/components/nexto/IndustryCards.astro';
 import SolutionCards from '~/components/nexto/SolutionCards.astro';
-import Steps from '~/components/widgets/Steps.astro';
 import PageHero from '~/components/nexto/PageHero.astro';
 import FactoryHoloArt from '~/components/nexto/FactoryHoloArt.astro';
 import Layout from '~/layouts/PageLayout.astro';
 import { businessAreas } from '~/data/business';
-import { automationIndustries, automationSteps } from '~/data/automation';
+import { automationSteps, automationStrengths } from '~/data/automation';
 import { breadcrumbLd, offeringLd } from '~/data/seo';
 
 // 이 페이지가 맡는 사업 분야(이름·요약은 business.ts 한 곳에서)
@@ -53,41 +53,25 @@ const structuredData = [
     subtitle="진단부터 구축·운영까지 — 현장에 필요한 기술을 제공합니다. 각 솔루션의 상세 내용을 확인하세요."
   />
 
-  <!-- 적용 분야 -->
-  <Features
+  <!-- 적용 분야 — 12-10 "좀 더 비주얼하게" → 업종별 움직이는 장면 카드(데이터 = automation.ts automationIndustries) -->
+  <IndustryCards
     id="industries"
-    tagline="Industries"
-    title="적용 분야"
     subtitle="사료 제조를 중심으로, 공정 자동화가 필요한 다양한 현장에 적용합니다."
-    columns={3}
-    items={automationIndustries}
   />
 
-  <!-- 도입 단계 -->
-  <Steps
+  <!-- 도입 단계 — 12-10 생산라인 사진 → 도입 로드맵 홀로그램(계단 발판 · 빛 점이 오름) -->
+  <AdoptionRoadmap
+    id="roadmap"
     title="단계적으로 함께 만듭니다."
-    items={automationSteps}
-    image={{ src: '~/assets/images/large-machine.jpg', alt: '자동화 설비' }}
+    subtitle="효과가 큰 곳부터 한 단계씩 — 단계마다 결과를 확인하며 나아갑니다."
+    steps={automationSteps}
   />
 
   <!-- 구축 사례 -->
   <CaseCards id="cases" title="구축 사례" subtitle="사료 제조 현장의 생산·출하 자동화를 넥스투가 구축·운영하고 있습니다." />
 
-  <!-- 강점 -->
-  <Content
-    isReversed
-    items={[
-      { title: '현장 맞춤 설계', description: '설비·공정 특성에 맞춘 최적의 자동화를 설계합니다.', icon: 'tabler:wand' },
-      { title: '검증된 기술', description: '실증 가능한 기술만 적용해 안정적으로 운영됩니다.', icon: 'tabler:shield-check' },
-      { title: '원격 유지보수', description: '넥스투 RemoteSupport 로 방문 없이 빠르게 점검·조치합니다.', icon: 'tabler:device-desktop-share' },
-      { title: '단계적 도입', description: '효과가 큰 영역부터 단계적으로 확장합니다.', icon: 'tabler:stairs-up' },
-    ]}
-    image={{ src: '~/assets/images/electrical-equipment.jpg', alt: '자동화 제어반' }}
-  >
-    <Fragment slot="content">
-      <h3 class="text-2xl font-bold tracking-tight dark:text-white sm:text-3xl mb-2">왜 넥스투인가</h3>
-    </Fragment>
-  </Content>
+  <!-- 강점 — 12-10 제어반 사진 → 원격 유지보수 장면(제어반 · 암호화 연결 · 원격 노트북) -->
+  <WhyNexto id="why" title="왜 넥스투인가" subtitle="설계부터 운영까지, 현장을 멈추지 않게 지원합니다." items={automationStrengths} />
 
   <CallToAction
     actions={[{ variant: 'primary', text: '문의하기', href: '/contact', icon: 'tabler:mail' }]}

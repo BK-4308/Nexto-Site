@@ -21,13 +21,6 @@ export interface Props {
 }
 const { id, tagline = 'Solutions', title = '솔루션', subtitle } = Astro.props;
 
-/** 카드별 아이콘 타일 색(순서대로 돌려 씀) — 청록 → 파랑 계열로 사이트 색과 맞춤 */
-const TONES: [string, string][] = [
-  ['#0b4f5c', '#14919b'],
-  ['#0d4f86', '#2b8fd6'],
-  ['#0f3d6e', '#1c75bc'],
-  ['#134e4a', '#2dd4bf'],
-];
 /** 카드에 보일 범위 키워드 수 */
 const SCOPE_SHOWN = 3;
 ---
@@ -39,7 +32,8 @@ const SCOPE_SHOWN = 3;
     <div class="sc-grid">
       {
         services.map((s, i) => {
-          const tone = TONES[i % TONES.length];
+          // 아이콘 타일 색 = 서비스 데이터의 tone(상세 페이지 코어 색과 같은 값 — 한 곳에서 관리)
+          const tone = s.tone;
           return (
             <a href={`/services/${s.slug}`} class="sc-card">
               <div class="sc-top">
@@ -52,7 +46,7 @@ const SCOPE_SHOWN = 3;
               <p class="sc-sum">{s.summary}</p>
               <div class="sc-chips">
                 {s.scope.slice(0, SCOPE_SHOWN).map((t) => (
-                  <span>{t}</span>
+                  <span>{t.title}</span>
                 ))}
               </div>
               <span class="sc-more">

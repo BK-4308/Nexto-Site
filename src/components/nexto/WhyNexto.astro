@@ -1,0 +1,235 @@
+---
+/**
+ * "왜 넥스투인가"(/services) — 2026-12-10 사용자 "실사(제어반 사진) → 움직이는 그림".
+ * 이전: AstroWind Content(강점 4줄 + 제어반 사진 electrical-equipment.jpg).
+ *
+ * 왼쪽: "원격 유지보수 장면" — 어두운 화면 판(두 테마 공통) 위에
+ *   - 현장 제어반(PLC 모듈 · 상태 LED 깜박임 · 단자대 · 배선 덕트) + AI 진단 스캔선이 위아래로 훑음
+ *   - 암호화 연결선(자물쇠) 위로 데이터 패킷이 오감(양방향)
+ *   - 원격 노트북 화면 = 작은 HMI(막대 출렁임 · 추세선 그려짐) · "REMOTE SESSION" 상태
+ * 오른쪽: 구역 머리 + 강점 카드 2×2(아이콘 타일 · 제목 · 설명)
+ *
+ * @prop id / tagline / title / subtitle  구역 머리
+ * @prop items  강점 목록(automation.ts automationStrengths)
+ */
+import { Icon } from 'astro-icon/components';
+import SectionHead from '~/components/nexto/SectionHead.astro';
+import type { InfoItem } from '~/data/automation';
+
+export interface Props {
+  id?: string;
+  tagline?: string;
+  title: string;
+  subtitle?: string;
+  items: InfoItem[];
+}
+const { id, tagline = 'Why NEXTO', title, subtitle, items } = Astro.props;
+
+/** 제어반 PLC 모듈 열(x 위치) · LED 색 순환 */
+const MODULES = [64, 92, 120, 148, 176];
+const LED_COLORS = ['#34d399', '#fde68a', '#34d399', '#7dd3fc', '#34d399'];
+/** 연결선(제어반 → 노트북) — 패킷이 이 경로로 움직인다 */
+const LINK = 'M222,150 C280,150 280,250 336,250';
+/** 노트북 화면 안 막대 높이 */
+const BARS = [26, 40, 32, 48, 36, 44];
+---
+
+<section class="why" id={id}>
+  <div class="mx-auto max-w-7xl px-6 lg:px-8 nx-sec-y">
+    <div class="why-grid">
+      <figure class="why-panel" aria-hidden="true">
+        <svg viewBox="0 0 520 400" class="why-svg">
+          <defs>
+            <linearGradient id="why-scan" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#7dd3fc" stop-opacity="0" />
+              <stop offset=".5" stop-color="#7dd3fc" stop-opacity=".35" />
+              <stop offset="1" stop-color="#7dd3fc" stop-opacity="0" />
+            </linearGradient>
+            <clipPath id="why-cab"><rect x="40" y="56" width="182" height="300" rx="8" /></clipPath>
+            <pattern id="why-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+              <path d="M20 0H0V20" fill="none" stroke="rgb(125 211 252 / .06)" />
+            </pattern>
+          </defs>
+          <rect width="520" height="400" fill="url(#why-grid)" />
+
+          <!-- 현장 제어반 -->
+          <text x="40" y="44" class="why-hud">FIELD · PANEL-01</text>
+          <rect x="40" y="56" width="182" height="300" rx="8" class="why-cab" />
+          <rect x="52" y="70" width="158" height="16" rx="3" class="why-duct" />
+          {/* PLC 랙 */}
+          <rect x="52" y="96" width="158" height="78" rx="4" class="why-rack" />
+          {
+            MODULES.map((x, i) => (
+              <g>
+                <rect x={x - 10} y="104" width="22" height="62" rx="2" class="why-mod" />
+                <circle cx={x + 1} cy="114" r="3" fill={LED_COLORS[i]} class="why-led" style={`animation-delay:-${(i * 0.33).toFixed(2)}s`} />
+                <circle cx={x + 1} cy="124" r="2.2" fill="#34d399" class="why-led why-led-s" style={`animation-delay:-${(i * 0.5).toFixed(2)}s`} />
+                <line x1={x - 4} y1="136" x2={x + 6} y2="136" class="why-mline" />
+                <line x1={x - 4} y1="142" x2={x + 6} y2="142" class="why-mline" />
+                <line x1={x - 4} y1="148" x2={x + 6} y2="148" class="why-mline" />
+              </g>
+            ))
+          }
+          <rect x="52" y="184" width="158" height="14" rx="3" class="why-duct" />
+          {/* 단자대 + 배선 */}
+          {
+            Array.from({ length: 12 }, (_, i) => (
+              <rect x={56 + i * 12.8} y="210" width="9" height="22" rx="1.5" class="why-term" />
+            ))
+          }
+          {
+            Array.from({ length: 6 }, (_, i) => (
+              <path d={`M${62 + i * 25},232 v18 q0,10 10,10 h6`} class="why-wire" />
+            ))
+          }
+          {/* 차단기 · 계기 */}
+          <rect x="56" y="286" width="60" height="54" rx="4" class="why-rack" />
+          {/* 차단기 3개(손잡이 = 켜짐 위치) */}
+          {[0, 1, 2].map((i) => (
+            <g>
+              <rect x={62 + i * 18} y="294" width="13" height="38" rx="2" class="why-mod" />
+              <rect x={65 + i * 18} y="300" width="7" height="11" rx="1.5" class="why-brk" />
+            </g>
+          ))}
+          <circle cx="160" cy="312" r="22" class="why-gauge" />
+          <line x1="160" y1="312" x2="160" y2="294" class="why-needle" style="transform-origin:160px 312px" />
+          {/* AI 진단 스캔선 */}
+          <g clip-path="url(#why-cab)">
+            <rect x="40" y="40" width="182" height="40" fill="url(#why-scan)" class="why-scanbar" />
+          </g>
+          <rect x="146" y="64" width="66" height="18" rx="9" class="why-chip" />
+          <text x="179" y="77" text-anchor="middle" class="why-chip-t">AI SCAN</text>
+
+          <!-- 암호화 연결 + 패킷 -->
+          <path d={LINK} class="why-link" />
+          <path d={LINK} class="why-link-flow" />
+          {[0, 1, 2].map((i) => (
+            <circle r="3.5" class="why-packet">
+              <animateMotion dur="2.4s" begin={`${(i * 0.8).toFixed(1)}s`} repeatCount="indefinite" path={LINK} />
+            </circle>
+          ))}
+          <circle r="3" class="why-packet why-packet-back">
+            <animateMotion dur="2.4s" begin="0.4s" repeatCount="indefinite" path={LINK} keyPoints="1;0" keyTimes="0;1" calcMode="linear" />
+          </circle>
+          <circle cx="279" cy="200" r="17" class="why-lock-bg" />
+          <path d="M273,199 v-5 a6,6 0 0 1 12,0 v5" class="why-lock" />
+          <rect x="270" y="198" width="18" height="13" rx="2.5" class="why-lock-body" />
+
+          <!-- 원격 노트북 -->
+          <text x="336" y="164" class="why-hud">REMOTE · NEXTO</text>
+          <rect x="336" y="176" width="152" height="100" rx="8" class="why-screen" />
+          <rect x="344" y="184" width="136" height="14" rx="3" class="why-bar-top" />
+          <circle cx="352" cy="191" r="2.5" fill="#34d399" class="why-led" />
+          <text x="360" y="194.5" class="why-mini">REMOTE SESSION · LIVE</text>
+          {
+            BARS.map((h, i) => (
+              <rect x={350 + i * 12} y={262 - h} width="7" height={h} rx="1.5" class="why-bar" style={`animation-delay:-${(i * 0.3).toFixed(1)}s`} />
+            ))
+          }
+          <path d="M428,250 l10,-10 l10,6 l10,-18 l14,-8" class="why-trend" />
+          <path d="M322,276 H502 l-10,14 H332 Z" class="why-base" />
+
+          <!-- 상태 카드 -->
+          <g class="why-toast">
+            <rect x="330" y="300" width="172" height="44" rx="10" class="why-toast-bg" />
+            <circle cx="350" cy="322" r="9" class="why-ok" />
+            <path d="M345.5,322 l3,3 l6,-6" class="why-ok-check" />
+            <text x="366" y="318" class="why-toast-t">원격 점검 완료</text>
+            <text x="366" y="333" class="why-toast-s">현장 방문 없이 조치</text>
+          </g>
+        </svg>
+      </figure>
+
+      <div>
+        <div class="why-head"><SectionHead tagline={tagline} title={title} subtitle={subtitle} /></div>
+        <ul class="why-cards">
+          {
+            items.map((it) => (
+              <li class="why-card">
+                <span class="why-ic">{it.icon && <Icon name={it.icon} />}</span>
+                <h3 class="why-title">{it.title}</h3>
+                {it.description && <p class="why-desc">{it.description}</p>}
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* 바탕 = 페이지 기본(바로 위 구축 사례가 회청 바탕이라 번갈아 보이게) */
+  .why-grid { display: grid; gap: 48px; align-items: center; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+  @media (max-width: 1023px) { .why-grid { grid-template-columns: 1fr; gap: 32px; } .why-grid > :first-child { order: 2; } }
+  .why-head :global(.sh) { text-align: left; margin: 0; }
+
+  /* 오른쪽 강점 카드 2×2 */
+  .why-cards { margin-top: 24px; display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); list-style: none; padding: 0; }
+  @media (max-width: 639px) { .why-cards { grid-template-columns: 1fr; } }
+  .why-card { padding: 20px; border-radius: 16px; background: #fff; border: 1px solid rgb(15 23 42 / .08); box-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 10px 24px rgb(15 23 42 / .05); transition: transform .3s, border-color .3s; }
+  :global(.dark) .why-card { background: rgb(255 255 255 / .035); border-color: rgb(255 255 255 / .08); box-shadow: none; }
+  .why-card:hover { transform: translateY(-3px); border-color: rgb(28 117 188 / .35); }
+  :global(.dark) .why-card:hover { border-color: rgb(125 211 252 / .3); }
+  .why-ic { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #0d4f86, #14919b); box-shadow: 0 8px 18px rgb(28 117 188 / .28), inset 0 1px 0 rgb(255 255 255 / .25); }
+  .why-ic :global(svg) { width: 21px; height: 21px; }
+  .why-title { margin-top: 14px; font-family: var(--aw-font-heading); font-size: 17px; font-weight: 800; letter-spacing: -0.01em; color: var(--aw-color-text-heading); word-break: keep-all; }
+  .why-desc { margin-top: 5px; font-size: 14.5px; line-height: 1.6; color: var(--aw-color-text-muted); word-break: keep-all; }
+
+  /* 왼쪽 화면 판 */
+  .why-panel { margin: 0; padding: 12px; border-radius: 22px; background: radial-gradient(120% 80% at 90% 10%, rgb(20 145 155 / .3), transparent 60%), linear-gradient(160deg, #0b1d33, #06111f 75%);
+    border: 1px solid rgb(125 211 252 / .16); box-shadow: 0 30px 60px -20px rgb(8 24 42 / .55), inset 0 1px 0 rgb(255 255 255 / .05); }
+  .why-svg { display: block; width: 100%; height: auto; }
+  .why-hud { font: 600 10.5px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .14em; fill: #bae6fd; fill-opacity: .6; }
+
+  .why-cab { fill: rgb(13 40 66 / .55); stroke: #7dd3fc; stroke-opacity: .5; stroke-width: 1.4; }
+  .why-duct { fill: rgb(125 211 252 / .08); stroke: #7dd3fc; stroke-opacity: .3; stroke-dasharray: 3 3; }
+  .why-rack { fill: rgb(4 14 28 / .6); stroke: #7dd3fc; stroke-opacity: .35; }
+  .why-mod { fill: rgb(30 64 100 / .75); stroke: #7dd3fc; stroke-opacity: .35; }
+  .why-mline { stroke: #bae6fd; stroke-opacity: .3; }
+  .why-led { animation: why-blink 1.4s ease-in-out infinite; filter: drop-shadow(0 0 3px currentColor); }
+  .why-led-s { animation-duration: 2.1s; }
+  .why-brk { fill: #5eead4; fill-opacity: .8; }
+  .why-term { fill: rgb(125 211 252 / .18); stroke: #7dd3fc; stroke-opacity: .4; }
+  .why-wire { fill: none; stroke: #fde68a; stroke-opacity: .45; stroke-width: 1.2; }
+  .why-gauge { fill: rgb(4 14 28 / .6); stroke: #7dd3fc; stroke-opacity: .5; }
+  .why-needle { stroke: #fde68a; stroke-width: 2; stroke-linecap: round; animation: why-needle 3s ease-in-out infinite alternate; }
+  .why-scanbar { animation: why-scan 3.6s ease-in-out infinite; }
+  .why-chip { fill: rgb(20 145 155 / .25); stroke: #5eead4; stroke-opacity: .7; }
+  .why-chip-t { font: 700 9px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .14em; fill: #5eead4; }
+
+  .why-link { fill: none; stroke: #7dd3fc; stroke-opacity: .25; stroke-width: 6; stroke-linecap: round; }
+  .why-link-flow { fill: none; stroke: #7dd3fc; stroke-width: 1.6; stroke-dasharray: 4 8; animation: why-dash 1s linear infinite; }
+  .why-packet { fill: #e0f2fe; filter: drop-shadow(0 0 5px #7dd3fc); }
+  .why-packet-back { fill: #5eead4; }
+  .why-lock-bg { fill: #0b2a47; stroke: #5eead4; stroke-width: 1.4; }
+  .why-lock { fill: none; stroke: #5eead4; stroke-width: 2; }
+  .why-lock-body { fill: #5eead4; }
+
+  .why-screen { fill: #061424; stroke: #7dd3fc; stroke-opacity: .6; stroke-width: 1.4; }
+  .why-bar-top { fill: rgb(125 211 252 / .1); }
+  .why-mini { font: 700 7.5px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .12em; fill: #bae6fd; }
+  .why-bar { fill: #1c75bc; transform-box: fill-box; transform-origin: bottom; animation: why-bar 1.8s ease-in-out infinite; }
+  .why-trend { fill: none; stroke: #5eead4; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 70; animation: why-draw 3s ease-in-out infinite; }
+  .why-base { fill: rgb(125 211 252 / .12); stroke: #7dd3fc; stroke-opacity: .5; }
+
+  .why-toast { animation: why-toast 6s ease-in-out infinite; }
+  .why-toast-bg { fill: rgb(8 30 52 / .92); stroke: #5eead4; stroke-opacity: .5; }
+  .why-ok { fill: #34d399; }
+  .why-ok-check { fill: none; stroke: #062e22; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .why-toast-t { font-size: 12px; font-weight: 700; fill: #e0f2fe; }
+  .why-toast-s { font-size: 10px; fill: #a5c8e4; }
+
+  @keyframes why-blink { 50% { opacity: .3; } }
+  @keyframes why-needle { from { transform: rotate(-40deg); } to { transform: rotate(35deg); } }
+  @keyframes why-scan { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(300px); } }
+  @keyframes why-dash { to { stroke-dashoffset: -24; } }
+  @keyframes why-bar { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(.6); } }
+  @keyframes why-draw { 0% { stroke-dashoffset: 70; } 50%, 100% { stroke-dashoffset: 0; } }
+  @keyframes why-toast { 0%, 12% { opacity: 0; transform: translateY(6px); } 22%, 88% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(6px); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .why-svg :global(*) { animation: none !important; }
+    .why-packet { display: none; }
+  }
+</style>

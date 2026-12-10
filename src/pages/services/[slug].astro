@@ -1,31 +1,46 @@
 ---
 /**
- * 서비스 상세 페이지 (데이터 주도)
+ * 서비스(솔루션) 상세 페이지 (데이터 주도)
  * -------------------------------------------------------------
  * src/data/services.ts 의 각 항목을 /services/{slug} 로 렌더한다.
- * 섹션 구성: Hero → 접근(문제+단계) → 주요 범위 → 기대 효과 → CTA
+ *
+ * 2026-12-10 리디자인(사용자 "상세 화면이 실사 위주로 품질이 떨어짐 → 고급스럽고 세련되게 · 첨단기술·AI·사이버틱·깔끔"):
+ *   스톡 사진 + AstroWind 범용 위젯(Hero·Steps·Features) → 사진 없는 전용 구성(components/nexto/service/*)
+ *
+ * 섹션 구성
+ *   1. PageHero + ServiceCoreArt  — 남색 띠 · 코어 홀로그램(가운데 서비스 아이콘 · 궤도 노드 = 주요 범위)
+ *   2. ServiceChallenge           — 현장의 과제(problem) + 해결 방향(intro) · 신호 모니터 그림
+ *   3. ServiceApproach            — 진행 단계 파이프라인(approach)
+ *   4. ServiceScope               — 주요 범위 카드(scope)
+ *   5. ServiceOutcomes            — 기대 효과 남색 띠(effects)
+ *   6. ServiceNext                — 다른 솔루션 바로가기 + 문의 패널
+ * 색: 각 서비스의 tone(services.ts) 을 모든 구역이 같이 쓴다 — 솔루션 카드(SolutionCards)와 같은 색.
  */
 import Layout from '~/layouts/PageLayout.astro';
-import Hero from '~/components/widgets/Hero.astro';
-import Steps from '~/components/widgets/Steps.astro';
-import Features2 from '~/components/widgets/Features2.astro';
-import Features from '~/components/widgets/Features.astro';
-import CallToAction from '~/components/widgets/CallToAction.astro';
+import PageHero from '~/components/nexto/PageHero.astro';
+import ServiceCoreArt from '~/components/nexto/service/ServiceCoreArt.astro';
+import ServiceChallenge from '~/components/nexto/service/ServiceChallenge.astro';
+import ServiceApproach from '~/components/nexto/service/ServiceApproach.astro';
+import ServiceScope from '~/components/nexto/service/ServiceScope.astro';
+import ServiceOutcomes from '~/components/nexto/service/ServiceOutcomes.astro';
+import ServiceNext from '~/components/nexto/service/ServiceNext.astro';
 import { services, type ServiceDetail } from '~/data/services';
 import { breadcrumbLd, offeringLd } from '~/data/seo';
 
 /** 정적 경로 생성: services 데이터의 slug마다 페이지 1개 */
 export async function getStaticPaths() {
-  return services.map((service) => ({
+  return services.map((service, index) => ({
     params: { slug: service.slug },
-    props: { service },
+    props: { service, index },
   }));
 }
 
 interface Props {
   service: ServiceDetail;
+  /** 표시 순서(0부터) — 히어로 라벨 번호 "SOLUTION 0n" */
+  index: number;
 }
-const { service } = Astro.props;
+const { service, index } = Astro.props;
 
 const metadata = {
   title: `${service.title} — 산업 자동화`,
@@ -42,52 +57,34 @@ const structuredData = [
   ]),
   offeringLd('Service', service.title, service.summary, path),
 ];
+
+/** 히어로 라벨 — "SOLUTION 02 · MANUFACTURING EXECUTION" */
+const tagline = `Solution ${String(index + 1).padStart(2, '0')} · ${service.en}`;
 ---
 
 <Layout metadata={metadata} structuredData={structuredData}>
-  <!-- Hero ******************* -->
-  <Hero
-    tagline="Services"
-    title={service.title}
-    subtitle={service.intro}
-    actions={[{ variant: 'primary', text: '문의하기', href: '/contact', icon: 'tabler:mail' }]}
-    image={{ src: service.image, alt: service.title }}
-  />
+  <PageHero
+    tagline={tagline}
+    headline={service.title}
+    intro={service.summary}
+    actions={[
+      { text: '문의하기', href: '/contact', icon: 'tabler:mail' },
+      { text: '솔루션 전체 보기', href: '/services#solutions', icon: 'tabler:layout-grid' },
+    ]}
+  >
+    <ServiceCoreArt
+      slot="art"
+      icon={service.icon}
+      en={service.en}
+      tone={service.tone}
+      nodes={service.scope.map((s) => s.title)}
+      steps={service.approach.length}
+    />
+  </PageHero>
 
-  <!-- 접근: 문제 정의(subtitle) + 진행 단계(items) ******* -->
-  <Steps
-    tagline="Approach"
-    title="넥스투는 이렇게 진행합니다"
-    subtitle={service.problem}
-    items={service.approach.map((step) => ({
-      title: step.title,
-      description: step.description,
-      icon: 'tabler:arrow-badge-right',
-    }))}
-    image={{ src: service.image, alt: service.title }}
-  />
-
-  <!-- 주요 범위 ******************* -->
-  <Features2
-    tagline="Scope"
-    title="주요 범위"
-    subtitle="넥스투가 제공하는 핵심 항목입니다."
-    columns={2}
-    items={service.scope.map((s) => ({ title: s, icon: 'tabler:point-filled' }))}
-  />
-
-  <!-- 기대 효과 ******************* -->
-  <Features
-    tagline="Benefits"
-    title="기대 효과"
-    columns={4}
-    items={service.effects.map((e) => ({ title: e, icon: 'tabler:circle-check' }))}
-  />
-
-  <!-- CTA ******************* -->
-  <CallToAction
-    actions={[{ variant: 'primary', text: '문의하기', href: '/contact', icon: 'tabler:mail' }]}
-    title="이 서비스가 필요하신가요?"
-    subtitle="현장 진단부터 구축까지, 넥스투가 함께 고민하겠습니다."
-  />
+  <ServiceChallenge problem={service.problem} intro={service.intro} tone={service.tone} />
+  <ServiceApproach steps={service.approach} tone={service.tone} />
+  <ServiceScope items={service.scope} tone={service.tone} />
+  <ServiceOutcomes items={service.effects} tone={service.tone} />
+  <ServiceNext currentSlug={service.slug} />
 </Layout>

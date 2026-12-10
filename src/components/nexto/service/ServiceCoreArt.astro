@@ -1,0 +1,234 @@
+---
+/**
+ * 솔루션 상세 히어로 오른쪽 "코어 홀로그램" (2026-12-10 사용자 "상세 화면이 실사 위주로 품질이 떨어짐
+ * → 고급스럽고 세련되게 · 첨단기술·AI·사이버틱·깔끔").
+ *
+ * 구성
+ *  - 가운데 = 서비스 아이콘을 담은 육각 코어(서비스 tone 색 그라데이션) + 맥박 고리
+ *  - 레이더 스캔(원뿔 그라데이션이 회전) · 눈금 고리 · 점선 궤도 고리(서로 반대로 천천히 회전)
+ *  - 궤도 위 노드 = 주요 범위 항목(scope) — 노드에서 코어로 데이터 선이 흐르고 빛 점이 코어로 들어간다
+ *  - 네 귀퉁이 HUD 괄호 · 위/아래 작은 상태 글자(영문 이름 · 범위/단계 수)
+ *
+ * 크기: SVG viewBox 520×440 을 그대로 비율 유지. 노드 라벨은 HTML(한글 선명) — 컨테이너 쿼리 단위(cqw)로
+ *       그림 크기에 맞춰 글자·폭이 같이 줄어든다(모바일에서도 겹치지 않게).
+ * PageHero 는 두 테마 모두 남색 띠라 색은 한 가지만 쓴다.
+ *
+ * @prop icon   코어 안 아이콘(tabler)
+ * @prop en     영문 이름(위 HUD 글자)
+ * @prop tone   [진한, 밝은] 서비스 대표 색
+ * @prop nodes  궤도 노드 라벨(주요 범위) — 3~6개 권장
+ * @prop steps  진행 단계 수(아래 HUD 글자)
+ */
+import { Icon } from 'astro-icon/components';
+
+export interface Props {
+  icon: string;
+  en: string;
+  tone: [string, string];
+  nodes: string[];
+  steps: number;
+}
+const { icon, en, tone, nodes, steps } = Astro.props;
+
+/** 그림 좌표계(viewBox) */
+const W = 520;
+const H = 440;
+/** 코어 중심 */
+const CX = 260;
+const CY = 226;
+/** 궤도 반지름(노드가 놓이는 점선 고리) · 눈금 고리 · 레이더 반지름 · 코어 육각 반지름 */
+const R_ORBIT = 160;
+const R_TICK = 122;
+const R_RADAR = 122;
+const R_CORE = 56;
+/** 눈금 개수 */
+const TICKS = 72;
+
+/** 각도(도) → 반지름 r 위의 점 */
+const polar = (deg: number, r: number): [number, number] => {
+  const a = (deg * Math.PI) / 180;
+  return [CX + r * Math.cos(a), CY + r * Math.sin(a)];
+};
+/** 육각형 꼭짓점(뾰족한 면이 위로) */
+const hex = (r: number) =>
+  Array.from({ length: 6 }, (_, i) => polar(-90 + i * 60, r).map((v) => v.toFixed(1)).join(',')).join(' ');
+
+/** 노드 = 위(-90°)부터 시계 방향으로 고르게. 선은 코어 가장자리 → 노드 */
+const NODES = nodes.map((label, i) => {
+  const deg = -90 + (i * 360) / nodes.length;
+  const [nx, ny] = polar(deg, R_ORBIT);
+  const [sx, sy] = polar(deg, R_CORE + 10);
+  return {
+    label,
+    nx,
+    ny,
+    // 노드 → 코어 방향 경로(빛 점이 이 방향으로 흐른다)
+    path: `M${nx.toFixed(1)},${ny.toFixed(1)} L${sx.toFixed(1)},${sy.toFixed(1)}`,
+    // 라벨 위치(그림 대비 %) — 노드 점 위에 가운데 맞춤
+    left: ((nx / W) * 100).toFixed(2),
+    top: ((ny / H) * 100).toFixed(2),
+    delay: (i * 0.45).toFixed(2),
+  };
+});
+
+/** 눈금 선(5개마다 길게) */
+const TICK_LINES = Array.from({ length: TICKS }, (_, i) => {
+  const deg = (i * 360) / TICKS;
+  const long = i % 6 === 0;
+  const [x1, y1] = polar(deg, R_TICK);
+  const [x2, y2] = polar(deg, R_TICK - (long ? 9 : 4));
+  return { x1, y1, x2, y2, long };
+});
+
+/** 레이더 원(HTML conic) 위치 — 그림 대비 % */
+const radar = {
+  left: (((CX - R_RADAR) / W) * 100).toFixed(2),
+  top: (((CY - R_RADAR) / H) * 100).toFixed(2),
+  w: (((R_RADAR * 2) / W) * 100).toFixed(2),
+  h: (((R_RADAR * 2) / H) * 100).toFixed(2),
+};
+/** 코어 아이콘 위치(그림 대비 %) */
+const coreLeft = ((CX / W) * 100).toFixed(2);
+const coreTop = ((CY / H) * 100).toFixed(2);
+/** 고리 회전 중심(viewBox 좌표) = 코어 */
+const spinOrigin = `transform-origin:${CX}px ${CY}px`;
+/** 두 자리 숫자 */
+const two = (n: number) => String(n).padStart(2, '0');
+---
+
+<div class="sca" style={`--t0:${tone[0]};--t1:${tone[1]}`} aria-hidden="true">
+  <!-- 바닥 빛 -->
+  <div class="sca-glow"></div>
+  <!-- 레이더 스캔(회전 원뿔) -->
+  <div class="sca-radar" style={`left:${radar.left}%;top:${radar.top}%;width:${radar.w}%;height:${radar.h}%`}></div>
+
+  <svg viewBox={`0 0 ${W} ${H}`} class="sca-svg">
+    <defs>
+      <linearGradient id="sca-core" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color={tone[0]} />
+        <stop offset="1" stop-color={tone[1]} />
+      </linearGradient>
+      <linearGradient id="sca-line" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#7dd3fc" stop-opacity=".15" />
+        <stop offset="1" stop-color="#7dd3fc" stop-opacity=".7" />
+      </linearGradient>
+      <radialGradient id="sca-dot">
+        <stop offset="0" stop-color="#e0f2fe" />
+        <stop offset="1" stop-color="#38bdf8" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+
+    <!-- 네 귀퉁이 HUD 괄호 -->
+    <g class="sca-frame">
+      <path d="M8,30 V8 H30" /><path d={`M${W - 30},8 H${W - 8} V30`} />
+      <path d={`M8,${H - 30} V${H - 8} H30`} /><path d={`M${W - 30},${H - 8} H${W - 8} V${H - 30}`} />
+    </g>
+    <!-- HUD 글자 -->
+    <text x="38" y="24" class="sca-hud">NX · {en.toUpperCase()}</text>
+    <text x={W - 38} y="24" class="sca-hud" text-anchor="end"><tspan class="sca-live">●</tspan> ONLINE</text>
+    <text x="38" y={H - 14} class="sca-hud">SCOPE {two(nodes.length)} · STEPS {two(steps)}</text>
+    <text x={W - 38} y={H - 14} class="sca-hud" text-anchor="end">CORE SYNC</text>
+
+    <!-- 점선 궤도 고리(천천히 회전) -->
+    <g class="sca-spin-slow" style={spinOrigin}><circle cx={CX} cy={CY} r={R_ORBIT} class="sca-orbit" /></g>
+    <circle cx={CX} cy={CY} r={R_ORBIT + 14} class="sca-orbit-faint" />
+    <!-- 눈금 고리(반대 방향 회전) -->
+    <g class="sca-spin-rev" style={spinOrigin}>
+      {TICK_LINES.map((t) => <line x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} class={t.long ? 'sca-tick sca-tick-l' : 'sca-tick'} />)}
+    </g>
+    <circle cx={CX} cy={CY} r={R_CORE + 26} class="sca-ring" />
+
+    <!-- 데이터 선 + 흐르는 빛 점(노드 → 코어) -->
+    {
+      NODES.map((n) => (
+        <g>
+          <path d={n.path} class="sca-link" />
+          <path d={n.path} class="sca-flow" style={`animation-delay:-${n.delay}s`} />
+          <circle r="4" fill="url(#sca-dot)" class="sca-particle">
+            <animateMotion dur="2.6s" begin={`${n.delay}s`} repeatCount="indefinite" path={n.path} />
+          </circle>
+          <circle cx={n.nx} cy={n.ny} r="10" class="sca-node-halo" />
+          <circle cx={n.nx} cy={n.ny} r="3.5" class="sca-node" />
+        </g>
+      ))
+    }
+
+    <!-- 코어: 맥박 고리 + 육각 2겹 -->
+    <circle cx={CX} cy={CY} r={R_CORE + 8} class="sca-pulse" />
+    <polygon points={hex(R_CORE + 12)} class="sca-hex-out" />
+    <polygon points={hex(R_CORE)} fill="url(#sca-core)" class="sca-hex" />
+    <polygon points={hex(R_CORE - 7)} class="sca-hex-in" />
+  </svg>
+
+  <!-- 코어 아이콘(HTML — astro-icon) -->
+  <div class="sca-icon" style={`left:${coreLeft}%;top:${coreTop}%`}><Icon name={icon} /></div>
+
+  <!-- 노드 라벨(HTML) -->
+  {
+    NODES.map((n) => (
+      <span class="sca-label" style={`left:${n.left}%;top:${n.top}%`}>
+        {n.label}
+      </span>
+    ))
+  }
+</div>
+
+<style>
+  .sca { position: relative; width: 100%; max-width: 540px; margin: 0 auto; aspect-ratio: 520 / 440; container-type: inline-size; }
+  .sca-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .sca-glow { position: absolute; inset: 12% 14%; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--t1) 38%, transparent), transparent 68%); filter: blur(18px); }
+
+  /* 레이더: 꼬리가 옅어지는 원뿔 빛이 돈다 */
+  .sca-radar {
+    position: absolute; border-radius: 50%;
+    background: conic-gradient(from 0deg, transparent 0deg 290deg, color-mix(in srgb, var(--t1) 10%, transparent) 320deg, color-mix(in srgb, #7dd3fc 42%, transparent) 360deg);
+    -webkit-mask: radial-gradient(circle, transparent 42%, #000 43%); mask: radial-gradient(circle, transparent 42%, #000 43%);
+    animation: sca-spin 6s linear infinite;
+  }
+
+  .sca-frame path { fill: none; stroke: #7dd3fc; stroke-opacity: .45; stroke-width: 1.5; }
+  .sca-hud { font: 600 10.5px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .14em; fill: #bae6fd; fill-opacity: .6; }
+  .sca-live { fill: #34d399; fill-opacity: 1; animation: sca-blink 1.6s ease-in-out infinite; }
+
+  .sca-orbit { fill: none; stroke: #7dd3fc; stroke-opacity: .38; stroke-width: 1; stroke-dasharray: 2 7; }
+  .sca-orbit-faint { fill: none; stroke: #7dd3fc; stroke-opacity: .08; stroke-width: 1; }
+  .sca-tick { stroke: #7dd3fc; stroke-opacity: .25; stroke-width: 1; }
+  .sca-tick-l { stroke-opacity: .55; }
+  .sca-ring { fill: none; stroke: #7dd3fc; stroke-opacity: .18; stroke-width: 1; }
+
+  /* 회전 — 중심 = 코어(transform-origin 은 마크업 style 에서 CX·CY 상수로) */
+  .sca-spin-slow { animation: sca-spin 60s linear infinite; }
+  .sca-spin-rev { animation: sca-spin 90s linear infinite reverse; }
+
+  .sca-link { stroke: url(#sca-line); stroke-width: 1; fill: none; opacity: .55; }
+  .sca-flow { stroke: #7dd3fc; stroke-width: 1.4; fill: none; stroke-dasharray: 3 14; animation: sca-dash 1.4s linear infinite; opacity: .8; }
+  .sca-node { fill: #e0f2fe; }
+  .sca-node-halo { fill: color-mix(in srgb, var(--t1) 35%, transparent); stroke: #7dd3fc; stroke-opacity: .5; animation: sca-halo 2.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+  .sca-pulse { fill: none; stroke: var(--t1); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: sca-pulse 2.8s ease-out infinite; }
+  .sca-hex-out { fill: none; stroke: #7dd3fc; stroke-opacity: .5; stroke-width: 1; stroke-dasharray: 14 6; }
+  .sca-hex { stroke: #e0f2fe; stroke-opacity: .55; stroke-width: 1.2; filter: drop-shadow(0 0 18px color-mix(in srgb, var(--t1) 70%, transparent)); }
+  .sca-hex-in { fill: none; stroke: #fff; stroke-opacity: .18; stroke-width: 1; }
+
+  .sca-icon { position: absolute; transform: translate(-50%, -50%); color: #fff; line-height: 0; filter: drop-shadow(0 0 10px rgb(255 255 255 / .45)); }
+  .sca-icon :global(svg) { width: 9.6cqw; height: 9.6cqw; }
+
+  /* 노드 라벨 — 그림 크기에 맞춰 같이 줄어듦(cqw) */
+  .sca-label {
+    position: absolute; transform: translate(-50%, -50%); max-width: 30cqw; text-align: center; word-break: keep-all;
+    padding: .55cqw 1.7cqw; border-radius: 999px; font-size: clamp(9.5px, 2.45cqw, 12.5px); font-weight: 600; line-height: 1.35; color: #e0f2fe;
+    background: rgb(8 30 52 / .82); border: 1px solid rgb(125 211 252 / .35); backdrop-filter: blur(6px);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / .2), 0 6px 18px rgb(0 0 0 / .3), inset 0 1px 0 rgb(255 255 255 / .06);
+  }
+
+  @keyframes sca-spin { to { transform: rotate(360deg); } }
+  @keyframes sca-dash { to { stroke-dashoffset: -17; } }
+  @keyframes sca-blink { 50% { opacity: .25; } }
+  @keyframes sca-halo { 50% { transform: scale(1.35); opacity: .5; } }
+  @keyframes sca-pulse { 0% { transform: scale(.9); opacity: .9; } 100% { transform: scale(1.6); opacity: 0; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sca-radar, .sca-spin-slow, .sca-spin-rev, .sca-flow, .sca-live, .sca-node-halo, .sca-pulse { animation: none; }
+    .sca-particle { display: none; }
+  }
+</style>

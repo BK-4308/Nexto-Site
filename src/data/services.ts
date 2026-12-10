@@ -24,12 +24,21 @@ export interface ServiceDetail {
   problem: string;
   /** 넥스투 접근 단계 */
   approach: { title: string; description: string }[];
-  /** 주요 범위 (제공 항목) */
-  scope: string[];
-  /** 기대 효과 */
-  effects: string[];
-  /** 대표 이미지 (임시 무료 스톡 — 추후 실사진 교체) */
-  image: string;
+  /** 주요 범위 (제공 항목) — 아이콘은 상세 '주요 범위' 카드용 */
+  scope: ServiceItem[];
+  /** 기대 효과 — 아이콘은 상세 '기대 효과' 타일용 */
+  effects: ServiceItem[];
+  /** 영문 이름 (상세 히어로 라벨 · 코어 홀로그램 표기) */
+  en: string;
+  /** 대표 색 [진한, 밝은] — 솔루션 카드 아이콘 타일 · 상세 히어로 코어 · 강조선에 같이 쓴다 */
+  tone: [string, string];
+}
+
+/** 아이콘이 붙은 항목 한 줄 (주요 범위 · 기대 효과 공통) */
+export interface ServiceItem {
+  title: string;
+  /** tabler 아이콘 이름 */
+  icon: string;
 }
 
 /** 서비스 상세 목록 (표시 순서 = 배열 순서) */
@@ -49,14 +58,20 @@ export const services: ServiceDetail[] = [
       { title: '안정화', description: '운영 초기 이슈를 잡아 안정 가동에 이르게 합니다.' },
     ],
     scope: [
-      '자동화 라인 설계 및 구성',
-      'PLC·모션 제어 프로그래밍',
-      '센서·계량·계근 연동',
-      '벌크·포장·출하 자동화',
-      '설비 인터페이스·라인 통합',
+      { title: '자동화 라인 설계 및 구성', icon: 'tabler:route' },
+      { title: 'PLC·모션 제어 프로그래밍', icon: 'tabler:cpu' },
+      { title: '센서·계량·계근 연동', icon: 'tabler:scale' },
+      { title: '벌크·포장·출하 자동화', icon: 'tabler:truck-loading' },
+      { title: '설비 인터페이스·라인 통합', icon: 'tabler:plug-connected' },
     ],
-    effects: ['생산성 향상', '품질 편차 감소', '현장 안전 강화', '인력 의존도 완화'],
-    image: '~/assets/images/automation-line.jpg',
+    effects: [
+      { title: '생산성 향상', icon: 'tabler:trending-up' },
+      { title: '품질 편차 감소', icon: 'tabler:target-arrow' },
+      { title: '현장 안전 강화', icon: 'tabler:shield-check' },
+      { title: '인력 의존도 완화', icon: 'tabler:users-minus' },
+    ],
+    en: 'Industrial Automation',
+    tone: ['#0b4f5c', '#14919b'],
   },
   {
     slug: 'mes',
@@ -73,14 +88,20 @@ export const services: ServiceDetail[] = [
       { title: '가시화', description: '실적·가동 현황을 대시보드로 제공합니다.' },
     ],
     scope: [
-      '생산 실적 집계·가동률 모니터링',
-      '작업 지시·공정 진척 관리',
-      '품질·불량 이력 추적',
-      '출하·재고 데이터 관리',
-      'ERP(SAP 등) 데이터 인터페이스',
+      { title: '생산 실적 집계·가동률 모니터링', icon: 'tabler:chart-histogram' },
+      { title: '작업 지시·공정 진척 관리', icon: 'tabler:list-check' },
+      { title: '품질·불량 이력 추적', icon: 'tabler:zoom-scan' },
+      { title: '출하·재고 데이터 관리', icon: 'tabler:packages' },
+      { title: 'ERP(SAP 등) 데이터 인터페이스', icon: 'tabler:arrows-exchange' },
     ],
-    effects: ['생산 가시성 확보', '불량 원인 추적 시간 단축', '데이터 기반 의사결정', '관리 비용 절감'],
-    image: '~/assets/images/factory-machines.jpg',
+    effects: [
+      { title: '생산 가시성 확보', icon: 'tabler:eye' },
+      { title: '불량 원인 추적 시간 단축', icon: 'tabler:clock-bolt' },
+      { title: '데이터 기반 의사결정', icon: 'tabler:chart-dots-3' },
+      { title: '관리 비용 절감', icon: 'tabler:coin' },
+    ],
+    en: 'Manufacturing Execution',
+    tone: ['#0d4f86', '#2b8fd6'],
   },
   {
     slug: 'smart-factory',
@@ -97,13 +118,19 @@ export const services: ServiceDetail[] = [
       { title: '4단계 지능화', description: 'AI로 공정을 고도화합니다.' },
     ],
     scope: [
-      '설비 IoT 데이터 수집',
-      '공정 통합 모니터링 대시보드',
-      '단계적 도입 로드맵 설계',
-      '자동화·MES·AI 연계',
+      { title: '설비 IoT 데이터 수집', icon: 'tabler:access-point' },
+      { title: '공정 통합 모니터링 대시보드', icon: 'tabler:device-desktop-analytics' },
+      { title: '단계적 도입 로드맵 설계', icon: 'tabler:map-route' },
+      { title: '자동화·MES·AI 연계', icon: 'tabler:topology-star-3' },
     ],
-    effects: ['단계적 리스크 관리', '투자 대비 효과 극대화', '일관된 시스템 아키텍처', '지속 확장 가능'],
-    image: '~/assets/images/machinery.jpg',
+    effects: [
+      { title: '단계적 리스크 관리', icon: 'tabler:stairs-up' },
+      { title: '투자 대비 효과 극대화', icon: 'tabler:chart-arrows-vertical' },
+      { title: '일관된 시스템 아키텍처', icon: 'tabler:hierarchy-3' },
+      { title: '지속 확장 가능', icon: 'tabler:arrows-maximize' },
+    ],
+    en: 'Smart Factory',
+    tone: ['#0f3d6e', '#1c75bc'],
   },
   {
     slug: 'ai',
@@ -118,9 +145,20 @@ export const services: ServiceDetail[] = [
       { title: 'AI 모델링', description: '이상 감지·예지보전·품질 예측 모델을 만듭니다.' },
       { title: '현장 적용', description: '모델을 현장에 적용하고 피드백으로 개선합니다.' },
     ],
-    scope: ['설비 이상 감지', '예지보전', '품질 예측', '공정 변수 최적화'],
-    effects: ['비계획 정지 감소', '불량률 개선', '숙련 노하우의 데이터화', '검사 정확도 향상'],
-    image: '~/assets/images/industrial-pipes.jpg',
+    scope: [
+      { title: '설비 이상 감지', icon: 'tabler:activity-heartbeat' },
+      { title: '예지보전', icon: 'tabler:tool' },
+      { title: '품질 예측', icon: 'tabler:brain' },
+      { title: '공정 변수 최적화', icon: 'tabler:adjustments-alt' },
+    ],
+    effects: [
+      { title: '비계획 정지 감소', icon: 'tabler:player-pause' },
+      { title: '불량률 개선', icon: 'tabler:chart-line' },
+      { title: '숙련 노하우의 데이터화', icon: 'tabler:database' },
+      { title: '검사 정확도 향상', icon: 'tabler:focus-2' },
+    ],
+    en: 'AI Solutions',
+    tone: ['#134e4a', '#2dd4bf'],
   },
 ];
 

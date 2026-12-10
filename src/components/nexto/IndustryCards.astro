@@ -1,0 +1,103 @@
+---
+/**
+ * 적용 분야 카드(/services "적용 분야" — 2026-12-10 사용자 "이 부분도 좀 더 비주얼하게").
+ * 이전: AstroWind Features(동그란 아이콘 + 제목 + 설명) → 업종별 움직이는 장면 카드.
+ *
+ * 카드: [장면 판(업종 tone 그라데이션 · IndustryScene) · 위 왼쪽 영문 라벨 · 위 오른쪽 "핵심 강점" 배지(featured)]
+ *       → 판 아래 걸친 아이콘 타일 → 제목 · 설명 · 공정 키워드 칩
+ * 장면 판은 두 테마 공통(어두운 "현장 화면") · 카드 몸통은 라이트 = 흰 카드 / 다크 = 반투명 카드.
+ * 데이터 = src/data/automation.ts automationIndustries — 업종 추가는 그 배열만(장면 없으면 IndustryScene 에 추가).
+ *
+ * @prop id / tagline / title / subtitle  구역 머리
+ */
+import { Icon } from 'astro-icon/components';
+import SectionHead from '~/components/nexto/SectionHead.astro';
+import IndustryScene from '~/components/nexto/IndustryScene.astro';
+import { automationIndustries } from '~/data/automation';
+
+export interface Props {
+  id?: string;
+  tagline?: string;
+  title?: string;
+  subtitle?: string;
+}
+const { id, tagline = 'Industries', title = '적용 분야', subtitle } = Astro.props;
+/** featured 카드 배지 문구 */
+const FEATURED_LABEL = '핵심 강점';
+---
+
+<section class="ind" id={id}>
+  <div class="mx-auto max-w-7xl px-6 lg:px-8 nx-sec-y">
+    <SectionHead tagline={tagline} title={title} subtitle={subtitle} />
+
+    <ul class="ind-grid">
+      {
+        automationIndustries.map((it) => (
+          <li class:list={['ind-card', { 'is-featured': it.featured }]} style={`--t0:${it.tone[0]};--t1:${it.tone[1]}`}>
+            <div class="ind-media">
+              <IndustryScene scene={it.scene} />
+              <span class="ind-en">{it.en}</span>
+              {it.featured && (
+                <span class="ind-badge">
+                  <Icon name="tabler:star-filled" /> {FEATURED_LABEL}
+                </span>
+              )}
+            </div>
+            <span class="ind-ic">
+              <Icon name={it.icon} />
+            </span>
+            <div class="ind-body">
+              <h3 class="ind-title">{it.title}</h3>
+              <p class="ind-desc">{it.description}</p>
+              <div class="ind-tags">
+                {it.tags.map((t) => (
+                  <span>{t}</span>
+                ))}
+              </div>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .ind-grid { margin-top: 36px; display: grid; gap: 20px; grid-template-columns: repeat(3, minmax(0, 1fr)); list-style: none; padding: 0; }
+  @media (max-width: 1023px) { .ind-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 639px) { .ind-grid { grid-template-columns: 1fr; } }
+
+  .ind-card { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; background: #fff; border: 1px solid rgb(15 23 42 / .09);
+    box-shadow: 0 1px 2px rgb(15 23 42 / .04), 0 10px 28px rgb(15 23 42 / .06); transition: transform .3s cubic-bezier(.2,.7,.2,1), box-shadow .3s, border-color .3s; }
+  :global(.dark) .ind-card { background: rgb(255 255 255 / .03); border-color: rgb(255 255 255 / .08); box-shadow: none; }
+  .ind-card:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--t1) 45%, transparent); box-shadow: 0 22px 46px rgb(15 23 42 / .13); }
+  :global(.dark) .ind-card:hover { box-shadow: 0 22px 46px rgb(0 0 0 / .4), 0 0 0 1px color-mix(in srgb, var(--t1) 25%, transparent); }
+  .ind-card.is-featured { border-color: color-mix(in srgb, var(--t1) 40%, transparent); }
+
+  /* 장면 판 — 업종 tone 그라데이션 + 아래쪽 어둡게 + 위 얇은 빛 띠 */
+  .ind-media { position: relative; aspect-ratio: 2 / 1; overflow: hidden;
+    background: radial-gradient(120% 90% at 80% 0%, color-mix(in srgb, var(--t1) 55%, transparent), transparent 60%), linear-gradient(160deg, var(--t0), #06121f 95%); }
+  .ind-media::after { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--t1), #7dd3fc, transparent); opacity: .8; }
+  .ind-media :global(.ics) { position: absolute; inset: 0; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+  .ind-card:hover .ind-media :global(.ics) { transform: scale(1.04); }
+
+  .ind-en { position: absolute; left: 14px; top: 12px; font: 700 10px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .18em; text-transform: uppercase; color: rgb(224 242 254 / .8); }
+  .ind-badge { position: absolute; right: 12px; top: 10px; display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: #082f2c;
+    background: linear-gradient(90deg, #fde68a, #5eead4); box-shadow: 0 4px 14px rgb(94 234 212 / .35); }
+  .ind-badge :global(svg) { width: 12px; height: 12px; }
+
+  /* 판 아래쪽에 반쯤 걸친 아이콘 타일 */
+  .ind-ic { position: relative; z-index: 1; margin: -24px 0 0 20px; width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; color: #fff;
+    background: linear-gradient(135deg, var(--t0), var(--t1)); border: 3px solid #fff; box-shadow: 0 8px 20px color-mix(in srgb, var(--t1) 40%, transparent); }
+  :global(.dark) .ind-ic { border-color: var(--nx-dark-bg); }
+  .ind-ic :global(svg) { width: 22px; height: 22px; }
+
+  .ind-body { flex: 1; display: flex; flex-direction: column; padding: 12px 22px 22px; }
+  .ind-title { font-family: var(--aw-font-heading); font-size: 19px; font-weight: 800; letter-spacing: -0.01em; color: var(--aw-color-text-heading); word-break: keep-all; }
+  .ind-desc { margin-top: 6px; font-size: 14.5px; line-height: 1.65; color: var(--aw-color-text-muted); word-break: keep-all; }
+  .ind-tags { margin-top: auto; padding-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .ind-tags span { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: rgb(28 117 188 / .07); color: #1e5f96; border: 1px solid rgb(28 117 188 / .16); }
+  :global(.dark) .ind-tags span { background: rgb(125 211 252 / .07); color: #bae6fd; border-color: rgb(125 211 252 / .2); }
+
+  @media (prefers-reduced-motion: reduce) { .ind-card, .ind-media :global(.ics) { transition: none; } }
+</style>

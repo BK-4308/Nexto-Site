@@ -12,7 +12,8 @@ const { posts } = Astro.props;
 <ul>
   {
     posts.map((post) => (
-      <li class="mb-12 md:mb-20">
+      <!-- 글 사이 48/80 → 32/40px · 마지막 글 아래 여백 없음(푸터 앞 공백 178px 원인) — 2026-12-10 -->
+      <li class="mb-8 md:mb-10 last:mb-0">
         <Item post={post} />
       </li>
     ))

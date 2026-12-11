@@ -58,7 +58,7 @@ const COMPANY_TEXT = {
   /** 약칭(문장 속) */
   shortName: { ko: '넥스투', en: 'NEXTO' },
   /** 대표이사 이름 */
-  representative: { ko: COMPANY.representative, en: 'Kim Soon-i' },
+  representative: { ko: COMPANY.representative, en: 'Kim Soon-Yi' },
   /** 주소(영문 = 도로명주소 영문 표기 순서) */
   address: { ko: COMPANY.address, en: '#708, 103 Yatap-ro, Bundang-gu, Seongnam-si, Gyeonggi-do, Republic of Korea' },
 } satisfies Record<string, Localized>;

@@ -76,6 +76,8 @@
 - [x] (Claude) ✅ **운영 개시 2026-12-11 14:39 — https://nexto.co.kr**(사용자 "운영 개시") · `8678c45` 빌드 → 공용 nginx `~/docker/web/nginx/html/`(설정 무변경 · 기존 파일 유지 · decapcms 제외)
       · 백업 `~/backups/nexto-site/html-20261211-143904.tgz` · index.html sha 일치 · sitemap 23페이지 200 · 옛 파일(download2 · the-lesson · zip) 200 · 라이브 화면 확인 · 문의 redirect = https://nexto.co.kr/contact/?sent=1
       · 남은 것(설정 변경 — 사용자 결정): www 인증서 · http→https 넘김 · nginx 에서 사이트 404.html 쓰기 → 설계 06 §0
+- [x] (Claude) **배포 스크립트 `npm run deploy`**(2026-12-11 사용자 "진행") — `scripts/deploy.sh`: 점검(.env 키 · git) → 빌드 → 문의 키 확인 → 서버 백업 → 복사 → **manifest 로 옛 파일만 정리** → 확인(sha · 전 페이지 · 기존 파일 200)
+      · `--dry-run` 2회 확인(서버 무변경) · 정리 필터 시험(가짜 목록 — 기존 파일 제외 확인) · 서버 manifest 첫 등록 56개 · CLAUDE.md 키움 규칙(다른 프로젝트 것) 빼고 사이트·배포 규칙 넣음
 - [ ] (사용자) 완성본 검토 — 디자인(B안 적용본) · 문구(특히 DID · RemoteSupport 소개) · ~~반려동물 카드 노출 여부~~(12-09 결정: "모니터링 서비스"로 두루뭉술하게 표기 · 키워드·자세히 보기 다른 카드와 같게) · 소식 글 2건(샘플) 유지 여부
 - [ ] (사용자) 실제 현장 사진(있으면) — 사료공장 · 제어반 · 사이니지 설치 · 제품 화면 → 카드·히어로 교체
 - [ ] (Claude) 운영 서버 게시 — `~/docker/web/nginx/html/`(nexto.co.kr 루트) 에 빌드 결과 복사 · 원본 백업 · 기존 zip/download*.html/the-lesson/image 유지 · nginx 설정 무변경

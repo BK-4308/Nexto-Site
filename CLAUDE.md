@@ -39,10 +39,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **상수화**: 고정 값(문자열 키, 숫자 기본값, 색상 코드 등)은 `const` 또는 `static readonly` 상수로 선언하여 한 곳에서 관리한다. 값 변경 시 상수 하나만 수정하면 전 계층에 일괄 반영되도록 한다.
 - **변경 최소화 설계**: 향후 수정을 대비해 변경 영향 범위를 좁힌다. 인터페이스/추상화 활용, 하드코딩 분기 대신 데이터 주도 방식을 우선한다.
 
-### 키움 API 작업 규칙 (반드시 준수)
-- 키움 응답을 다루는 모든 코드는 [`docs/설계/p3-2_kiwoom_api_quirks.md`](docs/설계/p3-2_kiwoom_api_quirks.md)의
-  알려진 quirks와 정규화 규칙을 따른다 (특히 종목코드 `_normalize_stk_cd()` 정규화).
-- 새 키움 API 메서드 추가 시 위 문서의 §3 체크리스트를 거친다.
-- 작업 중 새로운 quirk를 발견하면 위 문서 §1에 즉시 추가한다 (살아있는 문서로 유지).
-
-
+### 사이트 · 배포 규칙 (nexto.co.kr — 반드시 준수)
+- **이 리포가 회사 사이트 nexto.co.kr 의 정본이다.** 사이트 수정·배포·기록은 여기서 한다(RemoteViewer TODO 에는 연결 한 줄만).
+- **배포 = `npm run deploy`**(먼저 `npm run deploy -- --dry-run` 으로 바뀔 내용 확인). 절차·롤백 = [`docs/설계/06_배포.md`](docs/설계/06_배포.md) §0.
+- 🔴 **운영 서버는 여러 서비스가 함께 쓰는 공용 서버다.** nginx 설정(conf.d)·다른 앱 컨테이너·파일은 건드리지 않는다.
+  설정 변경·reload 가 필요한 일(www 인증서 · http→https · 404 페이지 등)은 **사용자 승인 후** 백업하고 진행한다.
+- 🔴 서빙 폴더(`~/docker/web/nginx/html`)에 **우리 사이트가 아닌 파일**(Hafeed zip · the-lesson · image 등)이 있다 → 폴더 통째 삭제·`--delete` 동기화 금지.
+  옛 파일 정리는 배포 스크립트의 manifest(우리가 올린 목록)로만 한다.
+- **회사 정보(상호·대표·주소·사업자번호·전화·이메일)는 `src/data/company.ts` 한 곳**에서만 고친다 — 사업자등록 정보와 글자까지 같게.
+  같은 값이 rsp365.com 하단(`RemoteViewer/apps/web-viewer/src/legal/businessInfo.ts`)에도 있다 → **한쪽을 바꾸면 다른 쪽도 함께**.
+- 문의 양식 키(`PUBLIC_WEB3FORMS_KEY`)는 로컬 `.env` 에만 있다(커밋 금지) — 빌드에 들어가야 문의 메일(admin@nexto.co.kr)이 온다.
+- UI 를 바꾸면 **라이트·다크 × 데스크톱·모바일** 캡처로 확인하고 보고한다.

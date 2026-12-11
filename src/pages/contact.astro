@@ -3,7 +3,9 @@ import Layout from '~/layouts/PageLayout.astro';
 import HeroText from '~/components/widgets/HeroText.astro';
 import Features2 from '~/components/widgets/Features2.astro';
 import Button from '~/components/ui/Button.astro';
-import { COMPANY, telFaxText } from '~/data/company';
+import { Icon } from 'astro-icon/components';
+import { SITE } from 'astrowind:config';
+import { COMPANY, telText } from '~/data/company';
 import { businessAreas } from '~/data/business';
 import { services } from '~/data/services';
 
@@ -19,12 +21,26 @@ const metadata = {
 };
 
 // 폼 입력 공통 스타일 (AstroWind Form.astro와 동일 톤)
+// 2026-12-11 사용자 "문의 창 항목들 크기를 줄여" — 높이 50 → 40px(py-3→py-2) · 글씨 15px · 라벨과 6px
 const inputClass =
-  'py-3 px-4 block w-full text-md rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-900';
+  'mt-1.5 py-2 px-3 block w-full text-[15px] rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-900';
 
 // Web3Forms access key — 리포에 하드코딩하지 않고 빌드 환경변수로 주입한다.
 // (Cloudflare Pages > Settings > Environment variables 에 PUBLIC_WEB3FORMS_KEY 등록)
 const WEB3FORMS_KEY = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+
+/**
+ * 보낸 뒤 돌아오기 — 2026-12-11 사용자: 이전엔 Web3Forms 영문 완료 페이지에 머묾 → 우리 문의 페이지로 돌아와 한국어 안내.
+ * 방식 = Web3Forms `redirect` 필드(일반 양식 전송 그대로).
+ *   ※ 페이지 안에서 fetch 로 보내는 방식은 쓰지 않는다 — api.web3forms.com 이 Cloudflare 봇 검사(cf-mitigated: challenge)
+ *     뒤에 있어 사전 확인(CORS preflight)이 403 으로 막힌다(12-11 실측). 일반 전송은 브라우저가 검사를 통과할 수 있다.
+ * 돌아올 주소 = 사이트 주소 + SENT_QUERY · 스크립트가 지금 주소(로컬 시험 포함)로 바꿔 넣는다.
+ */
+const SENT_PARAM = 'sent';
+const REDIRECT_URL = new URL(`/contact?${SENT_PARAM}=1#inquiry`, SITE.site ?? 'https://nexto.co.kr').href;
+/** 접수 팝업 문구(2026-12-11 사용자 "문의 보낸 후 팝업 같은 거 하나 띄워 주세요") */
+const SENT_TITLE = '문의가 접수되었습니다';
+const SENT_MSG = '남겨 주신 이메일로 영업일 기준 24시간 이내에 답변드리겠습니다. 감사합니다.';
 ---
 
 <Layout metadata={metadata}>
@@ -42,16 +58,26 @@ const WEB3FORMS_KEY = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
   <!-- 여백 48 → 공통 nx-sec-y(2026-12-10 사용자 "위 공백 너무 큼") -->
   <section class="px-4 nx-sec-y sm:px-6 mx-auto max-w-7xl">
     <div
-      class="flex flex-col max-w-xl mx-auto rounded-lg backdrop-blur border border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-900 shadow p-4 sm:p-6 lg:p-8 w-full"
+      class="flex flex-col max-w-xl mx-auto rounded-2xl backdrop-blur border border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-900 shadow p-5 sm:p-7 w-full"
     >
-      <div class="mb-6 text-center">
-        <h2 class="text-2xl font-bold tracking-tight sm:text-3xl">온라인 문의</h2>
-        <p class="mt-2 text-muted">
+      <div class="mb-5 text-center">
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl">온라인 문의</h2>
+        <p class="mt-1.5 text-sm text-muted break-keep">
           아래 양식을 작성해 주시면 담당자가 영업일 기준 24시간 이내에 답변드립니다.
         </p>
       </div>
 
-      <form action="https://api.web3forms.com/submit" method="POST">
+      <!-- 접수 팝업(돌아왔을 때 ?sent=1 이면 아래 script 가 띄움) — Esc · 바깥 누르기 · 확인 버튼으로 닫힘 -->
+      <dialog id="inquiry" data-form-sent class="cf-dlg" aria-labelledby="cf-dlg-title">
+        <div class="cf-dlg-ic" aria-hidden="true"><Icon name="tabler:circle-check-filled" /></div>
+        <h3 id="cf-dlg-title" class="cf-dlg-t">{SENT_TITLE}</h3>
+        <p class="cf-dlg-m">{SENT_MSG}</p>
+        <form method="dialog"><button class="cf-dlg-b" autofocus>확인</button></form>
+      </dialog>
+
+      <form action="https://api.web3forms.com/submit" method="POST" data-contact-form>
+        <!-- 보낸 뒤 돌아올 주소(Web3Forms redirect) -->
+        <input type="hidden" name="redirect" value={REDIRECT_URL} data-redirect />
         <!-- Web3Forms 인증 키 (빌드 시 환경변수에서 주입) -->
         <input type="hidden" name="access_key" value={WEB3FORMS_KEY} />
         <!-- 수신 메일 제목/발신 이름 -->
@@ -60,17 +86,17 @@ const WEB3FORMS_KEY = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
         <!-- 스팸 봇 트랩 (사용자에게는 숨김) -->
         <input type="checkbox" name="botcheck" class="hidden" style="display:none" tabindex="-1" autocomplete="off" />
 
-        <div class="mb-6">
+        <div class="mb-4">
           <label for="name" class="block text-sm font-medium">이름 *</label>
           <input type="text" name="name" id="name" required class={inputClass} />
         </div>
 
-        <div class="mb-6">
+        <div class="mb-4">
           <label for="company" class="block text-sm font-medium">회사명</label>
           <input type="text" name="company" id="company" class={inputClass} />
         </div>
 
-        <div class="mb-6 grid gap-6 sm:grid-cols-2">
+        <div class="mb-4 grid gap-4 sm:grid-cols-2">
           <div>
             <label for="email" class="block text-sm font-medium">이메일 *</label>
             <input type="email" name="email" id="email" required class={inputClass} />
@@ -81,19 +107,19 @@ const WEB3FORMS_KEY = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
           </div>
         </div>
 
-        <div class="mb-6">
+        <div class="mb-4">
           <label for="type" class="block text-sm font-medium">문의 유형</label>
           <select name="type" id="type" class={inputClass}>
             {inquiryTypes.map((t) => <option value={t}>{t}</option>)}
           </select>
         </div>
 
-        <div class="mb-6">
+        <div class="mb-4">
           <label for="message" class="block text-sm font-medium">문의 내용 *</label>
-          <textarea name="message" id="message" rows={4} required class={inputClass}></textarea>
+          <textarea name="message" id="message" rows={5} required class={inputClass}></textarea>
         </div>
 
-        <div class="mt-3 flex items-start">
+        <div class="mt-1 flex items-start">
           <div class="flex mt-0.5">
             <input
               id="disclaimer"
@@ -110,8 +136,8 @@ const WEB3FORMS_KEY = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
           </div>
         </div>
 
-        <div class="mt-10 grid">
-          <Button variant="primary" type="submit">문의 보내기</Button>
+        <div class="mt-6 grid">
+          <Button variant="primary" type="submit" class="py-2.5 text-[15px]">문의 보내기</Button>
         </div>
       </form>
     </div>
@@ -124,7 +150,8 @@ const WEB3FORMS_KEY = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
     items={[
       {
         title: '전화',
-        description: `${telFaxText(' / ')}<br />Mobile. ${COMPANY.mobile}`,
+        // 대표 전화 = 휴대폰(2026-12-11) → 같은 번호가 두 줄로 나오지 않게 Mobile 줄 뺌
+        description: telText(),
         icon: 'tabler:headset',
       },
       {
@@ -139,4 +166,61 @@ const WEB3FORMS_KEY = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
       },
     ]}
   />
+
+  <script>
+    /**
+     * 문의 양식 — ① 돌아올 주소를 지금 주소 기준으로(로컬·미리보기에서도 제자리로) ② 보내는 동안 버튼 잠금
+     * ③ 돌아왔을 때(?sent=1) 접수 안내를 보여 주고 주소창에서 sent 를 지운다(새로고침해도 다시 안 뜨게).
+     */
+    const SENT_PARAM = 'sent';
+    const bindContactForm = () => {
+      const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+      if (!form || form.dataset.bound) return;
+      form.dataset.bound = '1';
+      const redirect = form.querySelector<HTMLInputElement>('[data-redirect]');
+      if (redirect) redirect.value = `${location.origin}${location.pathname}?${SENT_PARAM}=1#inquiry`;
+      form.addEventListener('submit', () => {
+        const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+        if (btn) { btn.disabled = true; btn.textContent = '보내는 중…'; }
+      });
+      const url = new URL(location.href);
+      if (url.searchParams.get(SENT_PARAM) === '1') {
+        const dlg = document.querySelector<HTMLDialogElement>('[data-form-sent]');
+        if (dlg?.showModal) {
+          dlg.showModal();
+          // 바깥(어두운 배경) 누르면 닫기
+          dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+        } else if (dlg) {
+          dlg.setAttribute('open', ''); // 아주 옛 브라우저: 그냥 펼쳐 보이기
+        }
+        url.searchParams.delete(SENT_PARAM);
+        history.replaceState(null, '', url.pathname + url.search); // #inquiry 도 지움(팝업이라 스크롤 이동 불필요)
+      }
+    };
+    bindContactForm();
+    document.addEventListener('astro:page-load', bindContactForm);
+    // 뒤로 가기로 돌아왔을 때(bfcache) 잠긴 버튼 풀기
+    window.addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      const btn = document.querySelector<HTMLButtonElement>('[data-contact-form] button[type="submit"]');
+      if (btn) { btn.disabled = false; btn.textContent = '문의 보내기'; }
+    });
+  </script>
+
+  <style>
+    /* 접수 팝업 — 화면 가운데 카드 · 위에서 살짝 떠오름 · 뒤 배경 흐림 */
+    .cf-dlg { margin: auto; width: min(92vw, 380px); padding: 28px 24px 22px; border: 0; border-radius: 18px; text-align: center; background: #fff; color: #0f172a; box-shadow: 0 30px 80px rgb(15 23 42 / .35); }
+    .cf-dlg[open] { animation: cfPop .28s cubic-bezier(.2,.7,.2,1); }
+    .cf-dlg::backdrop { background: rgb(2 8 23 / .55); backdrop-filter: blur(3px); }
+    :global(.dark) .cf-dlg { background: #0f1a2e; color: #e2e8f0; box-shadow: 0 30px 80px rgb(0 0 0 / .6), 0 0 0 1px rgb(255 255 255 / .08); }
+    .cf-dlg-ic { width: 56px; height: 56px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; background: rgb(16 185 129 / .12); color: #10b981; }
+    .cf-dlg-ic :global(svg) { width: 34px; height: 34px; }
+    .cf-dlg-t { margin-top: 14px; font-family: var(--aw-font-heading); font-size: 19px; font-weight: 800; letter-spacing: -0.01em; }
+    .cf-dlg-m { margin-top: 8px; font-size: 14.5px; line-height: 1.65; color: var(--aw-color-text-muted); word-break: keep-all; }
+    .cf-dlg-b { margin-top: 20px; width: 100%; padding: 10px 0; border-radius: 999px; font-size: 15px; font-weight: 700; color: #fff; background: var(--aw-color-primary); cursor: pointer; transition: filter .2s; }
+    .cf-dlg-b:hover { filter: brightness(1.08); }
+    .cf-dlg-b:focus-visible { outline: 2px solid var(--aw-color-primary); outline-offset: 3px; }
+    @keyframes cfPop { from { opacity: 0; transform: translateY(12px) scale(.97); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .cf-dlg[open] { animation: none; } }
+  </style>
 </Layout>

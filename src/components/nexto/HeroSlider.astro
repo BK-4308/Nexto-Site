@@ -257,7 +257,8 @@ const REM_LABEL_Y = [158, 390];
   @keyframes remFlow { to { stroke-dashoffset: -32; } }
   .rem-hub rect, .rem-hub path { fill: #13385e; stroke: #9fd0ff; stroke-width: 1.5; }
   .rem-hub .rem-screen { fill: #1c75bc; stroke: none; }
-  .rem-cursor { fill: #fff; stroke: #0a1f36 !important; stroke-width: 1 !important; animation: remCursor 5s ease-in-out infinite; }
+  /* 기본 자리 = 노트북 화면 안(동작 줄이기로 애니메이션이 꺼져도 그림 왼쪽 위 구석에 떠 있지 않게 — 2026-12-11) */
+  .rem-cursor { fill: #fff; stroke: #0a1f36 !important; stroke-width: 1 !important; transform: translate(270px, 200px); animation: remCursor 5s ease-in-out infinite; }
   @keyframes remCursor { 0%, 100% { transform: translate(250px, 185px); } 35% { transform: translate(300px, 205px); } 65% { transform: translate(270px, 215px); } }
   .rem-node rect { fill: #10304f; stroke: rgb(255 255 255 / .55); stroke-width: 1.5; }
   .rem-node .rem-line { stroke: rgb(255 255 255 / .45); stroke-width: 2; }
@@ -271,13 +272,26 @@ const REM_LABEL_Y = [158, 390];
   @keyframes remBlink { 0%, 100% { stroke: rgb(255 255 255 / .55); } 50% { stroke: #9fd0ff; } }
   .rem-badge { width: max-content; margin: 0 auto; padding: 8px 14px; border-radius: 999px; background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .2); backdrop-filter: blur(8px); font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
 
-  /* 좁은 화면: 그림은 글 뒤로 옅게, 진행 막대는 이름 숨김 */
+  /*
+   * 좁은 화면(2026-12-11 사용자 "작은 화면에서 우측이 잘림"):
+   * 이전 = 그림을 글 뒤에 옅게 깔고 오른쪽으로 밀어 잘림 → 버튼 아래 빈 자리에 **온전히** 가운데 배치.
+   * 그림 부품(HubVisual · SignageScreen · 아래 원격 그림)은 이 두 변수로 자리를 잡는다(값은 여기 한 곳):
+   *   --hs-art-w      그림 폭(무대 폭 기준)
+   *   --hs-art-bottom 그림 아래 끝 = 진행 막대 바로 위
+   * 무대 높이는 글(최대 4줄 설명 + 버튼 두 줄) + 그림이 겹치지 않게 늘린다.
+   */
   @media (max-width: 900px) {
-    .rem-svg { width: 78%; right: -14%; opacity: .35; }
+    .hs-stage { --hs-art-w: min(80%, 480px); --hs-art-bottom: 76px; min-height: 860px; }
+    .rem-svg { left: 50%; right: auto; top: auto; bottom: var(--hs-art-bottom); transform: translateX(-50%); width: var(--hs-art-w); opacity: 1; }
     .rem-badge { display: none; }
+    /* 글 읽기용 그늘: 가로(왼쪽 진하게) → 위쪽만 진하게(아래 그림은 밝게) */
+    .hs-v-remote .hs-shade, .hs-v-hub .hs-shade, .hs-v-signage .hs-shade { background: linear-gradient(180deg, rgb(8 26 46 / .75) 0%, rgb(8 26 46 / .35) 40%, transparent 58%); }
     .hs-content { padding-bottom: 120px; }
     .hs-tab-t { display: none; }
     .hs-tabs { gap: 8px; }
+  }
+  @media (max-width: 560px) {
+    .hs-stage { --hs-art-w: min(94%, 430px); --hs-art-bottom: 80px; min-height: 800px; }
   }
 
   /* 동작 줄이기: 애니메이션 끔(자동 넘김은 스크립트가 끔) */
@@ -304,6 +318,9 @@ const REM_LABEL_Y = [158, 390];
   :global(html:not(.dark)) .hs-shade { background: linear-gradient(90deg, rgb(246 250 255 / .95) 0%, rgb(246 250 255 / .75) 38%, rgb(246 250 255 / .1) 75%, transparent 100%), linear-gradient(0deg, rgb(246 250 255 / .6), transparent 40%); }
   :global(html:not(.dark)) .hs-v-remote .hs-shade { background: linear-gradient(90deg, rgb(246 250 255 / .95) 0%, rgb(246 250 255 / .6) 45%, transparent 70%); }
   :global(html:not(.dark)) .hs-v-hub .hs-shade, :global(html:not(.dark)) .hs-v-mes .hs-shade, :global(html:not(.dark)) .hs-v-signage .hs-shade { background: linear-gradient(90deg, rgb(246 250 255 / .92) 0%, rgb(246 250 255 / .5) 32%, transparent 46%); }
+  @media (max-width: 900px) {
+    :global(html:not(.dark)) .hs-v-remote .hs-shade, :global(html:not(.dark)) .hs-v-hub .hs-shade, :global(html:not(.dark)) .hs-v-signage .hs-shade { background: linear-gradient(180deg, rgb(246 250 255 / .8) 0%, rgb(246 250 255 / .35) 40%, transparent 58%); }
+  }
   :global(html:not(.dark)) .hs-art-pat { background: radial-gradient(ellipse at 75% 40%, #cfe2f7 0%, #e6f0fb 50%, #f4f8fd 85%); }
   :global(html:not(.dark)) .hs-art-pat::before { background-image: linear-gradient(rgb(11 44 73 / .07) 1px, transparent 1px), linear-gradient(90deg, rgb(11 44 73 / .07) 1px, transparent 1px); opacity: .8; }
   /* 원격 연결 그림 */

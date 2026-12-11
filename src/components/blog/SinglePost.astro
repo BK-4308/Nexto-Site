@@ -7,8 +7,9 @@ import PostCover from '~/components/blog/PostCover.astro';
 import PostTags from '~/components/blog/Tags.astro';
 import SocialShare from '~/components/common/SocialShare.astro';
 
+import { APP_BLOG } from 'astrowind:config';
 import { getPermalink } from '~/utils/permalinks';
-import { getFormattedDate } from '~/utils/utils';
+import { getPostPeriodLabel } from '~/utils/utils';
 
 import type { Post } from '~/types';
 
@@ -31,7 +32,7 @@ const { post, url } = Astro.props;
       <div class="flex justify-between flex-col sm:flex-row max-w-3xl mx-auto mt-0 mb-2 px-4 sm:px-6 sm:items-center">
         <p>
           <Icon name="tabler:clock" class="w-4 h-4 inline-block -mt-0.5 dark:text-gray-400" />
-          <time datetime={String(post.publishDate)} class="inline-block">{getFormattedDate(post.publishDate)}</time>
+          <time datetime={String(post.publishDate)} class="inline-block">{getPostPeriodLabel(post)}</time>
           {
             post.author && (
               <>
@@ -46,9 +47,14 @@ const { post, url } = Astro.props;
               <>
                 {' '}
                 ·{' '}
-                <a class="hover:underline inline-block" href={getPermalink(post.category.slug, 'category')}>
-                  {post.category.title}
-                </a>
+                {/* 분류 페이지가 꺼져 있으면 링크 없이 글자만(ListItem 과 같은 규칙 — 2026-12-11 /category 404) */}
+                {APP_BLOG?.category?.isEnabled ? (
+                  <a class="hover:underline inline-block" href={getPermalink(post.category.slug, 'category')}>
+                    {post.category.title}
+                  </a>
+                ) : (
+                  <span class="inline-block">{post.category.title}</span>
+                )}
               </>
             )
           }
@@ -88,7 +94,7 @@ const { post, url } = Astro.props;
             decoding="async"
           />
         ) : (
-          <PostCover category={post.category?.title} class="max-w-full lg:max-w-[900px] aspect-video mx-auto mb-6 sm:rounded-md" />
+          <PostCover category={post.category?.title} cover={post.cover} class="max-w-full lg:max-w-[900px] aspect-video mx-auto mb-6 sm:rounded-md" />
         )
       }
     </header>

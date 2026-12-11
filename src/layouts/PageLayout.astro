@@ -28,7 +28,8 @@ const { metadata, structuredData } = Astro.props;
   <!-- 상단 안내 띠(슬로건·연락처)는 2026-12-09 사용자 요청으로 뺐다 — 필요한 페이지만 slot="announcement" 로 넣을 수 있다 -->
   <slot name="announcement" />
   <slot name="header">
-    <Header {...headerData} isSticky showRssFeed showToggleTheme />
+    {/* RSS 버튼(와이파이 모양) 숨김 — 2026-12-11 사용자: 누르면 XML 이 떠 혼란 · /rss.xml 주소는 그대로(다시 켜려면 showRssFeed 추가) */}
+    <Header {...headerData} isSticky showToggleTheme />
   </slot>
   <main id="main">
     <slot />

@@ -21,6 +21,11 @@ export interface Post {
   tags?: Taxonomy[];
   author?: string;
 
+  /** 날짜 대신 보일 기간 문구(예 '2017~2018년'). 없으면 게시 연도 — getPostPeriodLabel */
+  period?: string;
+  /** 표지 그림 장면 키(PostCover COVER_SCENES). 없으면 분류로 결정 */
+  cover?: string;
+
   metadata?: MetaData;
 
   draft?: boolean;

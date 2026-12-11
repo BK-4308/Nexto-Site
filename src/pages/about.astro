@@ -4,13 +4,13 @@
  * 구성: 히어로(CyberHero — AI·사이버 그래픽) → 신뢰 지표 → 사업 분야(business.ts) → 회사 개요 표(company.ts) → 가치 → 오시는 길
  * 🔴 회사 개요 표는 사업자등록 정보와 같은 표기(코드서명 인증서 신원 확인 등에서 대조된다).
  */
-import Features2 from '~/components/widgets/Features2.astro';
 import CyberHero from '~/components/nexto/CyberHero.astro';
 import StatsBand from '~/components/nexto/StatsBand.astro';
-import Steps2 from '~/components/widgets/Steps2.astro';
+import CoreValues from '~/components/nexto/CoreValues.astro';
+import LocationMap from '~/components/nexto/LocationMap.astro';
 import BusinessAreas from '~/components/nexto/BusinessAreas.astro';
 import Layout from '~/layouts/PageLayout.astro';
-import { COMPANY, telFaxText } from '~/data/company';
+import { COMPANY, telText } from '~/data/company';
 import { businessAreas } from '~/data/business';
 import { breadcrumbLd } from '~/data/seo';
 
@@ -27,7 +27,7 @@ const overview: [string, string][] = [
   ['사업자등록번호', COMPANY.businessNumber],
   ['사업 분야', businessAreas.map((a) => (a.status === 'soon' ? `${a.title}(준비 중)` : a.title)).join(' · ')],
   ['주소', COMPANY.address],
-  ['연락처', `${telFaxText()} · ${COMPANY.email}`],
+  ['연락처', `${telText()} · ${COMPANY.email}`],
 ];
 ---
 
@@ -66,28 +66,9 @@ const overview: [string, string][] = [
     </div>
   </section>
 
-  <!-- 가치 ****************** -->
-  <Steps2
-    title="우리의 가치"
-    subtitle="넥스투가 일하는 방식입니다."
-    items={[
-      { title: '고객 중심', description: '현장의 문제에서 출발해, 고객에게 실질적인 효과를 주는 해법을 제안합니다.' },
-      { title: '검증된 기술', description: '실증 가능한 기술만을 적용해 안정적이고 신뢰할 수 있는 시스템을 만듭니다.' },
-      { title: '끝까지 책임', description: '구축 뒤에도 원격 지원과 유지보수로 안정적인 운영을 함께합니다.' },
-    ]}
-  />
+  <!-- 가치 — 카드 3장(2026-12-11 디자인 개선 · 데이터 = company.ts COMPANY_VALUES) ****************** -->
+  <CoreValues />
 
-  <!-- 오시는 길 ************** -->
-  <Features2
-    title="오시는 길"
-    tagline="Location"
-    columns={1}
-    items={[
-      {
-        title: '본사',
-        description: `${COMPANY.address}<br />${telFaxText()} · ${COMPANY.email}`,
-        icon: 'tabler:map-pin',
-      },
-    ]}
-  />
+  <!-- 오시는 길 — 연락처 판 + 지도(2026-12-11 디자인 개선) ************** -->
+  <LocationMap />
 </Layout>

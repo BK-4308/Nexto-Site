@@ -1,0 +1,86 @@
+---
+/**
+ * 우리의 가치(회사소개) — 2026-12-11 사용자 "이 부분 디자인 개선".
+ * 이전: AstroWind Steps2(왼쪽 제목 + 오른쪽 번호 원 목록 — 왼쪽이 비어 보임)
+ * → 솔루션 카드(SolutionCards)와 같은 디자인 언어의 가로 카드 3장.
+ *
+ * 카드: [그라데이션 아이콘 타일 · 큰 윤곽 번호] · 영문 키워드 · 제목 · 설명 · 아래쪽 장식 띠(꽉 참 · 흐린 색)
+ * 데이터 = company.ts COMPANY_VALUES(가치 추가·문구 수정은 그 배열만).
+ *
+ * @prop tagline / title / subtitle  구역 머리(SectionHead)
+ */
+import { Icon } from 'astro-icon/components';
+import SectionHead from '~/components/nexto/SectionHead.astro';
+import { COMPANY_VALUES } from '~/data/company';
+
+export interface Props {
+  tagline?: string;
+  title?: string;
+  subtitle?: string;
+}
+const { tagline = 'Our Values', title = '우리의 가치', subtitle = '넥스투가 일하는 방식입니다.' } = Astro.props;
+---
+
+<section class="cv">
+  <div class="mx-auto max-w-6xl px-6 lg:px-8 nx-sec-y">
+    <SectionHead tagline={tagline} title={title} subtitle={subtitle} />
+
+    <ol class="cv-grid">
+      {
+        COMPANY_VALUES.map((v, i) => (
+          <li class="cv-card">
+            <div class="cv-top">
+              <span class="cv-ic" style={`background:linear-gradient(135deg, ${v.tone[0]}, ${v.tone[1]})`}>
+                <Icon name={v.icon} />
+              </span>
+              <span class="cv-no">{String(i + 1).padStart(2, '0')}</span>
+            </div>
+            <p class="cv-en">{v.en}</p>
+            <h3 class="cv-title">{v.title}</h3>
+            <p class="cv-desc">{v.description}</p>
+            {/* 아래 장식 띠 — 세 카드 모두 꽉 차게 · 흐린 색(2026-12-11 사용자: 길이가 다르면 진행률·점수처럼 보임) */}
+            <span class="cv-bar" aria-hidden="true" />
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .cv { background: var(--aw-color-bg-page); }
+
+  .cv-grid { margin-top: 36px; display: grid; gap: 20px; grid-template-columns: repeat(3, minmax(0, 1fr)); counter-reset: none; list-style: none; padding: 0; }
+  @media (max-width: 900px) { .cv-grid { grid-template-columns: 1fr; max-width: 560px; margin-left: auto; margin-right: auto; } }
+
+  .cv-card {
+    position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 26px 26px 22px; border-radius: 18px;
+    background: #fff; border: 1px solid rgb(15 23 42 / .1); box-shadow: 0 1px 2px rgb(15 23 42 / .05), 0 8px 24px rgb(15 23 42 / .05);
+    transition: transform .3s cubic-bezier(.2,.7,.2,1), box-shadow .3s, border-color .3s;
+  }
+  /* 라이트에서 흰 바탕 위 카드 구분 — 아주 옅은 회청 바탕 */
+  :global(html:not(.dark)) .cv-card { background: linear-gradient(180deg, #fff, #f7f9fc); }
+  :global(.dark) .cv-card { background: rgb(255 255 255 / .035); border-color: rgb(255 255 255 / .08); box-shadow: none; }
+  :global(.dark) .cv-card::before { content: ''; position: absolute; right: -70px; top: -70px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgb(56 189 248 / .12), transparent 70%); pointer-events: none; }
+  .cv-card:hover { transform: translateY(-3px); box-shadow: 0 20px 44px rgb(15 23 42 / .12); border-color: rgb(28 117 188 / .4); }
+  :global(.dark) .cv-card:hover { border-color: rgb(125 211 252 / .35); box-shadow: 0 18px 40px rgb(0 0 0 / .35); }
+
+  .cv-top { display: flex; align-items: flex-start; justify-content: space-between; }
+  .cv-ic { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; color: #fff; box-shadow: 0 8px 20px rgb(28 117 188 / .3), inset 0 1px 0 rgb(255 255 255 / .25); transition: transform .4s cubic-bezier(.2,.7,.2,1); }
+  .cv-ic :global(svg) { width: 26px; height: 26px; }
+  .cv-card:hover .cv-ic { transform: scale(1.06) rotate(-3deg); }
+  .cv-no { font-family: var(--aw-font-heading); font-size: 44px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; color: transparent; -webkit-text-stroke: 1px rgb(28 117 188 / .3); font-variant-numeric: tabular-nums; }
+  :global(.dark) .cv-no { -webkit-text-stroke-color: rgb(125 211 252 / .25); }
+
+  .cv-en { margin-top: 18px; font-size: 11px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--aw-color-primary); }
+  :global(.dark) .cv-en { color: #7dd3fc; }
+  .cv-title { margin-top: 4px; font-family: var(--aw-font-heading); font-size: 20px; font-weight: 800; letter-spacing: -0.01em; color: var(--aw-color-text-heading); word-break: keep-all; }
+  .cv-desc { margin-top: 8px; font-size: 15px; line-height: 1.65; color: var(--aw-color-text-muted); word-break: keep-all; }
+
+  /* 아래 장식 띠 — 꽉 찬 흐린 그라데이션(카드에 올리면 조금 진해짐). 투명도 = 이 두 값만 */
+  .cv-bar { margin-top: auto; display: block; height: 3px; border-radius: 3px; background: linear-gradient(90deg, #14919b, #1c75bc); opacity: .35; transition: opacity .3s; }
+  .cv-desc { margin-bottom: 20px; } /* 설명 ↔ 띠 최소 간격 */
+  .cv-card:hover .cv-bar { opacity: .7; }
+
+  @media (prefers-reduced-motion: reduce) { .cv-card, .cv-ic { transition: none; } }
+</style>

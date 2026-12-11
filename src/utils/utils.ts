@@ -9,6 +9,17 @@ export const formatter: Intl.DateTimeFormat = new Intl.DateTimeFormat(I18N?.lang
 
 export const getFormattedDate = (date: Date): string => (date ? formatter.format(date) : '');
 
+/** 연도 표시 접미사(한국어 '년') — 바꾸면 소식 목록·상세 전부 반영 */
+export const YEAR_SUFFIX = '년';
+
+/**
+ * 소식 글의 날짜 자리에 보일 문구 — 2026-12-11 사용자 "날짜는 빼고 연도만 표시".
+ * @param post.period       직접 지정한 기간 문구(예 '2017~2018년') — 있으면 그대로
+ * @param post.publishDate  없으면 이 날짜의 연도(UTC 기준) + YEAR_SUFFIX
+ */
+export const getPostPeriodLabel = (post: { period?: string; publishDate?: Date }): string =>
+  post.period ?? (post.publishDate ? `${post.publishDate.getUTCFullYear()}${YEAR_SUFFIX}` : '');
+
 export const trim = (str = '', ch?: string) => {
   let start = 0,
     end = str.length || 0;

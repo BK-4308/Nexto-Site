@@ -333,7 +333,8 @@ const ad0 = signageElevator.ads[0];
   .sg-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; animation: sgPulse 2s infinite; }
   @keyframes sgPulse { 0% { box-shadow: 0 0 0 0 rgb(52 211 153 / .6); } 70% { box-shadow: 0 0 0 8px rgb(52 211 153 / 0); } 100% { box-shadow: 0 0 0 0 rgb(52 211 153 / 0); } }
 
-  @media (max-width: 900px) { .sg { width: 90%; right: -22%; top: auto; bottom: 80px; transform: none; opacity: .22; } .sg-status { display: none; } }
+  /* 좁은 화면(2026-12-11): 글 뒤 옅게·잘림 → 버튼 아래 가운데에 온전히(자리 = HeroSlider 의 --hs-art-w · --hs-art-bottom) */
+  @media (max-width: 900px) { .sg { left: 50%; right: auto; top: auto; bottom: var(--hs-art-bottom, 76px); transform: translateX(-50%); width: var(--hs-art-w, 80%); } .sg-status { display: none; } }
   /* 동작 줄이기: 첫 장면 고정 · 흐름 정지 */
   /* ── 라이트 테마: 상태 카드 흰색 (사이니지 화면은 실제 기기라 어두운 채로) ── */
   :global(html:not(.dark)) .sg-status { background: #fff; border-color: rgb(11 44 73 / .12); color: #0b2c49; box-shadow: 0 10px 24px rgb(11 44 73 / .12); }

@@ -11,7 +11,7 @@ import type { Post } from '~/types';
 
 import { getPermalink } from '~/utils/permalinks';
 import { findImage } from '~/utils/images';
-import { getFormattedDate } from '~/utils/utils';
+import { getPostPeriodLabel } from '~/utils/utils';
 
 export interface Props {
   post: Post;
@@ -23,13 +23,15 @@ const image = (await findImage(post.image)) as ImageMetadata | undefined;
 const link = APP_BLOG?.post?.isEnabled ? getPermalink(post.permalink, 'post') : '';
 ---
 
+<!-- 2026-12-11 사용자 "한 칸 높이가 너무 높음" — 표지 열 260px 고정(16:9 ≈ 146px) · 글 열 세로 가운데 · 요약 text-base
+     2026-12-11 사용자 "다크모드에서 하나하나 구분이 안 됨" — 글마다 카드(바탕 · 테두리 · 마우스 올리면 테두리 강조), 라이트도 같은 모양 -->
 <article
-  class={`max-w-md mx-auto md:max-w-none grid gap-6 md:gap-8 intersect-once intersect-quarter motion-safe:md:opacity-0 motion-safe:md:intersect:animate-fade md:grid-cols-2`}
+  class={`max-w-md mx-auto md:max-w-none grid gap-4 md:gap-7 md:items-center p-3 md:p-4 rounded-2xl bg-white ring-1 ring-slate-900/10 shadow-sm transition hover:ring-sky-600/40 hover:shadow-md dark:bg-white/[0.04] dark:ring-white/10 dark:shadow-none dark:hover:ring-sky-300/35 intersect-once intersect-quarter motion-safe:md:opacity-0 motion-safe:md:intersect:animate-fade md:grid-cols-[260px_minmax(0,1fr)]`}
 >
   {
     (link ? (
         <a class="relative block group" href={link ?? 'javascript:void(0)'}>
-          <div class="relative h-0 pb-[56.25%] md:pb-[75%] md:h-72 lg:pb-[56.25%] overflow-hidden bg-gray-400 dark:bg-slate-700 rounded shadow-lg">
+          <div class="relative h-0 pb-[56.25%] overflow-hidden bg-gray-400 dark:bg-slate-700 rounded shadow-lg">
             {image ? (
               <Image
                 src={image}
@@ -44,12 +46,12 @@ const link = APP_BLOG?.post?.isEnabled ? getPermalink(post.permalink, 'post') : 
                 decoding="async"
               />
             ) : (
-              <PostCover category={post.category?.title} class="absolute inset-0 w-full h-full rounded shadow-lg" />
+              <PostCover category={post.category?.title} cover={post.cover} class="absolute inset-0 w-full h-full rounded shadow-lg" />
             )}
           </div>
         </a>
       ) : (
-        <div class="relative h-0 pb-[56.25%] md:pb-[75%] md:h-72 lg:pb-[56.25%] overflow-hidden bg-gray-400 dark:bg-slate-700 rounded shadow-lg">
+        <div class="relative h-0 pb-[56.25%] overflow-hidden bg-gray-400 dark:bg-slate-700 rounded shadow-lg">
           {image ? (
             <Image
               src={image}
@@ -64,17 +66,17 @@ const link = APP_BLOG?.post?.isEnabled ? getPermalink(post.permalink, 'post') : 
               decoding="async"
             />
           ) : (
-              <PostCover category={post.category?.title} class="absolute inset-0 w-full h-full rounded shadow-lg" />
+              <PostCover category={post.category?.title} cover={post.cover} class="absolute inset-0 w-full h-full rounded shadow-lg" />
             )}
         </div>
       ))
   }
-  <div class="mt-2">
+  <div>
     <header>
       <div class="mb-1">
         <span class="text-sm">
           <Icon name="tabler:clock" class="w-3.5 h-3.5 inline-block -mt-0.5 dark:text-gray-400" />
-          <time datetime={String(post.publishDate)} class="inline-block">{getFormattedDate(post.publishDate)}</time>
+          <time datetime={String(post.publishDate)} class="inline-block">{getPostPeriodLabel(post)}</time>
           {
             post.author && (
               <>
@@ -89,15 +91,20 @@ const link = APP_BLOG?.post?.isEnabled ? getPermalink(post.permalink, 'post') : 
               <>
                 {' '}
                 ·{' '}
-                <a class="hover:underline" href={getPermalink(post.category.slug, 'category')}>
-                  {post.category.title}
-                </a>
+                {/* 분류 페이지가 꺼져 있으면(config.yaml blog.category.isEnabled=false) 링크 없이 글자만 — 2026-12-11 /category 404 */}
+                {APP_BLOG?.category?.isEnabled ? (
+                  <a class="hover:underline" href={getPermalink(post.category.slug, 'category')}>
+                    {post.category.title}
+                  </a>
+                ) : (
+                  <span>{post.category.title}</span>
+                )}
               </>
             )
           }
         </span>
       </div>
-      <h2 class="text-xl sm:text-2xl font-bold leading-tight mb-2 font-heading dark:text-slate-300">
+      <h2 class="text-lg sm:text-xl font-bold leading-snug mb-1.5 font-heading dark:text-slate-300 break-keep">
         {
           link ? (
             <a
@@ -113,10 +120,10 @@ const link = APP_BLOG?.post?.isEnabled ? getPermalink(post.permalink, 'post') : 
       </h2>
     </header>
 
-    {post.excerpt && <p class="flex-grow text-muted dark:text-slate-400 text-lg">{post.excerpt}</p>}
+    {post.excerpt && <p class="flex-grow text-muted dark:text-slate-400 text-base break-keep">{post.excerpt}</p>}
     {
       post.tags && Array.isArray(post.tags) ? (
-        <footer class="mt-5">
+        <footer class="mt-3">
           <PostTags tags={post.tags} />
         </footer>
       ) : (

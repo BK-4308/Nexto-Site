@@ -62,6 +62,12 @@ const postCollection = defineCollection({
     tags: z.array(z.string()).optional(),
     author: z.string().optional(),
 
+    // 2026-12-11 사용자 "날짜는 빼고 연도만" — 목록·상세에 날짜 대신 표시할 기간 문구(예 '2017~2018년').
+    // 없으면 publishDate 의 연도('2024년')를 쓴다(getPostPeriodLabel).
+    period: z.string().optional(),
+    // 표지 그림 장면 키(PostCover 의 COVER_SCENES — 예 'dosing' · 'bulk'). 없으면 분류로 고른다.
+    cover: z.string().optional(),
+
     metadata: metadataDefinition(),
   }),
 });

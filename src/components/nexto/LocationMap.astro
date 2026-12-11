@@ -1,0 +1,171 @@
+---
+/**
+ * 오시는 길(회사소개) — 2026-12-11 사용자 "이 부분 디자인 개선".
+ * 이전: AstroWind Features2 1열 카드(아이콘 + 주소 두 줄 — 넓은 상자에 글자만 있어 비어 보임)
+ * → 왼쪽 연락처 판 + 오른쪽 실제 지도(구글 지도 embed · 키 불필요).
+ *
+ * 왼쪽: 본사 표지 · 주소(복사 버튼) · 전화(tel: 링크) · 이메일(mailto:) · 네이버 지도 / 카카오맵 버튼(새 창)
+ * 오른쪽: 지도 iframe(지연 로드) — 다크 테마에선 색 반전 필터로 어둡게 맞춤.
+ * 값 = company.ts(COMPANY · MAP_LINKS) — 주소가 바뀌면 지도·링크 모두 자동으로 따라간다.
+ *
+ * @prop tagline / title / subtitle  구역 머리(SectionHead)
+ */
+import { Icon } from 'astro-icon/components';
+import SectionHead from '~/components/nexto/SectionHead.astro';
+import { COMPANY, MAP_LINKS, telHref } from '~/data/company';
+
+export interface Props {
+  tagline?: string;
+  title?: string;
+  subtitle?: string;
+}
+const { tagline = 'Location', title = '오시는 길', subtitle } = Astro.props;
+
+/** 연락처 줄(아이콘 · 라벨 · 값 · 링크) — 줄 추가는 이 배열만 */
+const rows: { icon: string; label: string; value: string; href?: string }[] = [
+  { icon: 'tabler:phone', label: '전화', value: COMPANY.tel, href: telHref(COMPANY.tel) },
+  { icon: 'tabler:mail', label: '이메일', value: COMPANY.email, href: `mailto:${COMPANY.email}` },
+];
+/** 주소 복사 후 "복사됨" 표시 시간(ms) */
+const COPIED_MS = 1800;
+---
+
+<section class="lm">
+  <div class="mx-auto max-w-6xl px-6 lg:px-8 nx-sec-y">
+    <SectionHead tagline={tagline} title={title} subtitle={subtitle} />
+
+    <div class="lm-box">
+      <!-- 왼쪽: 연락처 판 -->
+      <div class="lm-info">
+        <span class="lm-badge"><Icon name="tabler:building" /> 본사</span>
+
+        <div class="lm-addr">
+          <span class="lm-pin"><Icon name="tabler:map-pin" /></span>
+          <div>
+            <p class="lm-addr-t">{COMPANY.address}</p>
+            <button type="button" class="lm-copy" data-copy={COMPANY.address} data-ms={COPIED_MS}>
+              <Icon name="tabler:copy" class="lm-copy-i" /><Icon name="tabler:check" class="lm-copy-ok" />
+              <span class="lm-copy-t">주소 복사</span>
+            </button>
+          </div>
+        </div>
+
+        <dl class="lm-rows">
+          {
+            rows.map((r) => (
+              <div class="lm-row">
+                <dt><Icon name={r.icon} /> {r.label}</dt>
+                <dd>{r.href ? <a href={r.href}>{r.value}</a> : r.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+
+        <div class="lm-btns">
+          <a href={MAP_LINKS.naver} target="_blank" rel="noopener" class="lm-btn lm-btn-naver">
+            <span class="lm-logo">N</span> 네이버 지도
+          </a>
+          <a href={MAP_LINKS.kakao} target="_blank" rel="noopener" class="lm-btn lm-btn-kakao">
+            <span class="lm-logo">K</span> 카카오맵
+          </a>
+        </div>
+      </div>
+
+      <!-- 오른쪽: 지도 -->
+      <div class="lm-map">
+        <iframe
+          src={MAP_LINKS.embed}
+          title={`${COMPANY.nameKo} 위치 지도`}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // 주소 복사 버튼 — 클립보드에 넣고 잠깐 "복사됨" 표시(뷰 전환 뒤에도 다시 연결)
+  const bind = () => {
+    document.querySelectorAll<HTMLButtonElement>('.lm-copy').forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', async () => {
+        const label = btn.querySelector('.lm-copy-t');
+        try {
+          await navigator.clipboard.writeText(btn.dataset.copy ?? '');
+          btn.classList.add('is-done');
+          if (label) label.textContent = '복사됨';
+        } catch {
+          if (label) label.textContent = '복사 실패';
+        }
+        setTimeout(() => {
+          btn.classList.remove('is-done');
+          if (label) label.textContent = '주소 복사';
+        }, Number(btn.dataset.ms) || 1800);
+      });
+    });
+  };
+  bind();
+  document.addEventListener('astro:page-load', bind);
+</script>
+
+<style>
+  .lm { background: #f3f6fa; }
+  :global(.dark) .lm { background: var(--aw-color-bg-page); }
+
+  .lm-box {
+    margin-top: 36px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); overflow: hidden; border-radius: 20px;
+    background: #fff; border: 1px solid rgb(15 23 42 / .1); box-shadow: 0 1px 2px rgb(15 23 42 / .05), 0 12px 32px rgb(15 23 42 / .07);
+  }
+  :global(.dark) .lm-box { background: rgb(255 255 255 / .035); border-color: rgb(255 255 255 / .08); box-shadow: none; }
+  @media (max-width: 860px) { .lm-box { grid-template-columns: 1fr; } }
+
+  /* 왼쪽 판 — 위쪽 색 띠 + 다크에서 은은한 빛 */
+  .lm-info { position: relative; padding: 30px 30px 28px; display: flex; flex-direction: column; gap: 22px; }
+  .lm-info::before { content: ''; position: absolute; left: 0; top: 0; right: 0; height: 3px; background: linear-gradient(90deg, #14919b, #1c75bc); }
+  :global(.dark) .lm-info::after { content: ''; position: absolute; left: -80px; bottom: -80px; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle, rgb(56 189 248 / .1), transparent 70%); pointer-events: none; }
+
+  .lm-badge { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: rgb(28 117 188 / .08); color: #1e5f96; border: 1px solid rgb(28 117 188 / .18); }
+  :global(.dark) .lm-badge { background: rgb(125 211 252 / .08); color: #bae6fd; border-color: rgb(125 211 252 / .22); }
+  .lm-badge :global(svg) { width: 15px; height: 15px; }
+
+  .lm-addr { display: flex; gap: 14px; align-items: flex-start; }
+  .lm-pin { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, #14919b, #1c75bc); box-shadow: 0 8px 20px rgb(28 117 188 / .3); }
+  .lm-pin :global(svg) { width: 22px; height: 22px; }
+  .lm-addr-t { font-family: var(--aw-font-heading); font-size: 18px; font-weight: 800; line-height: 1.45; color: var(--aw-color-text-heading); word-break: keep-all; }
+
+  .lm-copy { margin-top: 6px; display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: var(--aw-color-text-muted); cursor: pointer; transition: color .2s; }
+  .lm-copy:hover { color: var(--aw-color-primary); }
+  .lm-copy :global(svg) { width: 15px; height: 15px; }
+  .lm-copy :global(.lm-copy-ok) { display: none; color: #10b981; }
+  .lm-copy.is-done :global(.lm-copy-ok) { display: inline; }
+  .lm-copy.is-done :global(.lm-copy-i) { display: none; }
+
+  .lm-rows { display: grid; gap: 0; border-top: 1px solid rgb(15 23 42 / .08); }
+  :global(.dark) .lm-rows { border-color: rgb(255 255 255 / .08); }
+  .lm-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgb(15 23 42 / .08); }
+  :global(.dark) .lm-row { border-color: rgb(255 255 255 / .08); }
+  .lm-row dt { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--aw-color-text-muted); }
+  .lm-row dt :global(svg) { width: 17px; height: 17px; color: var(--aw-color-primary); }
+  :global(.dark) .lm-row dt :global(svg) { color: #7dd3fc; }
+  .lm-row dd { font-size: 15px; font-weight: 600; color: var(--aw-color-text-heading); }
+  .lm-row dd a:hover { color: var(--aw-color-primary); text-decoration: underline; text-underline-offset: 3px; }
+
+  .lm-btns { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .lm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 12px; border-radius: 12px; font-size: 14px; font-weight: 700; transition: transform .2s, box-shadow .2s, filter .2s; }
+  .lm-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgb(15 23 42 / .15); filter: brightness(1.04); }
+  .lm-logo { width: 20px; height: 20px; border-radius: 6px; display: grid; place-items: center; font-size: 12px; font-weight: 900; }
+  /* 지도 서비스 고유 색(네이버 초록 · 카카오 노랑) */
+  .lm-btn-naver { background: #03c75a; color: #fff; }
+  .lm-btn-naver .lm-logo { background: #fff; color: #03c75a; }
+  .lm-btn-kakao { background: #fee500; color: #191919; }
+  .lm-btn-kakao .lm-logo { background: #191919; color: #fee500; }
+
+  .lm-map { position: relative; min-height: 360px; background: #dbe4ee; }
+  :global(.dark) .lm-map { background: #0b1626; }
+  .lm-map iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  /* 다크 테마: 지도 색 반전(밝은 지도가 튀지 않게) */
+  :global(.dark) .lm-map iframe { filter: invert(.9) hue-rotate(180deg) saturate(.7) brightness(.95); }
+  @media (max-width: 860px) { .lm-map { min-height: 300px; } }
+</style>

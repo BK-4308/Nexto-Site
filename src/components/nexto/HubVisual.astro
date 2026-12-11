@@ -121,12 +121,14 @@ const nodes = businessAreas.map((a, i) => {
   .hub-node.soon { opacity: .7; border-style: dashed; }
   .hub-node.soon small { color: #fcd34d; letter-spacing: 0; }
 
-  /* 좁은 화면: 글 뒤에 옅게 — 카드 글자는 숨기고 아이콘·연결선만(본문 글과 겹쳐 읽기 어려움 방지) */
+  /* 좁은 화면(2026-12-11): 글 뒤 옅게·잘림 → 버튼 아래 가운데에 온전히(자리 = HeroSlider 의 --hs-art-w · --hs-art-bottom) */
   @media (max-width: 900px) {
-    .hub { width: 96%; right: -22%; top: auto; bottom: 90px; transform: none; opacity: .3; }
+    .hub { left: 50%; right: auto; top: auto; bottom: var(--hs-art-bottom, 76px); transform: translateX(-50%); width: var(--hs-art-w, 80%); }
+  }
+  /* 아주 좁으면 카드 글자는 숨기고 아이콘만(카드끼리 겹침 방지) */
+  @media (max-width: 560px) {
     .hub-node { width: auto; height: auto; padding: 8px; }
     .hub-node b, .hub-node small { display: none; }
-    .hub-word, .hub-core, .hub-wave, .hub-ring { display: none; } /* 가운데 원이 버튼 뒤에 비쳐 지저분 → 모바일에선 숨김 */
   }
   /* ── 라이트 테마: 흰 카드 · 진한 파랑 선 · 가운데 원은 브랜드 남색 그대로(대비) ── */
   :global(html:not(.dark)) .hub-orbit { stroke: rgb(28 117 188 / .22); }

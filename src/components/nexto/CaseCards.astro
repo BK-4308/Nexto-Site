@@ -1,9 +1,10 @@
 ---
 /**
  * 산업 자동화 구축 사례 카드 (홈 · /services 공용 — 2026-12-09 사용자 "아이콘 이미지 부분 개선")
- * 데이터 = src/data/automation.ts automationCases (title = "고객사 — 범위" · sector · produce · ship · highlight)
+ * 데이터 = src/data/automation.ts automationCases (title = "고객사 — 범위" · sector · sites · period · groups · highlight · wide)
  *
- * 카드: [분야 색 아이콘 타일 + 번호·업종] · 고객사(크게) + 범위 · 설명 · 공정 칩(생산 / 출하) · 강조 칩(연동)
+ * 카드: [분야 색 아이콘 타일 + 번호·업종] · 고객사(크게) + 범위 · 현장·연도 줄 · 설명 · 공정 칩 묶음(groups — 생산/출하/운영 …) · 강조 칩(연동)
+ * 2026-12-11 사용자 "구축 사례 내용 더 추가" — 7건 · 현장/연도 줄 · 칩 묶음 데이터화 · wide 카드는 가로 두 칸.
  * 아이콘 타일 색 = 사업 분야 "산업 자동화" 카드와 같은 색(business.ts tone) — 사이트 전체 색 통일.
  *
  * @prop id / tagline / title / subtitle  구역 머리(가운데 정렬)
@@ -39,7 +40,7 @@ const split = (t: string) => {
         automationCases.map((c, i) => {
           const { client, scope } = split(c.title);
           return (
-            <article class="cc-card">
+            <article class={`cc-card${c.wide ? ' cc-wide' : ''}`}>
               <div class="cc-top">
                 <span class="cc-ic" style={`background:linear-gradient(135deg, ${tone[0]}, ${tone[1]})`}>
                   <Icon name={c.icon ?? 'tabler:building-factory-2'} />
@@ -53,12 +54,18 @@ const split = (t: string) => {
                 {client}
                 <span>{scope}</span>
               </h3>
+              <p class="cc-where">
+                <span><Icon name="tabler:map-pin" />{c.sites}</span>
+                <span><Icon name="tabler:calendar" />{c.period}</span>
+              </p>
               <p class="cc-desc">{c.description}</p>
               <div class="cc-chips">
-                <span class="cc-group">생산</span>
-                {c.produce.map((t) => <span class="cc-chip">{t}</span>)}
-                <span class="cc-group">출하</span>
-                {c.ship.map((t) => <span class="cc-chip">{t}</span>)}
+                {c.groups.map(([label, items]) => (
+                  <>
+                    <span class="cc-group">{label}</span>
+                    {items.map((t) => <span class="cc-chip">{t}</span>)}
+                  </>
+                ))}
                 {
                   c.highlight && (
                     <span class="cc-chip cc-hl">
@@ -109,6 +116,13 @@ const split = (t: string) => {
 
   .cc-client { font-family: var(--aw-font-heading); font-size: 22px; font-weight: 800; letter-spacing: -0.01em; color: var(--aw-color-text-heading); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
   .cc-client span { font-size: 15px; font-weight: 600; color: var(--aw-color-text-muted); }
+  /* 현장 · 연도 줄(2026-12-11) */
+  .cc-where { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: -6px; font-size: 13.5px; font-weight: 600; color: var(--aw-color-text-heading); opacity: .85; }
+  .cc-where span { display: inline-flex; align-items: center; gap: 5px; }
+  .cc-where :global(svg) { width: 15px; height: 15px; color: #14919b; }
+  :global(.dark) .cc-where :global(svg) { color: #5eead4; }
+  /* 가로 두 칸 카드(사례 수 홀수일 때 마지막) */
+  .cc-wide { grid-column: 1 / -1; }
   .cc-desc { font-size: 14.5px; line-height: 1.7; color: var(--aw-color-text-muted); word-break: keep-all; }
 
   .cc-chips { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 4px; }

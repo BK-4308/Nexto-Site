@@ -25,32 +25,23 @@ export const COMPANY = {
   mailOrderNumber: '제2026-성남분당A-1168호',
   /** 사업장 주소(사업자등록증 기준) */
   address: '경기도 성남시 분당구 야탑로 103, 708호',
-  /** 대표 전화 */
-  tel: '02-404-3350',
-  /** 팩스 */
-  fax: '02-404-3351',
-  /** 담당 휴대전화(문의 페이지 표기) */
+  /**
+   * 대표 전화 — 사이트 전체(푸터 · 회사소개 · 오시는 길 · 문의 · 검색엔진 정보)가 이 값 하나를 쓴다.
+   * 2026-12-11 사용자: 이전 값 02-404-3350 은 다른 곳에서 쓰는 번호라 사용 불가 → 휴대폰으로.
+   * rsp365.com 하단 사업자 정보(RemoteViewer/apps/web-viewer/src/legal/businessInfo.ts phone)와 같은 값.
+   */
+  tel: '010-7114-4308',
+  /** 담당 휴대전화 — 2026-12-11 부터 대표 전화(tel)와 같은 번호라 따로 표시하지 않음 */
   mobile: '010-7114-4308',
   /** 대표 이메일(문의 폼 수신 주소와 같음) */
   email: 'admin@nexto.co.kr',
 } as const;
 
 /**
- * 팩스 표시 스위치 — 2026-12-10 사용자 "팩스 번호는 사이트에서 숨겨 주세요"(번호는 개통, 사무실 회선 연결 전).
- * false = 푸터·회사소개·문의 페이지·검색엔진 정보(schema.org)에서 모두 빠진다. 회선 연결되면 true 로만 바꾸면 된다.
- * (팩스는 전자상거래법 사업자 표시 필수 항목이 아니라 숨겨도 된다. 전화번호는 필수라 숨기지 않는다.)
+ * "Tel. 010-…" 문구 — 회사소개 개요 · 문의 페이지가 쓴다.
+ * 2026-12-11 팩스 삭제(사용자: 02-404-3351 은 다른 곳에서 쓰는 번호) → 팩스 스위치(SHOW_FAX · shownFax)도 함께 없앰.
  */
-export const SHOW_FAX = false;
-
-/** 사이트에 표시할 팩스 번호(숨김이면 undefined) — 팩스를 쓰는 곳은 COMPANY.fax 대신 이것을 쓴다 */
-export const shownFax: string | undefined = SHOW_FAX ? COMPANY.fax : undefined;
-
-/**
- * "Tel. 02-… · Fax. 02-…" 문구 — 팩스 숨김이면 "Tel. 02-…" 만.
- * @param sep 전화와 팩스 사이 구분자(기본 ' · ')
- */
-export const telFaxText = (sep = ' · '): string =>
-  [`Tel. ${COMPANY.tel}`, shownFax && `Fax. ${shownFax}`].filter(Boolean).join(sep);
+export const telText = (): string => `Tel. ${COMPANY.tel}`;
 
 /** 전화번호를 tel: 링크용으로(하이픈 제거) */
 export const telHref = (n: string): string => `tel:${n.replace(/[^0-9+]/g, '')}`;
@@ -67,3 +58,43 @@ export const COMPANY_STATS: { title: string; amount: string }[] = [
   { title: '사업 분야', amount: String(businessAreas.length) },
   { title: '고객사', amount: '50' },
 ];
+
+/**
+ * 우리의 가치(회사소개 CoreValues 카드) — 2026-12-11 사용자 "디자인 개선".
+ * 문구는 이전 Steps2 그대로 · en = 카드의 영문 키워드 · icon = tabler 아이콘 · tone = 아이콘 타일 그라데이션 2색.
+ * 가치 추가·수정은 이 배열만.
+ */
+export const COMPANY_VALUES: { title: string; en: string; description: string; icon: string; tone: [string, string] }[] = [
+  {
+    title: '고객 중심',
+    en: 'Customer First',
+    description: '현장의 문제에서 출발해, 고객에게 실질적인 효과를 주는 해법을 제안합니다.',
+    icon: 'tabler:heart-handshake',
+    tone: ['#14919b', '#1c75bc'],
+  },
+  {
+    title: '검증된 기술',
+    en: 'Proven Technology',
+    description: '실증 가능한 기술만을 적용해 안정적이고 신뢰할 수 있는 시스템을 만듭니다.',
+    icon: 'tabler:shield-check',
+    tone: ['#1c75bc', '#4f46e5'],
+  },
+  {
+    title: '끝까지 책임',
+    en: 'End-to-End Care',
+    description: '구축 뒤에도 원격 지원과 유지보수로 안정적인 운영을 함께합니다.',
+    icon: 'tabler:tool',
+    tone: ['#0ea5e9', '#14919b'],
+  },
+];
+
+/**
+ * 지도 링크(오시는 길 LocationMap) — 주소(COMPANY.address)로 검색하므로 주소만 바뀌면 함께 바뀐다.
+ * embed = 페이지에 넣는 구글 지도(키 불필요) · naver / kakao = 새 창으로 여는 지도 앱 검색.
+ */
+const ADDR_Q = encodeURIComponent(COMPANY.address);
+export const MAP_LINKS = {
+  embed: `https://maps.google.com/maps?q=${ADDR_Q}&hl=ko&z=16&output=embed`,
+  naver: `https://map.naver.com/p/search/${ADDR_Q}`,
+  kakao: `https://map.kakao.com/link/search/${ADDR_Q}`,
+} as const;

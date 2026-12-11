@@ -2,6 +2,9 @@
 import { Icon } from 'astro-icon/components';
 import { getPermalink } from '~/utils/permalinks';
 import Button from '~/components/ui/Button.astro';
+import { useI18n } from '~/i18n';
+
+const { t } = useI18n(Astro.url);
 
 export interface Props {
   prevUrl?: string;
@@ -10,7 +13,7 @@ export interface Props {
   nextText?: string;
 }
 
-const { prevUrl, nextUrl, prevText = '최근 소식', nextText = '이전 소식' } = Astro.props;
+const { prevUrl, nextUrl, prevText = t.blog.newer, nextText = t.blog.older } = Astro.props;
 ---
 
 {

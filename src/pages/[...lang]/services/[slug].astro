@@ -24,38 +24,49 @@ import ServiceApproach from '~/components/nexto/service/ServiceApproach.astro';
 import ServiceScope from '~/components/nexto/service/ServiceScope.astro';
 import ServiceOutcomes from '~/components/nexto/service/ServiceOutcomes.astro';
 import ServiceNext from '~/components/nexto/service/ServiceNext.astro';
-import { services, type ServiceDetail } from '~/data/services';
+import { services } from '~/data/services';
+import { businessAreas } from '~/data/business';
 import { breadcrumbLd, offeringLd } from '~/data/seo';
+import { localeStaticPaths, localize, useI18n } from '~/i18n';
 
-/** 정적 경로 생성: services 데이터의 slug마다 페이지 1개 */
+/** 정적 경로 생성: 언어 × services 데이터의 slug마다 페이지 1개(/services/mes · /en/services/mes …) */
 export async function getStaticPaths() {
-  return services.map((service, index) => ({
-    params: { slug: service.slug },
-    props: { service, index },
-  }));
+  return localeStaticPaths().flatMap(({ params }) =>
+    services.map((service, index) => ({
+      params: { ...params, slug: service.slug },
+      props: { slug: service.slug, index },
+    }))
+  );
 }
 
 interface Props {
-  service: ServiceDetail;
+  slug: string;
   /** 표시 순서(0부터) — 히어로 라벨 번호 "SOLUTION 0n" */
   index: number;
 }
-const { service, index } = Astro.props;
+const { slug, index } = Astro.props;
+const { locale, t, link } = useI18n(Astro.url);
+const service = localize(services.find((s) => s.slug === slug)!, locale);
+/** 허브 이름("산업 자동화") — business.ts 의 산업 자동화 분야 이름(한 곳에서) */
+const hubName = localize(businessAreas.find((a) => a.detail === 'services')!.title, locale);
 
 const metadata = {
-  title: `${service.title} — 산업 자동화`,
+  title: t.solution.pageTitle(service.title, hubName),
   description: service.summary,
 };
 
 // 구조화 데이터: 홈 › 사업 분야 › 산업 자동화 › 이 솔루션 + Service
 const path = `/services/${service.slug}`;
 const structuredData = [
-  breadcrumbLd([
-    { name: '사업 분야', path: '/business' },
-    { name: '산업 자동화', path: '/services' },
-    { name: service.title, path },
-  ]),
-  offeringLd('Service', service.title, service.summary, path),
+  breadcrumbLd(
+    [
+      { name: t.businessHub.title, path: '/business' },
+      { name: hubName, path: '/services' },
+      { name: service.title, path },
+    ],
+    locale
+  ),
+  offeringLd('Service', service.title, service.summary, link(path)),
 ];
 
 /** 히어로 라벨 — "SOLUTION 02 · MANUFACTURING EXECUTION" */
@@ -68,8 +79,8 @@ const tagline = `Solution ${String(index + 1).padStart(2, '0')} · ${service.en}
     headline={service.title}
     intro={service.summary}
     actions={[
-      { text: '문의하기', href: '/contact', icon: 'tabler:mail' },
-      { text: '솔루션 전체 보기', href: '/services#solutions', icon: 'tabler:layout-grid' },
+      { text: t.common.contact, href: link('/contact'), icon: 'tabler:mail' },
+      { text: t.solution.allSolutions, href: link('/services#solutions'), icon: 'tabler:layout-grid' },
     ]}
   >
     <ServiceCoreArt

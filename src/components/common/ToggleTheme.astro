@@ -2,6 +2,9 @@
 import { Icon } from 'astro-icon/components';
 
 import { UI } from 'astrowind:config';
+import { useI18n } from '~/i18n';
+
+const { t } = useI18n(Astro.url);
 
 export interface Props {
   label?: string;
@@ -11,7 +14,7 @@ export interface Props {
 }
 
 const {
-  label = '라이트/다크 화면 전환',
+  label = t.theme.toggle,
   class:
     className = 'text-muted dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 focus:outline-none focus:ring-4 focus:ring-gray-200 dark:focus:ring-gray-700 rounded-lg text-sm p-2.5 inline-flex items-center',
   iconClass = 'w-6 h-6',
@@ -28,11 +31,11 @@ const {
     <button type="button" class:list={['theme-pill', className]} aria-label={label} title={label} data-aw-toggle-color-scheme>
       <span class="theme-light">
         <Icon name="tabler:sun-filled" class={iconClass} />
-        <span class="theme-txt">라이트</span>
+        <span class="theme-txt">{t.theme.light}</span>
       </span>
       <span class="theme-dark">
         <Icon name="tabler:moon-filled" class={iconClass} />
-        <span class="theme-txt">다크</span>
+        <span class="theme-txt">{t.theme.dark}</span>
       </span>
     </button>
   )

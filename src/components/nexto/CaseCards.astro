@@ -13,6 +13,7 @@ import { Icon } from 'astro-icon/components';
 import SectionHead from '~/components/nexto/SectionHead.astro';
 import { automationCases } from '~/data/automation';
 import { businessAreas } from '~/data/business';
+import { localize, useI18n } from '~/i18n';
 
 export interface Props {
   id?: string;
@@ -20,7 +21,10 @@ export interface Props {
   title?: string;
   subtitle?: string;
 }
-const { id, tagline = 'Case Studies', title = '산업 자동화 구축 사례', subtitle } = Astro.props;
+const { locale, t } = useI18n(Astro.url);
+const { id, tagline = 'Case Studies', title = t.sections.cases, subtitle } = Astro.props;
+/** 사례 — 현재 언어로 푼 것 */
+const cases = localize(automationCases, locale);
 
 /** 아이콘 타일 색 = 산업 자동화 분야 색(없으면 브랜드 블루) */
 const tone = businessAreas.find((a) => a.slug === 'industrial-automation')?.tone ?? ['#0d4f86', '#1c75bc'];
@@ -37,7 +41,7 @@ const split = (t: string) => {
 
     <div class="cc-grid">
       {
-        automationCases.map((c, i) => {
+        cases.map((c, i) => {
           const { client, scope } = split(c.title);
           return (
             <article class={`cc-card${c.wide ? ' cc-wide' : ''}`}>
@@ -63,7 +67,7 @@ const split = (t: string) => {
                 {c.groups.map(([label, items]) => (
                   <>
                     <span class="cc-group">{label}</span>
-                    {items.map((t) => <span class="cc-chip">{t}</span>)}
+                    {items.map((chip) => <span class="cc-chip">{chip}</span>)}
                   </>
                 ))}
                 {

@@ -15,15 +15,18 @@
 import { Icon } from 'astro-icon/components';
 import SectionHead from '~/components/nexto/SectionHead.astro';
 import type { InfoItem } from '~/data/automation';
+import { useI18n, type Resolved } from '~/i18n';
 
 export interface Props {
   id?: string;
   tagline?: string;
   title: string;
   subtitle?: string;
-  items: InfoItem[];
+  /** 그 언어로 푼 강점(localize(automationStrengths, locale)) */
+  items: Resolved<InfoItem>[];
 }
 const { id, tagline = 'Why NEXTO', title, subtitle, items } = Astro.props;
+const { t } = useI18n(Astro.url);
 
 /** 제어반 PLC 모듈 열(x 위치) · LED 색 순환 */
 const MODULES = [64, 92, 120, 148, 176];
@@ -134,8 +137,8 @@ const BARS = [26, 40, 32, 48, 36, 44];
             <rect x="330" y="300" width="172" height="44" rx="10" class="why-toast-bg" />
             <circle cx="350" cy="322" r="9" class="why-ok" />
             <path d="M345.5,322 l3,3 l6,-6" class="why-ok-check" />
-            <text x="366" y="318" class="why-toast-t">원격 점검 완료</text>
-            <text x="366" y="333" class="why-toast-s">현장 방문 없이 조치</text>
+            <text x="366" y="318" class="why-toast-t">{t.art.why.toastTitle}</text>
+            <text x="366" y="333" class="why-toast-s">{t.art.why.toastSub}</text>
           </g>
         </svg>
       </figure>

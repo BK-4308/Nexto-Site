@@ -9,6 +9,7 @@
  *   분야 상세 = Service(또는 SoftwareApplication). schema.org 어휘.
  */
 import { COMPANY } from './company';
+import { DEFAULT_LOCALE, localeConfig, localizePath, useUi, type Locale } from '~/i18n';
 
 /** 사이트 대표 주소(끝 / 없음) — config.yaml site.site 와 맞출 것 */
 export const SITE_URL = 'https://nexto.co.kr';
@@ -56,22 +57,25 @@ export function organizationLd(): JsonLd {
   };
 }
 
-/** 웹사이트(WebSite) — 모든 페이지 공통 */
-export function websiteLd(): JsonLd {
+/** 웹사이트(WebSite) — 모든 페이지 공통 · 언어 = 그 페이지 언어(2026-12-11 영어판) */
+export function websiteLd(locale: Locale = DEFAULT_LOCALE): JsonLd {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     '@id': `${SITE_URL}/#website`,
-    url: SITE_URL,
-    name: COMPANY.nameKo,
-    inLanguage: 'ko-KR',
+    url: absUrl(localizePath('/', locale)),
+    name: useUi(locale).meta.siteName,
+    inLanguage: localeConfig(locale).htmlLang,
     publisher: { '@id': `${SITE_URL}/#organization` },
   };
 }
 
-/** 이동 경로(BreadcrumbList) — [{name, path}] 순서대로(홈은 자동으로 맨 앞) */
-export function breadcrumbLd(trail: { name: string; path: string }[]): JsonLd {
-  const items = [{ name: '홈', path: '/' }, ...trail];
+/**
+ * 이동 경로(BreadcrumbList) — [{name, path}] 순서대로(홈은 자동으로 맨 앞).
+ * path 는 언어 없는 경로('/business')로 주면 locale 접두어가 자동으로 붙는다.
+ */
+export function breadcrumbLd(trail: { name: string; path: string }[], locale: Locale = DEFAULT_LOCALE): JsonLd {
+  const items = [{ name: useUi(locale).common.home, path: '/' }, ...trail].map((it) => ({ ...it, path: localizePath(it.path, locale) }));
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',

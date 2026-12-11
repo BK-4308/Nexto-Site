@@ -1,0 +1,43 @@
+---
+/**
+ * 사업 분야 허브(/business) — 4분야 카드(BusinessAreas 공용 컴포넌트) + 문의 CTA.
+ * 분야 내용은 src/data/business.ts 한 곳에서 관리한다.
+ */
+import Layout from '~/layouts/PageLayout.astro';
+import PageHero from '~/components/nexto/PageHero.astro';
+import TechStackArt from '~/components/nexto/TechStackArt.astro';
+import BusinessAreas from '~/components/nexto/BusinessAreas.astro';
+import CallToAction from '~/components/widgets/CallToAction.astro';
+import { breadcrumbLd } from '~/data/seo';
+import { localeStaticPaths, useI18n } from '~/i18n';
+
+/** 언어마다 한 벌(/business · /en/business) */
+export const getStaticPaths = localeStaticPaths;
+
+const { locale, t, link } = useI18n(Astro.url);
+
+const metadata = {
+  title: t.businessHub.title,
+  description: t.businessHub.description,
+};
+---
+
+<Layout metadata={metadata} structuredData={[breadcrumbLd([{ name: t.businessHub.title, path: '/business' }], locale)]}>
+  <PageHero
+    tagline="Business"
+    headline={t.businessHub.heroTitle}
+    intro={t.businessHub.heroIntro}
+    actions={[{ text: t.common.contact, href: link('/contact'), icon: 'tabler:mail' }]}
+  >
+    <!-- 오른쪽 "기술 스택 3층" 그림(2026-12-09 사용자 "허전 → 첨단 기술 비즈니스처럼") -->
+    <TechStackArt slot="art" />
+  </PageHero>
+
+  <BusinessAreas subtitle={t.businessHub.areasSubtitle} more={false} />
+
+  <CallToAction
+    actions={[{ variant: 'primary', text: t.common.contact, href: link('/contact'), icon: 'tabler:mail' }]}
+    title={t.businessHub.ctaTitle}
+    subtitle={t.businessHub.ctaSubtitle}
+  />
+</Layout>

@@ -1,24 +1,33 @@
 ---
+/**
+ * 404 — 운영 nginx 는 `error_page 404 /404.html` 하나만 쓴다(공용 서버 설정은 바꾸지 않는다).
+ * 그래서 언어별 404 를 따로 만들지 않고, 한 페이지에 모든 언어(LOCALES 순서)로 안내한다 — 2026-12-11 영어판.
+ * 문구 = 화면 문구 사전 notFound(언어를 추가하면 여기도 자동으로 한 줄 늘어난다).
+ */
 import Layout from '~/layouts/Layout.astro';
-import { getHomePermalink } from '~/utils/permalinks';
+import { LOCALES, localizePath, localeConfig, useUi } from '~/i18n';
 
-// 2026-12-11 영문 기본 문구 → 한국어(모바일 점검 중 발견)
-const title = `페이지를 찾을 수 없습니다`;
+const items = LOCALES.map((l) => ({ ...localeConfig(l.code), t: useUi(l.code), home: localizePath('/', l.code) }));
+const title = items.map((i) => i.t.notFound.title).join(' · ');
 ---
 
-<Layout metadata={{ title }}>
+<Layout metadata={{ title, robots: { index: false, follow: false } }}>
   <section class="flex items-center h-full p-16">
     <div class="container flex flex-col items-center justify-center px-5 mx-auto my-8">
       <div class="max-w-md text-center">
         <h2 class="mb-8 font-bold text-9xl">
-          <span class="sr-only">오류</span>
+          <span class="sr-only">{items[0].t.notFound.error}</span>
           <span class="text-primary">404</span>
         </h2>
-        <p class="text-2xl font-semibold md:text-3xl break-keep">요청하신 페이지를 찾을 수 없습니다.</p>
-        <p class="mt-4 mb-8 text-base text-muted dark:text-slate-400 break-keep">
-          주소가 바뀌었거나 삭제된 페이지일 수 있습니다. 홈에서 원하시는 내용을 찾아보세요.
-        </p>
-        <a rel="noopener noreferrer" href={getHomePermalink()} class="btn">홈으로 가기</a>
+        {
+          items.map((i, n) => (
+            <div lang={i.htmlLang} class:list={[{ 'mt-10 pt-8 border-t border-gray-200 dark:border-white/10': n > 0 }]}>
+              <p class:list={['font-semibold break-keep', n === 0 ? 'text-2xl md:text-3xl' : 'text-xl md:text-2xl']}>{i.t.notFound.heading}</p>
+              <p class="mt-4 mb-6 text-base text-muted dark:text-slate-400 break-keep">{i.t.notFound.body}</p>
+              <a rel="noopener noreferrer" href={i.home} class="btn">{i.t.notFound.home}</a>
+            </div>
+          ))
+        }
       </div>
     </div>
   </section>

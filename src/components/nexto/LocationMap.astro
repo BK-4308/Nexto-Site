@@ -12,19 +12,24 @@
  */
 import { Icon } from 'astro-icon/components';
 import SectionHead from '~/components/nexto/SectionHead.astro';
-import { COMPANY, MAP_LINKS, telHref } from '~/data/company';
+import { COMPANY, companyText, mapLinks, telHref } from '~/data/company';
+import { useI18n } from '~/i18n';
 
 export interface Props {
   tagline?: string;
   title?: string;
   subtitle?: string;
 }
-const { tagline = 'Location', title = '오시는 길', subtitle } = Astro.props;
+const { locale, t } = useI18n(Astro.url);
+const { tagline = 'Location', title = t.sections.location, subtitle } = Astro.props;
+const c = companyText(locale);
+/** 지도 링크(구글 지도 화면 언어 = 현재 언어) */
+const MAP_LINKS = mapLinks(locale);
 
 /** 연락처 줄(아이콘 · 라벨 · 값 · 링크) — 줄 추가는 이 배열만 */
 const rows: { icon: string; label: string; value: string; href?: string }[] = [
-  { icon: 'tabler:phone', label: '전화', value: COMPANY.tel, href: telHref(COMPANY.tel) },
-  { icon: 'tabler:mail', label: '이메일', value: COMPANY.email, href: `mailto:${COMPANY.email}` },
+  { icon: 'tabler:phone', label: t.location.phone, value: COMPANY.tel, href: telHref(COMPANY.tel) },
+  { icon: 'tabler:mail', label: t.location.email, value: COMPANY.email, href: `mailto:${COMPANY.email}` },
 ];
 /** 주소 복사 후 "복사됨" 표시 시간(ms) */
 const COPIED_MS = 1800;
@@ -37,15 +42,15 @@ const COPIED_MS = 1800;
     <div class="lm-box">
       <!-- 왼쪽: 연락처 판 -->
       <div class="lm-info">
-        <span class="lm-badge"><Icon name="tabler:building" /> 본사</span>
+        <span class="lm-badge"><Icon name="tabler:building" /> {t.location.hq}</span>
 
         <div class="lm-addr">
           <span class="lm-pin"><Icon name="tabler:map-pin" /></span>
           <div>
-            <p class="lm-addr-t">{COMPANY.address}</p>
-            <button type="button" class="lm-copy" data-copy={COMPANY.address} data-ms={COPIED_MS}>
+            <p class="lm-addr-t">{c.address}</p>
+            <button type="button" class="lm-copy" data-copy={c.address} data-ms={COPIED_MS} data-l-copy={t.location.copy} data-l-copied={t.location.copied} data-l-failed={t.location.copyFailed}>
               <Icon name="tabler:copy" class="lm-copy-i" /><Icon name="tabler:check" class="lm-copy-ok" />
-              <span class="lm-copy-t">주소 복사</span>
+              <span class="lm-copy-t">{t.location.copy}</span>
             </button>
           </div>
         </div>
@@ -63,10 +68,10 @@ const COPIED_MS = 1800;
 
         <div class="lm-btns">
           <a href={MAP_LINKS.naver} target="_blank" rel="noopener" class="lm-btn lm-btn-naver">
-            <span class="lm-logo">N</span> 네이버 지도
+            <span class="lm-logo">N</span> {t.location.naver}
           </a>
           <a href={MAP_LINKS.kakao} target="_blank" rel="noopener" class="lm-btn lm-btn-kakao">
-            <span class="lm-logo">K</span> 카카오맵
+            <span class="lm-logo">K</span> {t.location.kakao}
           </a>
         </div>
       </div>
@@ -75,7 +80,7 @@ const COPIED_MS = 1800;
       <div class="lm-map">
         <iframe
           src={MAP_LINKS.embed}
-          title={`${COMPANY.nameKo} 위치 지도`}
+          title={t.location.mapTitle(c.name)}
           loading="lazy"
           referrerpolicy="no-referrer-when-downgrade"
           allowfullscreen></iframe>
@@ -95,13 +100,13 @@ const COPIED_MS = 1800;
         try {
           await navigator.clipboard.writeText(btn.dataset.copy ?? '');
           btn.classList.add('is-done');
-          if (label) label.textContent = '복사됨';
+          if (label) label.textContent = btn.dataset.lCopied ?? '';
         } catch {
-          if (label) label.textContent = '복사 실패';
+          if (label) label.textContent = btn.dataset.lFailed ?? '';
         }
         setTimeout(() => {
           btn.classList.remove('is-done');
-          if (label) label.textContent = '주소 복사';
+          if (label) label.textContent = btn.dataset.lCopy ?? '';
         }, Number(btn.dataset.ms) || 1800);
       });
     });

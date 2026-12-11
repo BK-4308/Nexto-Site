@@ -9,7 +9,12 @@
  * 동작 줄이기 사용자는 멈춘 그림.
  */
 import { Icon } from 'astro-icon/components';
-import { businessAreas } from '~/data/business';
+import { businessAreas as businessAreasData } from '~/data/business';
+import { localize, useI18n } from '~/i18n';
+
+const { locale, t } = useI18n(Astro.url);
+/** 현재 언어로 푼 분야 */
+const businessAreas = localize(businessAreasData, locale);
 
 /* 그림 좌표계 — 카드 위치는 이 좌표를 % 로 바꿔 쓴다 */
 const W = 560;
@@ -19,8 +24,7 @@ const CY = H / 2;
 const RX = 205; // 분야 카드가 놓이는 타원 반지름(가로)
 const RY = 150; // (세로)
 
-/** 이름 짧게: "디지털 사이니지 (DID)" → "디지털 사이니지", "원격 지원 RemoteSupport" → "원격 지원" */
-const shortTitle = (t: string) => t.replace(/\s*\(.*\)$/, '').replace(/\s+[A-Za-z][A-Za-z0-9]*$/, '');
+/** 카드 이름 = 분야 short(business.ts — 언어별 짧은 이름) */
 
 /* 분야를 타원 둘레에 고르게 — 왼쪽 위(-135°)부터 시계 방향 */
 const nodes = businessAreas.map((a, i) => {
@@ -74,8 +78,8 @@ const nodes = businessAreas.map((a, i) => {
         <span class="hub-ic" style={`background:linear-gradient(135deg, ${nd.area.tone[0]}, ${nd.area.tone[1]})`}>
           <Icon name={nd.area.icon} />
         </span>
-        <b>{shortTitle(nd.area.title)}</b>
-        <small>{nd.soon ? '준비 중' : nd.area.label}</small>
+        <b>{nd.area.short}</b>
+        <small>{nd.soon ? t.common.comingSoon : nd.area.label}</small>
       </div>
     ))
   }

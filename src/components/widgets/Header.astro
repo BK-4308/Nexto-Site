@@ -3,9 +3,10 @@ import { Icon } from 'astro-icon/components';
 import Logo from '~/components/Logo.astro';
 import ToggleTheme from '~/components/common/ToggleTheme.astro';
 import ToggleMenu from '~/components/common/ToggleMenu.astro';
+import LanguageSwitch from '~/components/common/LanguageSwitch.astro';
+import { useI18n, type Locale } from '~/i18n';
 import Button from '~/components/ui/Button.astro';
 
-import { getHomePermalink } from '~/utils/permalinks';
 import { trimSlash, getAsset } from '~/utils/permalinks';
 import type { CallToAction } from '~/types';
 
@@ -30,6 +31,8 @@ export interface Props {
   showToggleTheme?: boolean;
   showRssFeed?: boolean;
   position?: string;
+  /** 언어별 대응 주소(소식 글 등) — 언어 선택 스위치로 */
+  alternates?: Partial<Record<Locale, string>>;
 }
 
 const {
@@ -42,7 +45,11 @@ const {
   showToggleTheme = false,
   showRssFeed = false,
   position = 'center',
+  alternates,
 } = Astro.props;
+
+// 로고 → 현재 언어의 홈
+const { link } = useI18n(Astro.url);
 
 const currentPath = `/${trimSlash(new URL(Astro.url).pathname)}`;
 ---
@@ -71,10 +78,12 @@ const currentPath = `/${trimSlash(new URL(Astro.url).pathname)}`;
     ]}
   >
     <div class:list={[{ 'mr-auto rtl:mr-0 rtl:ml-auto': position === 'right' }, 'flex justify-between']}>
-      <a class="flex items-center" href={getHomePermalink()}>
+      <a class="flex items-center" href={link('/')}>
         <Logo />
       </a>
-      <div class="flex items-center md:hidden">
+      <div class="flex items-center gap-2 md:hidden">
+        <!-- 모바일: 언어 선택은 메뉴를 열지 않아도 보이게 위 줄에 -->
+        <LanguageSwitch alternates={alternates} />
         <ToggleMenu />
       </div>
     </div>
@@ -136,7 +145,9 @@ const currentPath = `/${trimSlash(new URL(Astro.url).pathname)}`;
       ]}
     >
       <div class="items-center flex justify-between w-full md:w-auto">
-        <div class="flex">
+        <div class="flex items-center gap-2">
+          <!-- 넓은 화면: 언어 선택(모바일은 위 줄에 따로) -->
+          <div class="hidden md:block"><LanguageSwitch alternates={alternates} /></div>
           {showToggleTheme && <ToggleTheme iconClass="w-6 h-6 md:w-5 md:h-5 md:inline-block" />}
           {
             showRssFeed && (

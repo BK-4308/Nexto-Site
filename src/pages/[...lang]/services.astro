@@ -16,9 +16,15 @@ import Layout from '~/layouts/PageLayout.astro';
 import { businessAreas } from '~/data/business';
 import { automationSteps, automationStrengths } from '~/data/automation';
 import { breadcrumbLd, offeringLd } from '~/data/seo';
+import { localeStaticPaths, localize, useI18n } from '~/i18n';
+
+/** 언어마다 한 벌(/services · /en/services) */
+export const getStaticPaths = localeStaticPaths;
+
+const { locale, t, link } = useI18n(Astro.url);
 
 // 이 페이지가 맡는 사업 분야(이름·요약은 business.ts 한 곳에서)
-const area = businessAreas.find((a) => a.detail === 'services')!;
+const area = localize(businessAreas, locale).find((a) => a.detail === 'services')!;
 
 const metadata = {
   title: area.title,
@@ -26,11 +32,14 @@ const metadata = {
 };
 
 const structuredData = [
-  breadcrumbLd([
-    { name: '사업 분야', path: '/business' },
-    { name: area.title, path: '/services' },
-  ]),
-  offeringLd('Service', area.title, area.summary, '/services', { serviceType: '산업 자동화 시스템 구축·운영' }),
+  breadcrumbLd(
+    [
+      { name: t.businessHub.title, path: '/business' },
+      { name: area.title, path: '/services' },
+    ],
+    locale
+  ),
+  offeringLd('Service', area.title, area.summary, link('/services'), { serviceType: t.automationHub.serviceType }),
 ];
 
 
@@ -39,9 +48,9 @@ const structuredData = [
 <Layout metadata={metadata} structuredData={structuredData}>
   <PageHero
     tagline={area.label}
-    headline={'공정을 멈추지 않게,\n현장에 맞춘 자동화'}
-    intro="사료공장·하수처리장·소각장·일반 공장의 공정 제어와 생산 관리(MES)를 설계·구축하고, 운영·유지보수까지 함께합니다."
-    actions={[{ text: '문의하기', href: '/contact', icon: 'tabler:mail' }]}
+    headline={t.automationHub.heroTitle}
+    intro={t.automationHub.heroIntro}
+    actions={[{ text: t.common.contact, href: link('/contact'), icon: 'tabler:mail' }]}
   >
     <!-- 오른쪽 "AI 디지털 트윈 공장 홀로그램"(2026-12-09 사용자 "첨단기술·AI·사이버틱") · 아래 칩 = 분야 키워드 -->
     <FactoryHoloArt slot="art" tags={area.keywords} />
@@ -50,32 +59,32 @@ const structuredData = [
   <!-- 하위 솔루션 (데이터 주도, 각 카드 → 상세 페이지) — 12-09 "더 세련되게" → 전용 카드 -->
   <SolutionCards
     id="solutions"
-    subtitle="진단부터 구축·운영까지 — 현장에 필요한 기술을 제공합니다. 각 솔루션의 상세 내용을 확인하세요."
+    subtitle={t.automationHub.solutionsSubtitle}
   />
 
   <!-- 적용 분야 — 12-10 "좀 더 비주얼하게" → 업종별 움직이는 장면 카드(데이터 = automation.ts automationIndustries) -->
   <IndustryCards
     id="industries"
-    subtitle="사료 제조를 중심으로, 공정 자동화가 필요한 다양한 현장에 적용합니다."
+    subtitle={t.automationHub.industriesSubtitle}
   />
 
   <!-- 도입 단계 — 12-10 생산라인 사진 → 도입 로드맵 홀로그램(계단 발판 · 빛 점이 오름) -->
   <AdoptionRoadmap
     id="roadmap"
-    title="단계적으로 함께 만듭니다."
-    subtitle="효과가 큰 곳부터 한 단계씩 — 단계마다 결과를 확인하며 나아갑니다."
-    steps={automationSteps}
+    title={t.automationHub.roadmapTitle}
+    subtitle={t.automationHub.roadmapSubtitle}
+    steps={localize(automationSteps, locale)}
   />
 
   <!-- 구축 사례 -->
-  <CaseCards id="cases" title="구축 사례" subtitle="사료 제조 공장의 생산·출하 자동화부터 공공 환경시설 운영 자동화까지, 넥스투가 구축·운영하고 있습니다." />
+  <CaseCards id="cases" title={t.automationHub.casesTitle} subtitle={t.home.casesSubtitle} />
 
   <!-- 강점 — 12-10 제어반 사진 → 원격 유지보수 장면(제어반 · 암호화 연결 · 원격 노트북) -->
-  <WhyNexto id="why" title="왜 넥스투인가" subtitle="설계부터 운영까지, 현장을 멈추지 않게 지원합니다." items={automationStrengths} />
+  <WhyNexto id="why" title={t.automationHub.whyTitle} subtitle={t.automationHub.whySubtitle} items={localize(automationStrengths, locale)} />
 
   <CallToAction
-    actions={[{ variant: 'primary', text: '문의하기', href: '/contact', icon: 'tabler:mail' }]}
-    title="도입을 검토 중이신가요?"
-    subtitle="현 수준 진단부터 구축까지, 넥스투가 함께 고민하겠습니다."
+    actions={[{ variant: 'primary', text: t.common.contact, href: link('/contact'), icon: 'tabler:mail' }]}
+    title={t.automationHub.ctaTitle}
+    subtitle={t.automationHub.ctaSubtitle}
   />
 </Layout>

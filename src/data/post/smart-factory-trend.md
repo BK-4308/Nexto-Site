@@ -3,7 +3,7 @@ publishDate: 2026-06-10T00:00:00Z
 author: 넥스투
 title: 스마트 팩토리, 어디서부터 시작해야 할까
 excerpt: 스마트 팩토리 도입을 고민하는 제조 기업을 위한 단계적 접근 방법을 정리했습니다.
-category: 인사이트
+category: insight
 tags:
   - 스마트팩토리
   - 인사이트

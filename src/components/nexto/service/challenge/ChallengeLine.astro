@@ -14,9 +14,11 @@
 import SceneGrid from './SceneGrid.astro';
 import SceneTag from './SceneTag.astro';
 import { SCENE_W as W, SCENE_H as H, SCENE_COLOR as C, type SceneProps } from './scene';
+import { useI18n } from '~/i18n';
 
 export type Props = SceneProps;
 const { tone } = Astro.props;
+const { t } = useI18n(Astro.url);
 
 /** 컨베이어 왼쪽·오른쪽 끝 x · 박스 무늬 반복 길이 */
 const BELT_X0 = 86;
@@ -66,9 +68,9 @@ const SENSOR_X = 488;
 
   <!-- 줄 이름 -->
   <text x="14" y={MANUAL.top - 6} class="ln-lbl" fill={C.warn}>MANUAL</text>
-  <text x="14" y={MANUAL.top + 8} class="ln-sub">수작업</text>
+  <text x="14" y={MANUAL.top + 8} class="ln-sub">{t.art.challenge.manual}</text>
   <text x="14" y={AUTO.top - 6} class="ln-lbl" fill={tone[1]}>AUTO</text>
-  <text x="14" y={AUTO.top + 8} class="ln-sub">자동 라인</text>
+  <text x="14" y={AUTO.top + 8} class="ln-sub">{t.art.challenge.autoLine}</text>
 
   <!-- ── MANUAL 줄 ── -->
   <rect x={BELT_X0} y={MANUAL.top} width={BELT_X1 - BELT_X0} height={BELT_H} rx="7" class="ln-belt" />

@@ -3,7 +3,7 @@ publishDate: 2026-12-02T00:00:00Z
 author: 넥스투
 title: '광명 공공폐수처리시설 자동화 구축'
 excerpt: '광명 공공폐수처리시설 — 운영데이터 자동화 · 설비관리 시스템'
-category: 구축 사례
+category: project
 cover: water
 tags:
   - 구축사례

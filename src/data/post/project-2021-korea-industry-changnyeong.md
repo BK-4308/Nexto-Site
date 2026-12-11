@@ -3,7 +3,7 @@ publishDate: 2021-12-01T00:00:00Z
 author: 넥스투
 title: '고려산업 창녕 공장 자동화 구축'
 excerpt: '고려산업 창녕 공장 — 도징라인 자동화 · 벌크 출하 자동화 · 계근 시스템 · ERP 연동'
-category: 구축 사례
+category: project
 cover: weigh
 tags:
   - 구축사례

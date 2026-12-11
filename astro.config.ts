@@ -14,6 +14,7 @@ import compress from 'astro-compress';
 import type { AstroIntegration } from 'astro';
 
 import astrowind from './vendor/integration';
+import { LOCALES, DEFAULT_LOCALE } from './src/i18n/config';
 
 import { readingTimeRemarkPlugin, responsiveTablesRehypePlugin } from './src/utils/frontmatter';
 
@@ -27,7 +28,14 @@ export default defineConfig({
   output: 'static',
 
   integrations: [
-    sitemap(),
+    // 사이트맵에 언어별 대응 주소(hreflang) — 언어 목록은 src/i18n/config.ts 한 곳(2026-12-11 영어판)
+    //  주소 첫 마디가 언어 접두어(en …)면 그 언어, 아니면 기본 언어로 묶인다.
+    sitemap({
+      i18n: {
+        defaultLocale: DEFAULT_LOCALE,
+        locales: Object.fromEntries(LOCALES.map((l) => [l.prefix || l.code, l.htmlLang])),
+      },
+    }),
     mdx(),
     icon({
       include: {

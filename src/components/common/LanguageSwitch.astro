@@ -1,0 +1,57 @@
+---
+/**
+ * 언어 선택 스위치(2026-12-11 영어판 — 사용자 "언어 선택할 수 있도록").
+ * -------------------------------------------------------------
+ * - 언어 목록 = src/i18n/config.ts LOCALES(언어를 추가하면 버튼이 자동으로 늘어난다).
+ * - 누르면 "지금 보고 있는 페이지"의 그 언어판으로 간다(getAlternates — 접두어만 바꾼 주소,
+ *   소식 글처럼 언어마다 있는지 다른 페이지는 alternates 로 직접 받은 주소).
+ * - 자동 이동(브라우저 언어 감지)은 하지 않는다(사용자 결정) — 오직 이 스위치로만 바뀐다.
+ * - 모양 = 알약형 토글(현재 언어 강조) · 읽는 사람이 자기 언어를 찾도록 이름은 각 언어로(KO · EN, title = 한국어 · English).
+ *
+ * @prop alternates  언어별 주소 직접 지정(없으면 자동)
+ * @prop class       바깥 클래스(위치 조정)
+ */
+import { LOCALES, getAlternates, useI18n, type Locale } from '~/i18n';
+
+export interface Props {
+  alternates?: Partial<Record<Locale, string>>;
+  class?: string;
+}
+const { alternates: override, class: className = '' } = Astro.props;
+const { locale, t } = useI18n(Astro.url);
+const hrefs = Object.fromEntries(getAlternates(Astro.url, override).map((a) => [a.locale, a.href])) as Record<Locale, string>;
+---
+
+<nav class:list={['ls', className]} aria-label={t.lang.switchLabel}>
+  {
+    LOCALES.map((l) => {
+      const active = l.code === locale;
+      return (
+        <a
+          href={hrefs[l.code as Locale]}
+          hreflang={l.htmlLang}
+          lang={l.htmlLang}
+          title={l.label}
+          aria-current={active ? 'true' : undefined}
+          class:list={['ls-opt', { 'is-active': active }]}
+          data-astro-reload
+        >
+          {l.short}
+        </a>
+      );
+    })
+  }
+</nav>
+
+<style>
+  .ls { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid rgb(15 23 42 / .14); }
+  :global(.dark) .ls { border-color: rgb(255 255 255 / .18); }
+  .ls-opt { min-width: 34px; padding: 4px 9px; border-radius: 999px; text-align: center; font-size: 12px; font-weight: 800; letter-spacing: .04em; line-height: 1.2;
+    color: #64748b; transition: color .2s, background-color .2s; }
+  :global(.dark) .ls-opt { color: #94a3b8; }
+  .ls-opt:hover { color: #1c75bc; }
+  :global(.dark) .ls-opt:hover { color: #e2e8f0; }
+  .ls-opt.is-active { color: #fff; background: #1c75bc; }
+  :global(.dark) .ls-opt.is-active { color: #06111f; background: #7dd3fc; }
+  .ls-opt:focus-visible { outline: 2px solid #1c75bc; outline-offset: 2px; }
+</style>

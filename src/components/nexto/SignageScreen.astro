@@ -14,16 +14,32 @@
  * 장면 전환·값 변화는 짧은 스크립트(화면마다 간격이 달라 동시에 바뀌지 않음). 동작 줄이기 사용자는 멈춘 화면.
  */
 import { Icon } from 'astro-icon/components';
-import { signageBillboard, signageScenes, signageElevator, signageMenu, signageRates, signageTicker } from '~/data/hero';
+import * as hero from '~/data/hero';
+import { localize, useI18n } from '~/i18n';
+
+// 현재 언어 — 화면 속 예시 콘텐츠 = hero.ts { ko, en } · 틀 글자 = 화면 문구 사전 art.signage
+const { locale, t } = useI18n(Astro.url);
+const L = t.art.signage;
+const { signageBillboard, signageScenes, signageElevator, signageMenu, signageTicker } = localize(
+  {
+    signageBillboard: hero.signageBillboard,
+    signageScenes: hero.signageScenes,
+    signageElevator: hero.signageElevator,
+    signageMenu: hero.signageMenu,
+    signageTicker: hero.signageTicker,
+  },
+  locale
+);
+const signageRates = hero.signageRates;
 
 /** 환율 표시 — 천 단위 쉼표 · 소수 둘째 자리 */
-const fmt = (n: number) => n.toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 /** 장면 하나가 머무는 시간(초) — 화면마다 다르게 해 동시에 바뀌지 않게 */
 const SCENE_SEC = { main: 3.6, board: 3.2, elev: 3 };
 const ad0 = signageElevator.ads[0];
 ---
 
-<div class="sg" aria-hidden="true" data-sg>
+<div class="sg" aria-hidden="true" data-sg data-days={JSON.stringify(L.days)}>
   <!-- ① LED 광고판 -->
   <div class="sg-screen sg-board" data-sg-rot={SCENE_SEC.board * 1000}>
     {
@@ -46,7 +62,7 @@ const ad0 = signageElevator.ads[0];
     <div class="tv">
       <div class="tv-top">
         <span class="tv-logo">NEX<b>T</b>O</span>
-        <span class="tv-loc">본사 1층 로비</span>
+        <span class="tv-loc">{L.location}</span>
         <span class="tv-date" data-sg-date>12.09</span>
         <span class="tv-clock" data-sg-clock>14:20</span>
       </div>
@@ -104,11 +120,11 @@ const ad0 = signageElevator.ads[0];
             <Icon name="tabler:sun" class="tv-sun" />
             <div>
               <b>12°</b>
-              <span>맑음 · 미세먼지 좋음</span>
+              <span>{L.weather}</span>
             </div>
           </div>
           <div class="tv-fx">
-            <div class="tv-fx-h"><span>환율</span><span>매매기준</span></div>
+            <div class="tv-fx-h"><span>{L.fx}</span><span>{L.fxBase}</span></div>
             {
               signageRates.map((r) => (
                 <div class="tv-fx-r" data-sg-rate={r.base}>
@@ -123,7 +139,7 @@ const ad0 = signageElevator.ads[0];
       </div>
 
       <div class="tv-ticker">
-        <span class="tv-tag">공지</span>
+        <span class="tv-tag">{L.notice}</span>
         <div class="tv-marq-box">
           <div class="tv-marq">
             <span>{signageTicker.join('     ·     ')}     ·     </span><span>{signageTicker.join('     ·     ')}     ·     </span>
@@ -155,7 +171,7 @@ const ad0 = signageElevator.ads[0];
           ))
         }
       </div>
-      <div class="el-f"><Icon name="tabler:sun" /> 12° 맑음</div>
+      <div class="el-f"><Icon name="tabler:sun" /> {L.elevatorWeather}</div>
     </div>
   </div>
 
@@ -179,17 +195,17 @@ const ad0 = signageElevator.ads[0];
   <!-- ⑤ 번호표 키오스크 -->
   <div class="sg-screen sg-kiosk">
     <div class="ks">
-      <span class="ks-h">번호표</span>
+      <span class="ks-h">{L.ticket}</span>
       <span class="ks-num" data-sg-num>0127</span>
-      <span class="ks-to"><b data-sg-desk>3</b>번 창구</span>
-      <span class="ks-wait">대기 <b data-sg-wait>4</b>명</span>
+      <span class="ks-to">{L.deskPrefix}<b data-sg-desk>3</b>{L.deskSuffix}</span>
+      <span class="ks-wait">{L.waitPrefix}<b data-sg-wait>4</b>{L.waitSuffix}</span>
     </div>
   </div>
 
   <!-- 상태 카드 -->
   <div class="sg-status">
-    <span class="sg-dot"></span> 단말 128대 · 정상 128
-    <small>광고판 · 로비 · 엘리베이터 · 매장 — 예약 송출 6건</small>
+    <span class="sg-dot"></span> {L.devices}
+    <small>{L.schedule}</small>
   </div>
 </div>
 
@@ -359,7 +375,7 @@ const ad0 = signageElevator.ads[0];
     const root = document.querySelector<HTMLElement>('[data-sg]');
     if (!root) return;
 
-    const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+    const DAYS: string[] = JSON.parse(root.dataset.days ?? '[]'); // 요일 = 현재 언어(화면 문구 사전)
     const pad = (n: number) => String(n).padStart(2, '0');
     const clockEls = [...root.querySelectorAll<HTMLElement>('[data-sg-clock], [data-sg-clock2]')];
     const dateEl = root.querySelector<HTMLElement>('[data-sg-date]');
@@ -388,7 +404,7 @@ const ad0 = signageElevator.ads[0];
 
     // 환율: 한 번에 한 줄을 기준값 ±0.4% 안에서 바꾸고 방향 표시 + 잠깐 강조
     const rows = [...root.querySelectorAll<HTMLElement>('[data-sg-rate]')];
-    const fmt = (n: number) => n.toLocaleString('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmt = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     let r = 0;
     timers.push(
       window.setInterval(() => {

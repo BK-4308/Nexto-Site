@@ -10,24 +10,26 @@
 import { Icon } from 'astro-icon/components';
 import SectionHead from '~/components/nexto/SectionHead.astro';
 import { services } from '~/data/services';
+import { localize, useI18n } from '~/i18n';
 
 export interface Props {
   currentSlug: string;
 }
 const { currentSlug } = Astro.props;
-const others = services.filter((s) => s.slug !== currentSlug);
-/** 버튼 목적지 */
-const CONTACT_HREF = '/contact';
-const HUB_HREF = '/services#solutions';
+const { locale, t, link } = useI18n(Astro.url);
+const others = localize(services, locale).filter((s) => s.slug !== currentSlug);
+/** 버튼 목적지(현재 언어) */
+const CONTACT_HREF = link('/contact');
+const HUB_HREF = link('/services#solutions');
 ---
 
 <section class="nxt">
   <div class="mx-auto max-w-7xl px-6 lg:px-8 nx-sec-y">
-    <SectionHead tagline="More Solutions" title="다른 솔루션" />
+    <SectionHead tagline="More Solutions" title={t.solution.more} />
     <div class="nxt-grid" style={`--n:${others.length}`}>
       {
         others.map((s) => (
-          <a href={`/services/${s.slug}`} class="nxt-card">
+          <a href={link(`/services/${s.slug}`)} class="nxt-card">
             <span class="nxt-ic" style={`background:linear-gradient(135deg, ${s.tone[0]}, ${s.tone[1]})`}>
               <Icon name={s.icon} />
             </span>
@@ -47,12 +49,12 @@ const HUB_HREF = '/services#solutions';
       <div class="nxt-cta-glow" aria-hidden="true"></div>
       <div class="nxt-cta-text">
         <p class="nxt-cta-tag">Contact</p>
-        <h2 class="nxt-cta-title">이 솔루션이 필요하신가요?</h2>
-        <p class="nxt-cta-sub">현장 진단부터 구축·운영까지, 넥스투가 함께 고민하겠습니다.</p>
+        <h2 class="nxt-cta-title">{t.solution.ctaTitle}</h2>
+        <p class="nxt-cta-sub">{t.solution.ctaSubtitle}</p>
       </div>
       <div class="nxt-cta-actions">
-        <a href={CONTACT_HREF} class="nxt-btn nxt-btn-p"><Icon name="tabler:mail" /> 문의하기</a>
-        <a href={HUB_HREF} class="nxt-btn nxt-btn-s"><Icon name="tabler:layout-grid" /> 솔루션 전체 보기</a>
+        <a href={CONTACT_HREF} class="nxt-btn nxt-btn-p"><Icon name="tabler:mail" /> {t.common.contact}</a>
+        <a href={HUB_HREF} class="nxt-btn nxt-btn-s"><Icon name="tabler:layout-grid" /> {t.solution.allSolutions}</a>
       </div>
     </div>
   </div>

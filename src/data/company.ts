@@ -7,6 +7,7 @@
  * - rsp365.com(RemoteSupport) 하단 사업자 정보(`RemoteViewer/apps/web-viewer/src/legal/businessInfo.ts`)와 같은 값.
  */
 import { businessAreas } from './business';
+import { localize, type Locale, type Localized } from '~/i18n';
 
 export const COMPANY = {
   /** 등기 상호(국문) */
@@ -47,16 +48,35 @@ export const telText = (): string => `Tel. ${COMPANY.tel}`;
 export const telHref = (n: string): string => `tel:${n.replace(/[^0-9+]/g, '')}`;
 
 /**
+ * 언어별 회사 표기(2026-12-11 영어판) — 화면에 보이는 상호·대표·주소는 여기서 언어에 맞게 꺼낸다(`companyText(locale)`).
+ * 한국어 값은 위 COMPANY(사업자등록 정보)를 그대로 쓴다 → 등록 정보가 바뀌면 COMPANY 만 고치면 된다.
+ * 🟡 영문 대표 이름·주소 = Claude 초안(2026-12-11) → 사용자 검토 대상(docs/설계/08_다국어.md §5).
+ */
+const COMPANY_TEXT = {
+  /** 상호(정식) */
+  name: { ko: COMPANY.nameKo, en: COMPANY.nameEn },
+  /** 약칭(문장 속) */
+  shortName: { ko: '넥스투', en: 'NEXTO' },
+  /** 대표이사 이름 */
+  representative: { ko: COMPANY.representative, en: 'Kim Soon-i' },
+  /** 주소(영문 = 도로명주소 영문 표기 순서) */
+  address: { ko: COMPANY.address, en: '#708, 103 Yatap-ro, Bundang-gu, Seongnam-si, Gyeonggi-do, Republic of Korea' },
+} satisfies Record<string, Localized>;
+
+/** 그 언어의 회사 표기 */
+export const companyText = (locale: Locale) => localize(COMPANY_TEXT, locale);
+
+/**
  * 신뢰 지표(홈·회사소개 공용). 🔴 사실로 확인된 수치만 — 바꿀 때 이 배열만 고친다.
  * (2026-12-09 사용자 확인값: 업력 20년 · 프로젝트 300+ · 고객사 50.
  *  업력은 법인 설립(founded) 이전 현장 경력까지 포함한 수치 — 설립 연도와 따로 관리한다.
  *  "사업 분야" 는 business.ts 의 전체 분야 수(준비 중 포함)로 계산.)
  */
-export const COMPANY_STATS: { title: string; amount: string }[] = [
-  { title: '년 업력', amount: '20' },
-  { title: '프로젝트 수행', amount: '300+' },
-  { title: '사업 분야', amount: String(businessAreas.length) },
-  { title: '고객사', amount: '50' },
+export const COMPANY_STATS: { title: Localized; amount: string }[] = [
+  { title: { ko: '년 업력', en: 'Years of experience' }, amount: '20' },
+  { title: { ko: '프로젝트 수행', en: 'Projects delivered' }, amount: '300+' },
+  { title: { ko: '사업 분야', en: 'Business areas' }, amount: String(businessAreas.length) },
+  { title: { ko: '고객사', en: 'Clients' }, amount: '50' },
 ];
 
 /**
@@ -64,25 +84,34 @@ export const COMPANY_STATS: { title: string; amount: string }[] = [
  * 문구는 이전 Steps2 그대로 · en = 카드의 영문 키워드 · icon = tabler 아이콘 · tone = 아이콘 타일 그라데이션 2색.
  * 가치 추가·수정은 이 배열만.
  */
-export const COMPANY_VALUES: { title: string; en: string; description: string; icon: string; tone: [string, string] }[] = [
+export const COMPANY_VALUES: { title: Localized; en: string; description: Localized; icon: string; tone: [string, string] }[] = [
   {
-    title: '고객 중심',
+    title: { ko: '고객 중심', en: 'Customer First' },
     en: 'Customer First',
-    description: '현장의 문제에서 출발해, 고객에게 실질적인 효과를 주는 해법을 제안합니다.',
+    description: {
+      ko: '현장의 문제에서 출발해, 고객에게 실질적인 효과를 주는 해법을 제안합니다.',
+      en: 'We start from real problems on the floor and propose solutions that deliver tangible results.',
+    },
     icon: 'tabler:heart-handshake',
     tone: ['#14919b', '#1c75bc'],
   },
   {
-    title: '검증된 기술',
+    title: { ko: '검증된 기술', en: 'Proven Technology' },
     en: 'Proven Technology',
-    description: '실증 가능한 기술만을 적용해 안정적이고 신뢰할 수 있는 시스템을 만듭니다.',
+    description: {
+      ko: '실증 가능한 기술만을 적용해 안정적이고 신뢰할 수 있는 시스템을 만듭니다.',
+      en: 'We apply only field-proven technology to build stable, dependable systems.',
+    },
     icon: 'tabler:shield-check',
     tone: ['#1c75bc', '#4f46e5'],
   },
   {
-    title: '끝까지 책임',
+    title: { ko: '끝까지 책임', en: 'End-to-End Care' },
     en: 'End-to-End Care',
-    description: '구축 뒤에도 원격 지원과 유지보수로 안정적인 운영을 함께합니다.',
+    description: {
+      ko: '구축 뒤에도 원격 지원과 유지보수로 안정적인 운영을 함께합니다.',
+      en: 'After go-live, we stay with you through remote support and maintenance.',
+    },
     icon: 'tabler:tool',
     tone: ['#0ea5e9', '#14919b'],
   },
@@ -98,3 +127,12 @@ export const MAP_LINKS = {
   naver: `https://map.naver.com/p/search/${ADDR_Q}`,
   kakao: `https://map.kakao.com/link/search/${ADDR_Q}`,
 } as const;
+
+/**
+ * 언어별 지도 링크 — 검색어는 한국어 주소 그대로(지도 검색 정확도), 구글 지도 화면 언어(hl)만 바꾼다.
+ * (영어판: 지도 글자 영어)
+ */
+export const mapLinks = (locale: Locale) => ({
+  ...MAP_LINKS,
+  embed: MAP_LINKS.embed.replace('hl=ko', `hl=${locale}`),
+});

@@ -48,7 +48,8 @@ const metadataDefinition = () =>
     .optional();
 
 const postCollection = defineCollection({
-  loader: glob({ pattern: ['*.md', '*.mdx'], base: 'src/data/post' }),
+  // 언어별 폴더(en/ …) 포함 — 2026-12-11 영어판. 폴더 없는 글 = 기본 언어(ko), en/<같은 파일명> = 그 글의 영어본
+  loader: glob({ pattern: ['**/*.md', '**/*.mdx'], base: 'src/data/post' }),
   schema: z.object({
     publishDate: z.date().optional(),
     updateDate: z.date().optional(),

@@ -8,6 +8,7 @@ import Pagination from '~/components/blog/Pagination.astro';
 // import PostTags from "~/components/blog/Tags.astro";
 
 import { blogListRobots, getStaticPathsBlogList } from '~/utils/blog';
+import { useI18n } from '~/i18n';
 
 export const prerender = true;
 
@@ -19,12 +20,14 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { page } = Astro.props as Props;
 const currentPage = page.currentPage ?? 1;
+// 언어 = 주소(/blog · /en/blog) — 목록 글도 getStaticPathsBlogList 가 언어별로 나눠 준다
+const { t } = useI18n(Astro.url);
 
 // const allCategories = await findCategories();
 // const allTags = await findTags();
 
 const metadata = {
-  title: `소식${currentPage > 1 ? ` — ${currentPage}쪽` : ''}`,
+  title: `${t.blog.title}${currentPage > 1 ? t.blog.pageSuffix(currentPage) : ''}`,
   robots: {
     index: blogListRobots?.index && currentPage === 1,
     follow: blogListRobots?.follow,
@@ -38,9 +41,9 @@ const metadata = {
 <Layout metadata={metadata}>
   <section class="px-6 sm:px-6 nx-sec-y mx-auto max-w-4xl">
     <!-- 템플릿(AstroWind) 영문 제목·설명이 남아 있던 것 → 한국어(2026-12-09 모바일 전수 점검에서 발견) -->
-    <Headline subtitle="넥스투의 새 소식과 공지, 현장 이야기를 전합니다.">소식</Headline>
+    <Headline subtitle={t.blog.subtitle}>{t.blog.title}</Headline>
     <BlogList posts={page.data} />
-    <Pagination prevUrl={page.url.prev} nextUrl={page.url.next} />
+    <Pagination prevUrl={page.url.prev} nextUrl={page.url.next} prevText={t.blog.newer} nextText={t.blog.older} />
     <!--
       <PostTags tags={allCategories} class="mb-2" title="Search by Categories:" isCategory />
       <PostTags tags={allTags}  title="Search by Tags:" />

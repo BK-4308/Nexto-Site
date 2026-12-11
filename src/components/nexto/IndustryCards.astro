@@ -13,7 +13,8 @@
 import { Icon } from 'astro-icon/components';
 import SectionHead from '~/components/nexto/SectionHead.astro';
 import IndustryScene from '~/components/nexto/IndustryScene.astro';
-import { automationIndustries } from '~/data/automation';
+import { automationIndustries as industriesData } from '~/data/automation';
+import { localize, useI18n } from '~/i18n';
 
 export interface Props {
   id?: string;
@@ -21,9 +22,11 @@ export interface Props {
   title?: string;
   subtitle?: string;
 }
-const { id, tagline = 'Industries', title = '적용 분야', subtitle } = Astro.props;
+const { locale, t } = useI18n(Astro.url);
+const { id, tagline = 'Industries', title = t.sections.industries, subtitle } = Astro.props;
+const automationIndustries = localize(industriesData, locale);
 /** featured 카드 배지 문구 */
-const FEATURED_LABEL = '핵심 강점';
+const FEATURED_LABEL = t.sections.featured;
 ---
 
 <section class="ind" id={id}>

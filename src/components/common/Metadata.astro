@@ -4,11 +4,17 @@ import { SEO } from 'astro-seo';
 
 import type { SEOProps } from 'astro-seo';
 
-import { SITE, METADATA, I18N } from 'astrowind:config';
+import { METADATA } from 'astrowind:config';
 import type { MetaData, MetaDataOpenGraph } from '~/types';
 import { getCanonical } from '~/utils/permalinks';
 
 import { adaptOpenGraphImages } from '~/utils/images';
+import { useI18n, LOCALES, localeConfig } from '~/i18n';
+
+// 언어별 기본값(제목 틀 · 설명 · 사이트 이름 · og:locale) — config.yaml metadata 대신 화면 문구 사전(meta)에서(2026-12-11 영어판)
+const { locale, t } = useI18n(Astro.url);
+const ogLocale = localeConfig(locale).ogLocale;
+const ogLocaleAlternates = LOCALES.filter((l) => l.code !== locale).map((l) => l.ogLocale);
 
 export interface Props extends MetaData {
   dontUseTitleTemplate?: boolean;
@@ -27,13 +33,13 @@ const {
 const mergedOg: MetaDataOpenGraph = merge(
   {
     url: canonical,
-    siteName: SITE?.name,
+    siteName: t.meta.siteName,
     images: [],
-    locale: I18N?.language || 'en',
+    locale: ogLocale,
     type: 'website',
   },
   METADATA?.openGraph,
-  { url: canonical, ...openGraph }
+  { url: canonical, siteName: t.meta.siteName, locale: ogLocale, ...openGraph }
 );
 
 const adaptedOg = await adaptOpenGraphImages(mergedOg, Astro.site);
@@ -48,21 +54,22 @@ function buildOpenGraph(og: MetaDataOpenGraph): SEOProps['openGraph'] | undefine
 
   return {
     basic: {
-      title: title || METADATA?.title?.default || '',
+      title: title || t.meta.defaultTitle,
       type: og.type || 'website',
       image: imageUrl,
       url: og.url,
     },
     optional: {
-      description: description || METADATA?.description,
+      description: description || t.meta.description,
       locale: og.locale,
+      localeAlternate: ogLocaleAlternates,
       siteName: og.siteName,
     },
     image: {
       url: imageUrl,
       width: firstImage?.width,
       height: firstImage?.height,
-      alt: title || METADATA?.title?.default || '',
+      alt: title || t.meta.defaultTitle,
     },
   };
 }
@@ -88,8 +95,8 @@ const mergedTwitter = merge(
 );
 
 const seoProps: SEOProps = {
-  title: title || METADATA?.title?.default || '',
-  titleTemplate: ignoreTitleTemplate ? '%s' : METADATA?.title?.template || '%s',
+  title: title || t.meta.defaultTitle,
+  titleTemplate: ignoreTitleTemplate ? '%s' : t.meta.titleTemplate,
   canonical: canonical,
   noindex:
     typeof robots?.index !== 'undefined'
@@ -103,7 +110,7 @@ const seoProps: SEOProps = {
       : typeof METADATA?.robots?.follow !== 'undefined'
         ? !METADATA.robots.follow
         : true,
-  description: description || METADATA?.description,
+  description: description || t.meta.description,
   openGraph: buildOpenGraph(adaptedOg),
   twitter: mergedTwitter,
   surpressWarnings: true,

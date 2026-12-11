@@ -14,12 +14,17 @@
  */
 import { Image } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
-import { heroSlides, HERO_INTERVAL_MS } from '~/data/hero';
+import { heroSlides as heroSlidesData, HERO_INTERVAL_MS } from '~/data/hero';
+import { localize, useI18n } from '~/i18n';
 import Slogan from '~/components/nexto/Slogan.astro';
 import SignageScreen from '~/components/nexto/SignageScreen.astro';
 import MesScreen from '~/components/nexto/MesScreen.astro';
 import HubVisual from '~/components/nexto/HubVisual.astro';
 import { COMPANY } from '~/data/company';
+
+// 현재 언어(주소) — 슬라이드 글자 = hero.ts { ko, en } · 틀 문구 = 화면 문구 사전 heroSlider
+const { locale, t, link } = useI18n(Astro.url);
+const heroSlides = localize(heroSlidesData, locale);
 
 /**
  * RemoteSupport 그림의 주변 기기 4대(2026-12-09 사용자 "윈도우·맥·모바일·리눅스 아이콘을 4군데 균형 있게").
@@ -30,13 +35,13 @@ const REM_NODES = [
   { kind: 'monitor', cx: 112, cy: 92, logo: 'simple-icons:windows', color: '#4cc2ff', logoSize: 28, logoY: 92 - 17, label: 'Windows PC', row: 0 },
   { kind: 'monitor', cx: 448, cy: 92, logo: 'simple-icons:apple', color: '#f1f5f9', logoSize: 30, logoY: 92 - 19, label: 'macOS', row: 0 },
   { kind: 'phone', cx: 112, cy: 322, logo: 'simple-icons:android', color: '#3ddc84', logoSize: 30, logoY: 322 - 13, label: 'Android', row: 1 },
-  { kind: 'server', cx: 448, cy: 322, logo: 'simple-icons:linux', color: '#fcd34d', logoSize: 34, logoY: 322 - 34, label: 'Linux 서버', row: 1 },
+  { kind: 'server', cx: 448, cy: 322, logo: 'simple-icons:linux', color: '#fcd34d', logoSize: 34, logoY: 322 - 34, label: t.heroSlider.linuxServer, row: 1 },
 ] as const;
 /** 이름 글자 y(위 줄 · 아래 줄) */
 const REM_LABEL_Y = [158, 390];
 ---
 
-<section class="hs" data-hs data-interval={HERO_INTERVAL_MS} aria-roledescription="carousel" aria-label="넥스투 소개">
+<section class="hs" data-hs data-interval={HERO_INTERVAL_MS} aria-roledescription="carousel" aria-label={t.heroSlider.label} data-l-pause={t.heroSlider.pause} data-l-resume={t.heroSlider.resume}>
   <div class="hs-stage">
     {
       heroSlides.map((s, i) => {
@@ -126,7 +131,7 @@ const REM_LABEL_Y = [158, 390];
                   ))}
                   {/* 연결 상태 배지 — 노트북 바로 아래 가운데(네 귀퉁이 대칭 유지 · 기기 이름을 가리지 않게) */}
                   <foreignObject x="170" y="288" width="220" height="44">
-                    <div class="rem-badge"><span class="sig-dot" /> 암호화 연결 · 4대 접속 중</div>
+                    <div class="rem-badge"><span class="sig-dot" /> {t.heroSlider.remoteBadge}</div>
                   </foreignObject>
                 </svg>
               </div>
@@ -146,11 +151,11 @@ const REM_LABEL_Y = [158, 390];
               </Heading>
               <p class="hs-desc hs-anim" style="--i:2">{s.description}</p>
               <div class="hs-btns hs-anim" style="--i:3">
-                <a href={s.cta.href} class="hs-btn hs-btn-p" tabindex={i === 0 ? undefined : -1}>
+                <a href={link(s.cta.href)} class="hs-btn hs-btn-p" tabindex={i === 0 ? undefined : -1}>
                   {s.cta.text}
                   <Icon name="tabler:arrow-right" class="h-4 w-4" />
                 </a>
-                <a href="/contact" class="hs-btn hs-btn-g" tabindex={i === 0 ? undefined : -1}>문의하기</a>
+                <a href={link('/contact')} class="hs-btn hs-btn-g" tabindex={i === 0 ? undefined : -1}>{t.common.contact}</a>
               </div>
             </div>
           </div>
@@ -160,7 +165,7 @@ const REM_LABEL_Y = [158, 390];
 
     {/* ── 진행 막대(슬라이드 이름) + 일시정지 ── */}
     <div class="hs-nav">
-      <div class="hs-tabs" role="tablist" aria-label="슬라이드 선택">
+      <div class="hs-tabs" role="tablist" aria-label={t.heroSlider.tabs}>
         {
           heroSlides.map((s, i) => (
             <button class:list={['hs-tab', { 'is-active': i === 0 }]} role="tab" aria-selected={i === 0 ? 'true' : 'false'} data-hs-tab={i}>
@@ -171,7 +176,7 @@ const REM_LABEL_Y = [158, 390];
           ))
         }
       </div>
-      <button class="hs-pause" data-hs-pause aria-label="자동 넘김 멈춤" aria-pressed="false">
+      <button class="hs-pause" data-hs-pause aria-label={t.heroSlider.pause} aria-pressed="false">
         <Icon name="tabler:player-pause-filled" class="hs-i-pause h-4 w-4" />
         <Icon name="tabler:player-play-filled" class="hs-i-play h-4 w-4" />
       </button>
@@ -407,7 +412,7 @@ const REM_LABEL_Y = [158, 390];
     const onPause = () => {
       userPaused = !userPaused;
       pauseBtn?.setAttribute('aria-pressed', String(userPaused));
-      pauseBtn?.setAttribute('aria-label', userPaused ? '자동 넘김 다시 시작' : '자동 넘김 멈춤');
+      pauseBtn?.setAttribute('aria-label', (userPaused ? root.dataset.lResume : root.dataset.lPause) ?? '');
     };
 
     root.addEventListener('mouseenter', onEnter);

@@ -11,7 +11,8 @@
  */
 import { Icon } from 'astro-icon/components';
 import SectionHead from '~/components/nexto/SectionHead.astro';
-import { services } from '~/data/services';
+import { services as servicesData } from '~/data/services';
+import { localize, useI18n } from '~/i18n';
 
 export interface Props {
   id?: string;
@@ -19,7 +20,9 @@ export interface Props {
   title?: string;
   subtitle?: string;
 }
-const { id, tagline = 'Solutions', title = '솔루션', subtitle } = Astro.props;
+const { locale, t, link } = useI18n(Astro.url);
+const { id, tagline = 'Solutions', title = t.sections.solutions, subtitle } = Astro.props;
+const services = localize(servicesData, locale);
 
 /** 카드에 보일 범위 키워드 수 */
 const SCOPE_SHOWN = 3;
@@ -35,7 +38,7 @@ const SCOPE_SHOWN = 3;
           // 아이콘 타일 색 = 서비스 데이터의 tone(상세 페이지 코어 색과 같은 값 — 한 곳에서 관리)
           const tone = s.tone;
           return (
-            <a href={`/services/${s.slug}`} class="sc-card">
+            <a href={link(`/services/${s.slug}`)} class="sc-card">
               <div class="sc-top">
                 <span class="sc-ic" style={`background:linear-gradient(135deg, ${tone[0]}, ${tone[1]})`}>
                   <Icon name={s.icon} />
@@ -50,7 +53,7 @@ const SCOPE_SHOWN = 3;
                 ))}
               </div>
               <span class="sc-more">
-                자세히 보기 <Icon name="tabler:arrow-right" />
+                {t.common.learnMore} <Icon name="tabler:arrow-right" />
               </span>
             </a>
           );

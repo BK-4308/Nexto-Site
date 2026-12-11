@@ -10,13 +10,18 @@
  */
 import { Icon } from 'astro-icon/components';
 import { businessAreas, businessHref } from '~/data/business';
+import { localize, useI18n } from '~/i18n';
 
 export interface Props {
   title?: string;
 }
-const { title = '사업 분야 바로가기' } = Astro.props;
+const { locale, t, link } = useI18n(Astro.url);
+const { title = t.sections.businessLinks } = Astro.props;
 
-const links = businessAreas.map((a) => ({ ...a, href: businessHref(a) }));
+const links = businessAreas.map((a) => {
+  const href = businessHref(a);
+  return { ...localize(a, locale), href: href ? link(href) : null };
+});
 ---
 
 <div class="bl">
@@ -35,7 +40,7 @@ const links = businessAreas.map((a) => ({ ...a, href: businessHref(a) }));
                 <span class="bl-name">{a.title}</span>
                 <span class="bl-en">{a.label}</span>
               </span>
-              {a.href ? <Icon name="tabler:arrow-up-right" class="bl-go h-4 w-4" /> : <span class="bl-soon">준비 중</span>}
+              {a.href ? <Icon name="tabler:arrow-up-right" class="bl-go h-4 w-4" /> : <span class="bl-soon">{t.common.comingSoon}</span>}
             </Tag>
           </li>
         );

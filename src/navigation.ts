@@ -1,64 +1,78 @@
-import { getPermalink, getBlogPermalink } from './utils/permalinks';
+import { getBlogPermalink } from './utils/permalinks';
 import { businessAreas, businessHref } from './data/business';
-import { COMPANY, telHref } from './data/company';
+import { COMPANY, companyText, telHref } from './data/company';
+import { localize, localizePath, useUi, type Locale } from './i18n';
 
 // ─────────────────────────────────────────────────────────────
-// 넥스투 글로벌 내비게이션 / 푸터
+// 넥스투 글로벌 내비게이션 / 푸터 — 언어별로 만든다(2026-12-11 영어판).
+// - 메뉴 이름 = 화면 문구 사전(src/i18n/ui) · 주소 = localizePath(언어 접두어 자동)
 // - 사업 분야 메뉴·푸터 링크는 src/data/business.ts 에서 자동 생성(분야 추가 = 그 파일만).
 // - 연락처·사업자 정보는 src/data/company.ts 한 곳에서.
 // ─────────────────────────────────────────────────────────────
 
 /** 상세가 있는 사업 분야 → 메뉴 링크(준비 중 분야는 메뉴에서 뺀다) */
-const businessLinks = businessAreas
-  .map((a) => ({ text: a.title, href: businessHref(a) }))
-  .filter((l): l is { text: string; href: string } => !!l.href)
-  .map((l) => ({ text: l.text, href: getPermalink(l.href) }));
+const businessLinks = (locale: Locale) =>
+  businessAreas
+    .map((a) => ({ text: localize(a.title, locale), href: businessHref(a) }))
+    .filter((l): l is { text: string; href: string } => !!l.href)
+    .map((l) => ({ text: l.text, href: localizePath(l.href, locale) }));
 
-export const headerData = {
-  links: [
-    { text: '회사소개', href: getPermalink('/about') },
-    {
-      // 드롭다운: 전체 보기 + 분야별
-      text: '사업 분야',
-      links: [{ text: '전체 보기', href: getPermalink('/business') }, ...businessLinks],
-    },
-    { text: '소식', href: getBlogPermalink() },
-    { text: '문의', href: getPermalink('/contact') },
-  ],
-  actions: [{ text: '문의하기', href: getPermalink('/contact'), variant: 'primary' as const }],
+/** 헤더 메뉴(언어별) */
+export const getHeaderData = (locale: Locale) => {
+  const t = useUi(locale);
+  const link = (p: string) => localizePath(p, locale);
+  return {
+    links: [
+      { text: t.nav.about, href: link('/about') },
+      {
+        // 드롭다운: 전체 보기 + 분야별
+        text: t.nav.business,
+        links: [{ text: t.common.viewAll, href: link('/business') }, ...businessLinks(locale)],
+      },
+      { text: t.nav.news, href: link(getBlogPermalink()) },
+      { text: t.nav.contact, href: link('/contact') },
+    ],
+    actions: [{ text: t.common.contact, href: link('/contact'), variant: 'primary' as const }],
+  };
 };
 
-export const footerData = {
-  links: [
-    {
-      title: '회사',
-      links: [
-        { text: '회사소개', href: getPermalink('/about') },
-        { text: '사업 분야', href: getPermalink('/business') },
-        { text: '소식', href: getBlogPermalink() },
-        { text: '문의', href: getPermalink('/contact') },
-      ],
-    },
-    {
-      title: '사업 분야',
-      links: businessLinks,
-    },
-    {
-      title: '연락처',
-      links: [
-        { text: COMPANY.address },
-        { text: `Tel. ${COMPANY.tel}`, href: telHref(COMPANY.tel) },
-        { text: COMPANY.email, href: `mailto:${COMPANY.email}` },
-      ],
-    },
-  ],
-  secondaryLinks: [],
-  socialLinks: [{ ariaLabel: 'Email', icon: 'tabler:mail', href: `mailto:${COMPANY.email}` }],
-  // 사업자 정보(전자상거래법 표시 항목) + 저작권 — 사업자등록증과 같은 표기
-  footNote: `
-    ${COMPANY.nameKo} (${COMPANY.nameEn}) · 대표이사 ${COMPANY.representative} · 사업자등록번호 ${COMPANY.businessNumber}
-    · 통신판매업 신고 ${COMPANY.mailOrderNumber}<br />
-    ${COMPANY.address} · Tel. ${COMPANY.tel} · ${COMPANY.email}<br />
+/** 푸터(언어별) */
+export const getFooterData = (locale: Locale) => {
+  const t = useUi(locale);
+  const c = companyText(locale);
+  const link = (p: string) => localizePath(p, locale);
+  return {
+    links: [
+      {
+        title: t.nav.footerCompany,
+        links: [
+          { text: t.nav.about, href: link('/about') },
+          { text: t.nav.business, href: link('/business') },
+          { text: t.nav.news, href: link(getBlogPermalink()) },
+          { text: t.nav.contact, href: link('/contact') },
+        ],
+      },
+      {
+        title: t.nav.footerBusiness,
+        links: businessLinks(locale),
+      },
+      {
+        title: t.nav.footerContact,
+        links: [
+          { text: c.address },
+          { text: `Tel. ${COMPANY.tel}`, href: telHref(COMPANY.tel) },
+          { text: COMPANY.email, href: `mailto:${COMPANY.email}` },
+        ],
+      },
+    ],
+    secondaryLinks: [],
+    socialLinks: [{ ariaLabel: 'Email', icon: 'tabler:mail', href: `mailto:${COMPANY.email}` }],
+    // 사업자 정보(전자상거래법 표시 항목) + 저작권 — 사업자등록증과 같은 표기(번호들은 언어와 무관하게 원문 그대로)
+    footNote: `
+    ${COMPANY.nameKo} (${COMPANY.nameEn}) · ${t.nav.ceo} ${c.representative} · ${t.nav.bizNo} ${COMPANY.businessNumber}
+    · ${t.nav.mailOrderNo} ${COMPANY.mailOrderNumber}<br />
+    ${c.address} · Tel. ${COMPANY.tel} · ${COMPANY.email}<br />
     © ${new Date().getFullYear()} ${COMPANY.nameEn} All rights reserved.
   `,
+  };
 };

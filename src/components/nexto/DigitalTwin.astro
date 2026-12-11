@@ -11,19 +11,24 @@
  * 노드 목록은 아래 배열 하나에서 바꾼다. 동작 줄이기 사용자는 멈춘 그림.
  */
 import { Icon } from 'astro-icon/components';
+import { useI18n } from '~/i18n';
+
+/** 노드 이름 = 화면 문구 사전 art.twin(현재 언어) */
+const { t } = useI18n(Astro.url);
+const L = t.art.twin;
 
 /** 위(가상) · 아래(현실) 노드 — x = 가로 위치(%) */
 const CYBER = [
-  { label: '클라우드', icon: 'tabler:cloud-computing', x: 14 },
-  { label: '데이터 분석', icon: 'tabler:database', x: 38 },
-  { label: '인공지능', icon: 'tabler:brain', x: 62, core: true },
+  { label: L.cloud, icon: 'tabler:cloud-computing', x: 14 },
+  { label: L.analytics, icon: 'tabler:database', x: 38 },
+  { label: L.ai, icon: 'tabler:brain', x: 62, core: true },
   { label: 'CPS', icon: 'tabler:topology-star-3', x: 86 },
 ];
 const PHYSICAL = [
-  { label: '생산 설비', icon: 'tabler:settings-automation', x: 14 },
-  { label: '로보틱스', icon: 'tabler:robot', x: 38 },
-  { label: '게이트웨이', icon: 'tabler:cpu', x: 62 },
-  { label: '제어 시스템', icon: 'tabler:sitemap', x: 86 },
+  { label: L.equipment, icon: 'tabler:settings-automation', x: 14 },
+  { label: L.robotics, icon: 'tabler:robot', x: 38 },
+  { label: L.gateway, icon: 'tabler:cpu', x: 62 },
+  { label: L.control, icon: 'tabler:sitemap', x: 86 },
 ];
 /** 노드 세로 위치(%) */
 const Y_CYBER = 30;
@@ -59,8 +64,8 @@ const V_BOT = Y_PHYS - 8;
 
   <span class="dt-zone dt-zone-c">CYBER SPACE</span>
   <span class="dt-zone dt-zone-p">PHYSICAL SPACE</span>
-  <span class="dt-sig dt-sig-up">▲ IoT 수집 신호</span>
-  <span class="dt-sig dt-sig-down">▼ 최적화 의사결정</span>
+  <span class="dt-sig dt-sig-up">{L.up}</span>
+  <span class="dt-sig dt-sig-down">{L.down}</span>
 
   {
     CYBER.map((n, i) => (
@@ -83,7 +88,7 @@ const V_BOT = Y_PHYS - 8;
     ))
   }
 
-  <div class="dt-status"><i></i> DIGITAL TWIN · 실시간 동기화</div>
+  <div class="dt-status"><i></i> {L.status}</div>
 </div>
 
 <style>

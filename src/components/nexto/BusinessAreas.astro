@@ -18,6 +18,7 @@ import { Image } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
 import { businessAreas, businessHref } from '~/data/business';
 import BusinessCardArt from '~/components/nexto/BusinessCardArt.astro';
+import { localize, useI18n } from '~/i18n';
 
 export interface Props {
   tagline?: string;
@@ -25,13 +26,18 @@ export interface Props {
   subtitle?: string;
   more?: boolean;
 }
-const { tagline = 'Our Business', title = '사업 분야', subtitle, more = true } = Astro.props;
+// 언어 = 주소(/en/… → 영어) · 문구 = 화면 문구 사전 · 분야 글자 = business.ts { ko, en }
+const { locale, t, link } = useI18n(Astro.url);
+const { tagline = 'Our Business', title = t.sections.businessAreas, subtitle, more = true } = Astro.props;
 /** 분야 수(두 자리) — 분야를 더하면 자동으로 바뀐다 */
 const count = String(businessAreas.length).padStart(2, '0');
 /** 사업 분야 허브 주소 */
-const HUB_HREF = '/business';
+const HUB_HREF = link('/business');
 
-const cards = businessAreas.map((a) => ({ ...a, href: businessHref(a) }));
+const cards = businessAreas.map((a) => {
+  const href = businessHref(a);
+  return { ...localize(a, locale), href: href ? link(href) : null };
+});
 ---
 
 <section class="ba" id="business">
@@ -47,7 +53,7 @@ const cards = businessAreas.map((a) => ({ ...a, href: businessHref(a) }));
       {
         more && (
           <a href={HUB_HREF} class="ba-more">
-            전체 보기 <Icon name="tabler:arrow-right" class="h-4 w-4" />
+            {t.common.viewAll} <Icon name="tabler:arrow-right" class="h-4 w-4" />
           </a>
         )
       }
@@ -65,7 +71,7 @@ const cards = businessAreas.map((a) => ({ ...a, href: businessHref(a) }));
                 ) : (
                   <BusinessCardArt slug={it.slug} icon={it.icon} />
                 )}
-                {it.status === 'soon' && <span class="ba-soon">준비 중</span>}
+                {it.status === 'soon' && <span class="ba-soon">{t.common.comingSoon}</span>}
               </div>
               <div class="ba-body">
                 <p class="ba-label">{it.label}</p>
@@ -77,7 +83,7 @@ const cards = businessAreas.map((a) => ({ ...a, href: businessHref(a) }));
                   ))}
                 </div>
                 <span class="ba-more">
-                  자세히 보기 <Icon name="tabler:arrow-right" class="h-4 w-4" />
+                  {t.common.learnMore} <Icon name="tabler:arrow-right" class="h-4 w-4" />
                 </span>
               </div>
             </Tag>

@@ -14,20 +14,24 @@
 import SceneGrid from './SceneGrid.astro';
 import SceneTag from './SceneTag.astro';
 import { SCENE_W as W, SCENE_H as H, SCENE_COLOR as C, type SceneProps } from './scene';
+import { useI18n } from '~/i18n';
 
 export type Props = SceneProps;
 const { tone } = Astro.props;
+/** 카드 아래 작은 이름(현재 언어) — 화면 문구 사전 art.challenge.dataCards[영문 이름] */
+const { t } = useI18n(Astro.url);
+const cardName = t.art.challenge.dataCards as Record<string, string>;
 
 /** 자료 카드 크기 */
 const CARD_W = 68;
 const CARD_H = 30;
-/** 흩어진 자료 카드 — [왼쪽 x, 위 y, 기울기(도), 영문 이름, 한글 이름] */
+/** 흩어진 자료 카드 — [왼쪽 x, 위 y, 기울기(도), 영문 이름(작은 이름은 cardName 에서)] */
 const SOURCES = [
-  [18, 16, -6, 'LOGBOOK', '수기 일지'],
-  [112, 34, 5, 'EXCEL', '엑셀'],
-  [30, 84, 4, 'PLC', '설비'],
-  [124, 104, -7, 'QC', '품질'],
-  [26, 156, -3, 'SHIP', '출하'],
+  [18, 16, -6, 'LOGBOOK'],
+  [112, 34, 5, 'EXCEL'],
+  [30, 84, 4, 'PLC'],
+  [124, 104, -7, 'QC'],
+  [26, 156, -3, 'SHIP'],
 ] as const;
 
 /** 가운데 허브(육각) 중심 · 반지름 */
@@ -98,11 +102,11 @@ const trendPath = TREND.map(([px, py], i) => `${i ? 'L' : 'M'}${(trendX0 + px * 
 
   <!-- 흩어진 자료 카드 -->
   {
-    SOURCES.map(([x, y, rot, en, ko]) => (
+    SOURCES.map(([x, y, rot, en]) => (
       <g transform={`rotate(${rot} ${x + CARD_W / 2} ${y + CARD_H / 2})`}>
         <rect x={x} y={y} width={CARD_W} height={CARD_H} rx="5" class="dt-card" />
         <text x={x + 8} y={y + 13} class="dt-en">{en}</text>
-        <text x={x + 8} y={y + 24} class="dt-ko">{ko}</text>
+        <text x={x + 8} y={y + 24} class="dt-ko">{cardName[en]}</text>
       </g>
     ))
   }

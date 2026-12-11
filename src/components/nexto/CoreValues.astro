@@ -12,13 +12,16 @@
 import { Icon } from 'astro-icon/components';
 import SectionHead from '~/components/nexto/SectionHead.astro';
 import { COMPANY_VALUES } from '~/data/company';
+import { localize, useI18n } from '~/i18n';
 
 export interface Props {
   tagline?: string;
   title?: string;
   subtitle?: string;
 }
-const { tagline = 'Our Values', title = '우리의 가치', subtitle = '넥스투가 일하는 방식입니다.' } = Astro.props;
+const { locale, t } = useI18n(Astro.url);
+const { tagline = 'Our Values', title = t.sections.valuesTitle, subtitle = t.sections.valuesSubtitle } = Astro.props;
+const values = localize(COMPANY_VALUES, locale);
 ---
 
 <section class="cv">
@@ -27,7 +30,7 @@ const { tagline = 'Our Values', title = '우리의 가치', subtitle = '넥스�
 
     <ol class="cv-grid">
       {
-        COMPANY_VALUES.map((v, i) => (
+        values.map((v, i) => (
           <li class="cv-card">
             <div class="cv-top">
               <span class="cv-ic" style={`background:linear-gradient(135deg, ${v.tone[0]}, ${v.tone[1]})`}>

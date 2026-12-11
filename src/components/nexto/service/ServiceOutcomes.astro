@@ -10,12 +10,14 @@
  */
 import { Icon } from 'astro-icon/components';
 import type { ServiceItem } from '~/data/services';
+import { useI18n, type Resolved } from '~/i18n';
 
 export interface Props {
-  items: ServiceItem[];
+  items: Resolved<ServiceItem>[];
   tone: [string, string];
 }
 const { items, tone } = Astro.props;
+const { t } = useI18n(Astro.url);
 ---
 
 <section class="out relative isolate overflow-hidden text-white" style={`--t0:${tone[0]};--t1:${tone[1]};--n:${items.length}`}>
@@ -24,7 +26,7 @@ const { items, tone } = Astro.props;
   <div class="mx-auto max-w-7xl px-6 lg:px-8 nx-sec-y">
     <div class="out-head">
       <p class="out-tag">Benefits</p>
-      <h2 class="out-title nx-title">기대 효과</h2>
+      <h2 class="out-title nx-title">{t.solution.outcomes}</h2>
     </div>
     <ul class="out-list">
       {

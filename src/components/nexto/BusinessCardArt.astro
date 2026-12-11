@@ -16,12 +16,15 @@
  * @prop icon  장면이 없는 분야용 아이콘
  */
 import { Icon } from 'astro-icon/components';
+import { useI18n } from '~/i18n';
 
 export interface Props {
   slug: string;
   icon: string;
 }
 const { slug, icon } = Astro.props;
+/** 그림 속 글자 = 화면 문구 사전 art.card(현재 언어) */
+const L = useI18n(Astro.url).t.art.card;
 
 /** 장면이 준비된 분야 */
 const SCENES = ['industrial-automation', 'digital-signage', 'remote-support', 'monitoring'];
@@ -65,10 +68,10 @@ const hasScene = SCENES.includes(slug);
             <path d="M24 60 a35 35 0 0 1 70 0" class="g-bg" />
             <path d="M24 60 a35 35 0 0 1 64 -20" class="g-val" />
             <text x="59" y="58" class="kpi">98%</text>
-            <text x="59" y="72" class="lb s">가동률</text>
+            <text x="59" y="72" class="lb s">{L.utilization}</text>
           </g>
           <circle cx="30" cy="40" r="4" class="ok blink" />
-          <text x="40" y="44" class="lb l">RUN · 자동 운전</text>
+          <text x="40" y="44" class="lb l">{L.autoRun}</text>
         </g>
       )}
 
@@ -106,7 +109,7 @@ const hasScene = SCENES.includes(slug);
           </clipPath>
           <g clip-path="url(#bcaTick)">
           <g class="tick">
-            <text x="50" y="265" class="lb l">오늘의 공지 · 행사 안내 · 날씨 맑음 18℃ · 오늘의 공지 · 행사 안내</text>
+            <text x="50" y="265" class="lb l">{L.ticker}</text>
           </g>
           </g>
         </g>
@@ -147,7 +150,7 @@ const hasScene = SCENES.includes(slug);
             <rect x="14" y="22" width="26" height="5" rx="2.5" class="ln" />
             <rect x="14" y="32" width="18" height="4" rx="2" class="ln dim" />
           </g>
-          <text x="40" y="236" class="lb l">원격 세션 · 암호화 연결</text>
+          <text x="40" y="236" class="lb l">{L.remoteSession}</text>
         </g>
       )}
 
@@ -157,7 +160,7 @@ const hasScene = SCENES.includes(slug);
           <rect x="138" y="30" width="124" height="240" rx="20" class="frame" />
           <rect x="148" y="46" width="104" height="208" rx="10" class="scr scr-0" />
           <rect x="182" y="36" width="36" height="5" rx="2.5" class="ln dim" />
-          <text x="160" y="72" class="lb l">실시간 상태</text>
+          <text x="160" y="72" class="lb l">{L.liveStatus}</text>
           <circle cx="238" cy="68" r="4" class="ok blink" />
           {/* 파형 */}
           <path d="M152 130 h22 l8 -22 l10 44 l10 -30 l6 8 h20 l8 -16 l8 24 h12" class="wave" />
@@ -170,13 +173,13 @@ const hasScene = SCENES.includes(slug);
             <rect x="252" y="70" width="118" height="44" rx="12" class="card" />
             <circle cx="272" cy="92" r="9" class="warn" />
             <text x="272" y="96" class="kpi s">!</text>
-            <text x="288" y="89" class="lb l s">이상 감지</text>
-            <text x="288" y="103" class="lb l s dim">방금 전 · 알림</text>
+            <text x="288" y="89" class="lb l s">{L.anomaly}</text>
+            <text x="288" y="103" class="lb l s dim">{L.justNow}</text>
           </g>
           {/* 왼쪽 상태 칩 */}
           <g transform="translate(30 168)">
             <rect width="96" height="58" rx="12" class="card" />
-            <text x="14" y="24" class="lb l s dim">기록</text>
+            <text x="14" y="24" class="lb l s dim">{L.log}</text>
             <text x="14" y="44" class="kpi l">24h</text>
           </g>
         </g>

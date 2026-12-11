@@ -10,7 +10,7 @@
  *
  * 두 테마 공통 어두운 남색 판(16:9). 크기는 부모 상자를 꽉 채운다(class 로 둥근 모서리 등 지정).
  *
- * @prop category  분류 이름(예 '공지', '인사이트')
+ * @prop category  분류 키(글 frontmatter category — 'notice' · 'insight' · 'project' · 2026-12-11 영어판부터 언어 공통 키)
  * @prop class     바깥 상자 클래스
  */
 export interface Props {
@@ -50,10 +50,10 @@ const COVER_SCENES: Record<string, { scene: Scene; label: string }> = {
 
 /** 분류 → 장면 · 영문 라벨(cover 가 없을 때) */
 const COVER_BY_CATEGORY: Record<string, { scene: Scene; label: string }> = {
-  공지: { scene: 'notice', label: 'NOTICE' },
-  인사이트: { scene: 'insight', label: 'INSIGHT' },
+  notice: { scene: 'notice', label: 'NOTICE' },
+  insight: { scene: 'insight', label: 'INSIGHT' },
   // 2026-12-11 사용자 — 공장 자동화 구축 실적 글(cover 미지정 시 연결망)
-  '구축 사례': { scene: 'network', label: 'PROJECT' },
+  project: { scene: 'network', label: 'PROJECT' },
 };
 const { scene, label } = COVER_SCENES[cover] ?? COVER_BY_CATEGORY[category] ?? { scene: 'network', label: 'NEWS' };
 

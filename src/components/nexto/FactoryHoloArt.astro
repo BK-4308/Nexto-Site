@@ -14,10 +14,14 @@
  *
  * @prop tags  아래 키워드 칩(산업 자동화 keywords)
  */
+import { useI18n } from '~/i18n';
+
 export interface Props {
   tags?: string[];
 }
 const { tags = [] } = Astro.props;
+/** HUD 글자 = 화면 문구 사전 art.factory(현재 언어) */
+const L = useI18n(Astro.url).t.art.factory;
 
 /** 화면 기준점·한 칸 크기 */
 const CX = 260;
@@ -157,23 +161,23 @@ const HUD_LEADS = [
 
   {/* HUD 카드(예시 값) */}
   <div class="fh-hud fh-hud-tp">
-    <span class="k">SILO B-2 · 온도</span>
+    <span class="k">{L.siloTemp}</span>
     <b>72.4<small>℃</small></b>
-    <i class="ok">정상</i>
+    <i class="ok">{L.normal}</i>
   </div>
   <div class="fh-hud fh-hud-op">
-    <span class="k">배합라인 · 가동률</span>
+    <span class="k">{L.mixLine}</span>
     <b>98.2<small>%</small></b>
-    <span class="row"><span class="spark"><em style="height:40%"></em><em style="height:65%"></em><em style="height:55%"></em><em style="height:80%"></em><em style="height:92%"></em></span><i>배치 3/5</i></span>
+    <span class="row"><span class="spark"><em style="height:40%"></em><em style="height:65%"></em><em style="height:55%"></em><em style="height:80%"></em><em style="height:92%"></em></span><i>{L.batch}</i></span>
   </div>
   <div class="fh-hud fh-hud-bk">
-    <span class="k">벌크출하</span>
+    <span class="k">{L.bulk}</span>
     <b>18.4<small>t</small></b>
-    <i class="ok"><span class="dot"></span>차량 2대 · 상차 중</i>
+    <i class="ok"><span class="dot"></span>{L.loading}</i>
   </div>
   <div class="fh-hud fh-hud-pm">
-    <span class="k"><span class="ai">AI</span> 예측 정비</span>
-    <b class="s">펠렛기 #2 · D-12</b>
+    <span class="k"><span class="ai">AI</span> {L.predictive}</span>
+    <b class="s">{L.pellet}</b>
     <span class="bar"><em></em></span>
   </div>
 

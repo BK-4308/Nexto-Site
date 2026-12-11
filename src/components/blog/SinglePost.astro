@@ -12,6 +12,7 @@ import { getPermalink } from '~/utils/permalinks';
 import { getPostPeriodLabel } from '~/utils/utils';
 
 import type { Post } from '~/types';
+import { useUi } from '~/i18n';
 
 export interface Props {
   post: Post;
@@ -19,6 +20,7 @@ export interface Props {
 }
 
 const { post, url } = Astro.props;
+const t = useUi(post.locale); // 글 언어의 문구
 ---
 
 <!-- 위아래 64~80px → 공통 섹션 여백(nx-sec-y, 2026-12-10) -->
@@ -61,7 +63,7 @@ const { post, url } = Astro.props;
           {
             post.readingTime && (
               <>
-                &nbsp;· <span>{post.readingTime}</span>분 분량
+                &nbsp;· <span>{t.blog.readingTime(post.readingTime)}</span>
               </>
             )
           }
@@ -94,7 +96,7 @@ const { post, url } = Astro.props;
             decoding="async"
           />
         ) : (
-          <PostCover category={post.category?.title} cover={post.cover} class="max-w-full lg:max-w-[900px] aspect-video mx-auto mb-6 sm:rounded-md" />
+          <PostCover category={post.category?.slug} cover={post.cover} class="max-w-full lg:max-w-[900px] aspect-video mx-auto mb-6 sm:rounded-md" />
         )
       }
     </header>

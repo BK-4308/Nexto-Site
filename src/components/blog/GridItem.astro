@@ -55,10 +55,10 @@ const link = APP_BLOG?.post?.isEnabled ? getPermalink(post.permalink, 'post') : 
           />
         )) : link ? (
         <a href={link}>
-          <PostCover category={post.category?.title} cover={post.cover} class="block w-full aspect-video rounded shadow-lg" />
+          <PostCover category={post.category?.slug} cover={post.cover} class="block w-full aspect-video rounded shadow-lg" />
         </a>
       ) : (
-        <PostCover category={post.category?.title} cover={post.cover} class="block w-full aspect-video rounded shadow-lg" />
+        <PostCover category={post.category?.slug} cover={post.cover} class="block w-full aspect-video rounded shadow-lg" />
       )
     }
   </div>

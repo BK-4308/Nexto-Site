@@ -2,6 +2,8 @@
 import '~/assets/styles/tailwind.css';
 
 import { I18N } from 'astrowind:config';
+import { getLocale, getAlternates, localeConfig, DEFAULT_LOCALE, type Locale } from '~/i18n';
+import { getCanonical } from '~/utils/permalinks';
 
 import CommonMeta from '~/components/common/CommonMeta.astro';
 import Favicons from '~/components/Favicons.astro';
@@ -23,10 +25,21 @@ export interface Props {
   metadata?: MetaDataType;
   /** 페이지별 구조화 데이터(JSON-LD) — 이동 경로·서비스 등. 회사·웹사이트 정보는 자동으로 들어간다. */
   structuredData?: JsonLd[];
+  /**
+   * 언어별 대응 주소를 직접 줄 때(언어마다 있는지 다른 페이지 — 소식 글).
+   * 없으면 지금 주소의 언어 접두어만 바꾼 주소(src/i18n getAlternates).
+   */
+  alternates?: Partial<Record<Locale, string>>;
 }
 
-const { metadata = {}, structuredData = [] } = Astro.props;
-const { language, textDirection } = I18N;
+const { metadata = {}, structuredData = [], alternates: altOverride } = Astro.props;
+const { textDirection } = I18N;
+
+// 언어 = 주소로 판단(/en/… → en) — html lang · hreflang 이 여기서 정해진다(설정 = src/i18n/config.ts)
+const locale = getLocale(Astro.url);
+const language = localeConfig(locale).htmlLang;
+const alternates = getAlternates(Astro.url, altOverride);
+const xDefault = alternates.find((a) => a.locale === DEFAULT_LOCALE)?.href;
 ---
 
 <!doctype html>
@@ -49,6 +62,9 @@ const { language, textDirection } = I18N;
     <CustomStyles />
     <ApplyColorMode />
     <Metadata {...metadata} />
+    <!-- 언어별 대응 주소(hreflang) — 검색엔진이 사용자 언어에 맞는 쪽을 보여 준다 · x-default = 기본 언어 -->
+    {alternates.map((a) => <link rel="alternate" hreflang={localeConfig(a.locale).htmlLang} href={String(getCanonical(a.href))} />)}
+    {xDefault && <link rel="alternate" hreflang="x-default" href={String(getCanonical(xDefault))} />}
     <SiteVerification />
     <StructuredData items={structuredData} />
     <Analytics />

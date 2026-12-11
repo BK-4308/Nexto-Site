@@ -25,6 +25,10 @@ export interface Post {
   period?: string;
   /** 표지 그림 장면 키(PostCover COVER_SCENES). 없으면 분류로 결정 */
   cover?: string;
+  /** 글 언어(파일 위치로 결정 — src/data/post/en/… = 'en', 폴더 없음 = 기본 언어) · 2026-12-11 영어판 */
+  locale: import('~/i18n').Locale;
+  /** 언어와 무관한 글 이름(파일명) — 같은 이름 = 같은 글의 언어별 판(언어 전환 연결) */
+  baseSlug: string;
 
   metadata?: MetaData;
 

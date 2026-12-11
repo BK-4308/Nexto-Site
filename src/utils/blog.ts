@@ -4,6 +4,17 @@ import type { CollectionEntry } from 'astro:content';
 import type { Post, Taxonomy } from '~/types';
 import { APP_BLOG } from 'astrowind:config';
 import { cleanSlug, trimSlash, BLOG_BASE, POST_PERMALINK_PATTERN, CATEGORY_BASE, TAG_BASE } from './permalinks';
+import { LOCALES, DEFAULT_LOCALE, localizePath, useUi, type Locale } from '~/i18n';
+
+/**
+ * 글 id('en/project-…' 또는 'project-…') → [언어, 언어 없는 이름].
+ * 첫 마디가 언어 접두어(config.ts LOCALES prefix)면 그 언어, 아니면 기본 언어 — 2026-12-11 영어판.
+ */
+const splitPostId = (id: string): [Locale, string] => {
+  const [first, ...rest] = id.split('/');
+  const hit = LOCALES.find((l) => l.prefix && l.prefix === first);
+  return hit && rest.length ? [hit.code, rest.join('/')] : [DEFAULT_LOCALE, id];
+};
 
 const generatePermalink = async ({
   id,
@@ -59,14 +70,17 @@ const getNormalizedPost = async (post: CollectionEntry<'post'>): Promise<Post> =
     metadata = {},
   } = data;
 
-  const slug = cleanSlug(id); // cleanSlug(rawSlug.split('/').pop());
+  const slug = cleanSlug(id); // 'en/project-…' 처럼 언어 폴더가 주소 접두어가 된다(/en/project-…)
+  const [locale, baseName] = splitPostId(id);
   const publishDate = new Date(rawPublishDate);
   const updateDate = rawUpdateDate ? new Date(rawUpdateDate) : undefined;
 
+  // 분류 = 언어 공통 키(notice · insight · project) → 보이는 이름은 그 언어 화면 문구 사전(ui blog.categories)
+  const categoryNames = useUi(locale).blog.categories as Record<string, string>;
   const category = rawCategory
     ? {
         slug: cleanSlug(rawCategory),
-        title: rawCategory,
+        title: categoryNames[rawCategory] ?? rawCategory,
       }
     : undefined;
 
@@ -92,6 +106,8 @@ const getNormalizedPost = async (post: CollectionEntry<'post'>): Promise<Post> =
     author: author,
     period: period,
     cover: cover,
+    locale,
+    baseSlug: cleanSlug(baseName),
 
     draft: draft,
 
@@ -141,6 +157,23 @@ export const fetchPosts = async (): Promise<Array<Post>> => {
   return _posts;
 };
 
+/** 그 언어의 글만(목록 · RSS · 관련 글) */
+export const fetchPostsByLocale = async (locale: Locale): Promise<Array<Post>> =>
+  (await fetchPosts()).filter((p) => p.locale === locale);
+
+/**
+ * 글 하나의 언어별 주소(언어 전환 · hreflang) — 같은 baseSlug 글이 있으면 그 글, 없으면 그 언어 소식 목록.
+ */
+export const getPostAlternates = async (post: Post): Promise<Record<Locale, string>> => {
+  const posts = await fetchPosts();
+  return Object.fromEntries(
+    LOCALES.map((l) => {
+      const twin = posts.find((p) => p.locale === l.code && p.baseSlug === post.baseSlug);
+      return [l.code, twin ? `/${twin.permalink}` : localizePath(`/${BLOG_BASE}`, l.code)];
+    })
+  ) as Record<Locale, string>;
+};
+
 /** */
 export const findPostsBySlugs = async (slugs: Array<string>): Promise<Array<Post>> => {
   if (!Array.isArray(slugs)) return [];
@@ -170,9 +203,9 @@ export const findPostsByIds = async (ids: Array<string>): Promise<Array<Post>> =
 };
 
 /** */
-export const findLatestPosts = async ({ count }: { count?: number }): Promise<Array<Post>> => {
+export const findLatestPosts = async ({ count, locale = DEFAULT_LOCALE }: { count?: number; locale?: Locale }): Promise<Array<Post>> => {
   const _count = count || 4;
-  const posts = await fetchPosts();
+  const posts = await fetchPostsByLocale(locale);
 
   return posts ? posts.slice(0, _count) : [];
 };
@@ -180,10 +213,17 @@ export const findLatestPosts = async ({ count }: { count?: number }): Promise<Ar
 /** */
 export const getStaticPathsBlogList = async ({ paginate }: { paginate: PaginateFunction }) => {
   if (!isBlogEnabled || !isBlogListRouteEnabled) return [];
-  return paginate(await fetchPosts(), {
-    params: { blog: BLOG_BASE || undefined },
-    pageSize: blogPostsPerPage,
-  });
+  // 언어마다 목록 한 벌 — /blog(기본 언어) · /en/blog …(그 언어 글만)
+  const all = await fetchPosts();
+  return LOCALES.flatMap((l) =>
+    paginate(
+      all.filter((p) => p.locale === l.code),
+      {
+        params: { blog: trimSlash(localizePath(`/${BLOG_BASE}`, l.code)) || undefined },
+        pageSize: blogPostsPerPage,
+      }
+    )
+  );
 };
 
 /** */
@@ -249,7 +289,7 @@ export const getStaticPathsBlogTag = async ({ paginate }: { paginate: PaginateFu
 
 /** */
 export async function getRelatedPosts(originalPost: Post, maxResults: number = 4): Promise<Post[]> {
-  const allPosts = await fetchPosts();
+  const allPosts = await fetchPostsByLocale(originalPost.locale); // 같은 언어 글끼리만
   const originalTagsSet = new Set(originalPost.tags ? originalPost.tags.map((tag) => tag.slug) : []);
 
   const postsWithScores = allPosts.reduce((acc: { post: Post; score: number }[], iteratedPost: Post) => {

@@ -1,5 +1,6 @@
 ---
 import { Icon } from 'astro-icon/components';
+import { useI18n } from '~/i18n';
 
 export interface Props {
   text: string;
@@ -8,13 +9,14 @@ export interface Props {
 }
 
 const { text, url, class: className = 'inline-block' } = Astro.props;
+const { t } = useI18n(Astro.url);
 ---
 
 <div class={className}>
-  <span class="align-super font-bold text-slate-500 dark:text-slate-400">공유:</span>
+  <span class="align-super font-bold text-slate-500 dark:text-slate-400">{t.share.label}</span>
   <button
     class="ml-2 rtl:ml-0 rtl:mr-2"
-    title="X(트위터)로 공유"
+    title={t.share.x}
     data-aw-social-share="twitter"
     data-aw-url={url}
     data-aw-text={text}
@@ -23,7 +25,7 @@ const { text, url, class: className = 'inline-block' } = Astro.props;
       class="w-6 h-6 text-gray-400 dark:text-slate-500 hover:text-black dark:hover:text-slate-300"
     />
   </button>
-  <button class="ml-2 rtl:ml-0 rtl:mr-2" title="페이스북으로 공유" data-aw-social-share="facebook" data-aw-url={url}
+  <button class="ml-2 rtl:ml-0 rtl:mr-2" title={t.share.facebook} data-aw-social-share="facebook" data-aw-url={url}
     ><Icon
       name="tabler:brand-facebook"
       class="w-6 h-6 text-gray-400 dark:text-slate-500 hover:text-black dark:hover:text-slate-300"
@@ -31,7 +33,7 @@ const { text, url, class: className = 'inline-block' } = Astro.props;
   </button>
   <button
     class="ml-2 rtl:ml-0 rtl:mr-2"
-    title="링크드인으로 공유"
+    title={t.share.linkedin}
     data-aw-social-share="linkedin"
     data-aw-url={url}
     data-aw-text={text}
@@ -42,7 +44,7 @@ const { text, url, class: className = 'inline-block' } = Astro.props;
   </button>
   <button
     class="ml-2 rtl:ml-0 rtl:mr-2"
-    title="왓츠앱으로 공유"
+    title={t.share.whatsapp}
     data-aw-social-share="whatsapp"
     data-aw-url={url}
     data-aw-text={text}
@@ -53,7 +55,7 @@ const { text, url, class: className = 'inline-block' } = Astro.props;
   </button>
   <button
     class="ml-2 rtl:ml-0 rtl:mr-2"
-    title="이메일로 공유"
+    title={t.share.email}
     data-aw-social-share="mail"
     data-aw-url={url}
     data-aw-text={text}

@@ -8,11 +8,16 @@ import Content from '~/components/widgets/Content.astro';
 import CaseCards from '~/components/nexto/CaseCards.astro';
 import DigitalTwin from '~/components/nexto/DigitalTwin.astro';
 import CallToAction from '~/components/widgets/CallToAction.astro';
+import { localeStaticPaths, useI18n } from '~/i18n';
+
+/** 언어마다 한 벌(/ · /en) — src/i18n/config.ts LOCALES */
+export const getStaticPaths = localeStaticPaths;
+
+const { t, link } = useI18n(Astro.url);
 
 const metadata = {
-  title: '주식회사 넥스투 — WE ARE ALWAYS NEXT TO YOU',
-  description:
-    '주식회사 넥스투 — 산업 자동화(공정 제어·MES), 디지털 사이니지(DID), 원격 지원 RemoteSupport 를 만드는 소프트웨어·시스템 기업입니다.',
+  title: t.meta.defaultTitle,
+  description: t.meta.description,
   ignoreTitleTemplate: true,
 };
 ---
@@ -28,28 +33,15 @@ const metadata = {
   <Content
     isReversed
     tagline="Who We Are"
-    title="언제나 고객 곁에 있는 기술 파트너"
+    title={t.home.whoTitle}
     classes={{ title: 'nx-title font-bold tracking-tight mb-4 font-heading' }}
-    items={[
-      {
-        title: '현장에서 시작합니다',
-        description: '공장·처리장·매장의 실제 운영을 이해하고, 그 현장에 맞는 시스템을 설계합니다.',
-      },
-      {
-        title: '직접 만든 소프트웨어',
-        description: '제어 시스템부터 사이니지 CMS, 원격 지원 제품까지 핵심 소프트웨어를 직접 개발합니다.',
-      },
-      {
-        title: '구축 뒤에도 함께',
-        description: '원격 지원 기술로 방문 없이 빠르게 점검하고, 운영·유지보수까지 책임집니다.',
-      },
-    ]}
+    items={t.home.whoItems}
   >
     <!-- 사진 대신 스마트 팩토리 디지털 트윈 그림(2026-12-09 사용자: 첨단·AI 분위기) -->
     <Fragment slot="image"><DigitalTwin /></Fragment>
     <Fragment slot="content">
       <h3 class="text-2xl font-bold tracking-tight dark:text-white sm:text-3xl mb-2">WE ARE ALWAYS NEXT TO YOU</h3>
-      넥스투는 현장의 설비와 화면, 그리고 사람을 소프트웨어로 연결해 고객의 일을 더 쉽고 안정적으로 만듭니다.
+      {t.home.whoBody}
     </Fragment>
     <Fragment slot="bg">
       <div class="absolute inset-0 bg-blue-50 dark:bg-transparent"></div>
@@ -60,7 +52,7 @@ const metadata = {
   <StatsBand />
 
   <!-- 구축 사례 Case Studies ******* -->
-  <CaseCards id="cases" title="산업 자동화 구축 사례" subtitle="사료 제조 공장의 생산·출하 자동화부터 공공 환경시설 운영 자동화까지, 넥스투가 구축·운영하고 있습니다." />
+  <CaseCards id="cases" title={t.home.casesTitle} subtitle={t.home.casesSubtitle} />
 
   <!-- 최신 소식: 2026-12-09 사용자 요청으로 홈에서 뺌(실제 소식이 쌓이면 다시 넣는다)
        되살리기 = import BlogLatestPosts from '~/components/widgets/BlogLatestPosts.astro' 후
@@ -71,15 +63,13 @@ const metadata = {
     actions={[
       {
         variant: 'primary',
-        text: '문의하기',
-        href: '/contact',
+        text: t.common.contact,
+        href: link('/contact'),
         icon: 'tabler:mail',
       },
     ]}
   >
-    <Fragment slot="title">프로젝트를 검토 중이신가요?</Fragment>
-    <Fragment slot="subtitle">
-      산업 자동화·디지털 사이니지·원격 지원, 넥스투가 함께 고민하겠습니다.
-    </Fragment>
+    <Fragment slot="title">{t.home.ctaTitle}</Fragment>
+    <Fragment slot="subtitle">{t.home.ctaSubtitle}</Fragment>
   </CallToAction>
 </Layout>

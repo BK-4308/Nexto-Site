@@ -5,12 +5,13 @@
  * @prop items 페이지별 추가 JSON-LD 목록(없으면 공통 두 개만)
  */
 import { organizationLd, websiteLd, type JsonLd } from '~/data/seo';
+import { getLocale } from '~/i18n';
 
 export interface Props {
   items?: JsonLd[];
 }
 const { items = [] } = Astro.props;
-const all = [organizationLd(), websiteLd(), ...items];
+const all = [organizationLd(), websiteLd(getLocale(Astro.url)), ...items];
 ---
 
 {all.map((ld) => <script type="application/ld+json" set:html={JSON.stringify(ld)} />)}

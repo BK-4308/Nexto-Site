@@ -7,11 +7,14 @@
  * @prop title 띠 왼쪽 제목(없으면 생략)
  */
 import { COMPANY_STATS } from '~/data/company';
+import { localize, useI18n } from '~/i18n';
 
 export interface Props {
   title?: string;
 }
 const { title } = Astro.props;
+const { locale } = useI18n(Astro.url);
+const stats = localize(COMPANY_STATS, locale);
 ---
 
 <section class="sb" data-sb>
@@ -19,7 +22,7 @@ const { title } = Astro.props;
     {title && <h2 class="sb-title">{title}</h2>}
     <dl class="sb-grid">
       {
-        COMPANY_STATS.map((s) => (
+        stats.map((s) => (
           <div class="sb-item">
             <dt>{s.title}</dt>
             <dd data-sb-num={s.amount}>{s.amount}</dd>

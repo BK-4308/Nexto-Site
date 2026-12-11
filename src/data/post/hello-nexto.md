@@ -3,7 +3,7 @@ publishDate: 2020-01-01T00:00:00Z
 author: 넥스투
 title: 넥스투 공식 홈페이지를 오픈했습니다
 excerpt: 넥스투의 새로운 공식 홈페이지가 문을 열었습니다. 앞으로 다양한 소식을 전하겠습니다.
-category: 공지
+category: notice
 tags:
   - 공지
   - 회사소식

@@ -3,7 +3,7 @@ publishDate: 2020-12-01T00:00:00Z
 author: 넥스투
 title: '우리와(대한제분) 음성 공장 자동화 구축'
 excerpt: '우리와(대한제분) 음성 공장 — 도징라인 자동화 · 포장라인 자동화 · 계근 시스템 · ERP 연동'
-category: 구축 사례
+category: project
 cover: packing
 tags:
   - 구축사례

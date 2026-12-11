@@ -24,12 +24,14 @@ import ChallengeRoadmap from './challenge/ChallengeRoadmap.astro';
 import ChallengeSignal from './challenge/ChallengeSignal.astro';
 import type { ChallengeScene, ServiceChallengeArt } from '~/data/services';
 import type { SceneProps } from './challenge/scene';
+import { useI18n, type Resolved } from '~/i18n';
 
 export interface Props {
   problem: string;
   intro: string;
   tone: [string, string];
-  art: ServiceChallengeArt;
+  /** 그 언어로 푼 그림 설정(localize) */
+  art: Resolved<ServiceChallengeArt>;
   steps: string[];
 }
 const { problem, intro, tone, art, steps } = Astro.props;
@@ -44,7 +46,9 @@ const SCENES: Record<ChallengeScene, (props: SceneProps) => unknown> = {
 const Scene = SCENES[art.scene];
 
 /** 계단 이름 — "1단계 진단" 처럼 앞에 붙은 단계 번호는 그림 안 번호(01·02…)와 겹치므로 뗀다 */
-const STEP_PREFIX = /^\d+단계\s*/;
+const { t } = useI18n(Astro.url);
+/** 단계 이름 앞말 떼기('1단계 ' · 'Phase 1: ') — 언어별 규칙은 화면 문구 사전 solution.stepPrefix */
+const STEP_PREFIX = t.solution.stepPrefix;
 const stepNames = steps.map((s) => s.replace(STEP_PREFIX, ''));
 ---
 
@@ -52,7 +56,7 @@ const stepNames = steps.map((s) => s.replace(STEP_PREFIX, ''));
   <div class="mx-auto max-w-7xl px-6 lg:px-8 nx-sec-y">
     <div class="chl-grid">
       <div class="chl-text">
-        <div class="chl-head"><SectionHead tagline="Challenge" title="현장의 과제" /></div>
+        <div class="chl-head"><SectionHead tagline="Challenge" title={t.solution.challenge} /></div>
         <p class="chl-problem">{problem}</p>
         <p class="chl-intro" style={`--t1:${tone[1]}`}>
           <span class="chl-intro-bar"></span>

@@ -14,14 +14,31 @@
  */
 import { Image } from 'astro:assets';
 import { Icon } from 'astro-icon/components';
-import { mesProducts, mesEquipment, mesSilos, mesShipments, mesBackdrop, mesTags, mesHmi } from '~/data/hero';
+import * as hero from '~/data/hero';
+import { localize, useI18n } from '~/i18n';
+
+// 현재 언어 — 화면 속 예시 값(제품·설비 이름 등) = hero.ts { ko, en } · 틀 글자 = 화면 문구 사전 art.mes
+const { locale, t } = useI18n(Astro.url);
+const L = t.art.mes;
+const { mesProducts, mesEquipment, mesSilos, mesShipments, mesTags, mesHmi } = localize(
+  {
+    mesProducts: hero.mesProducts,
+    mesEquipment: hero.mesEquipment,
+    mesSilos: hero.mesSilos,
+    mesShipments: hero.mesShipments,
+    mesTags: hero.mesTags,
+    mesHmi: hero.mesHmi,
+  },
+  locale
+);
+const mesBackdrop = hero.mesBackdrop;
 
 /** 천 단위 쉼표 */
-const n = (v: number) => v.toLocaleString('ko-KR');
+const n = (v: number) => v.toLocaleString('en-US'); // 천 단위 쉼표는 두 언어 같음
 /** 처음 화면의 진행 중 제품 = 목표에 못 미친 첫 제품 */
 const runningIdx = mesProducts.findIndex((p) => p.produced < p.target && p.produced > 0);
 const statusOf = (i: number) => (i < runningIdx ? 'done' : i === runningIdx ? 'run' : 'wait');
-const STATUS_LABEL = { done: '완료', run: '진행', wait: '대기' } as const;
+const STATUS_LABEL = L.status;
 const totalTarget = mesProducts.reduce((a, p) => a + p.target, 0);
 const totalProduced = mesProducts.reduce((a, p) => a + Math.min(p.produced, p.target), 0);
 const ratio = Math.round((totalProduced / totalTarget) * 100);
@@ -29,7 +46,7 @@ const runCount = mesEquipment.filter((e) => e.state === 'run').length;
 const ship0 = mesShipments[0];
 ---
 
-<div class="ms" aria-hidden="true" data-ms>
+<div class="ms" aria-hidden="true" data-ms data-days={JSON.stringify(L.days)} data-status={JSON.stringify(L.status)}>
   <!-- 바탕: 플랜트 + AR 꼬리표 -->
   <div class="ms-plant">
     <Image src={mesBackdrop} alt="" widths={[520]} sizes="60vw" class="ms-plant-img" loading="lazy" />
@@ -81,27 +98,27 @@ const ship0 = mesShipments[0];
       <div class="m">
         <div class="m-top">
           <span class="m-logo">NEX<b>T</b>O <i>MES</i></span>
-          <span class="m-title">통합 운영 현황</span>
-          <span class="m-site">사료 1공장</span>
-          <span class="m-time" data-ms-clock>2026.12.09 (화) 14:50:36</span>
+          <span class="m-title">{L.title}</span>
+          <span class="m-site">{L.site}</span>
+          <span class="m-time" data-ms-clock>2026.12.09 ({L.days[2]}) 14:50:36</span>
         </div>
 
         <!-- 지표 4칸 -->
         <div class="m-kpis">
-          <div class="m-kpi"><span>금일 목표</span><b>{(totalTarget / 1000).toFixed(1)}<small>Ton</small></b></div>
-          <div class="m-kpi"><span>금일 생산</span><b><em data-ms-total>{(totalProduced / 1000).toFixed(1)}</em><small>Ton</small></b></div>
+          <div class="m-kpi"><span>{L.target}</span><b>{(totalTarget / 1000).toFixed(1)}<small>Ton</small></b></div>
+          <div class="m-kpi"><span>{L.produced}</span><b><em data-ms-total>{(totalProduced / 1000).toFixed(1)}</em><small>Ton</small></b></div>
           <div class="m-kpi m-kpi-ring">
             <div class="m-ring" data-ms-ring style={`--p:${ratio}`}><em data-ms-ratio>{ratio}</em>%</div>
-            <span>달성률</span>
+            <span>{L.rate}</span>
           </div>
-          <div class="m-kpi"><span>설비 가동</span><b>{runCount}<small>/ {mesEquipment.length}대</small></b></div>
+          <div class="m-kpi"><span>{L.running}</span><b>{runCount}<small>/ {mesEquipment.length}{L.units}</small></b></div>
         </div>
 
         <div class="m-body">
           <!-- 생산 현황 -->
           <div class="m-card m-prod">
-            <div class="m-h">생산 현황</div>
-            <div class="m-tr m-th"><span>상태</span><span>제품명</span><span>목표량</span><span>생산량</span></div>
+            <div class="m-h">{L.production}</div>
+            <div class="m-tr m-th">{L.cols.map((c) => <span>{c}</span>)}</div>
             {
               mesProducts.map((p, i) => {
                 const st = statusOf(i);
@@ -120,7 +137,7 @@ const ship0 = mesShipments[0];
 
           <!-- 설비 가동 현황 -->
           <div class="m-card m-eq">
-            <div class="m-h">설비 가동 현황</div>
+            <div class="m-h">{L.equipment}</div>
             <div class="m-eq-grid">
               {
                 mesEquipment.map((e) => (
@@ -128,7 +145,7 @@ const ship0 = mesShipments[0];
                     <i class="m-lamp" />
                     <span>{e.name}</span>
                     <b>
-                      {e.state === 'run' ? <em data-ms-eqv>{e.value}</em> : <em>점검</em>}
+                      {e.state === 'run' ? <em data-ms-eqv>{e.value}</em> : <em>{L.check}</em>}
                       {e.state === 'run' && <small>{e.unit}</small>}
                     </b>
                   </div>
@@ -139,7 +156,7 @@ const ship0 = mesShipments[0];
 
           <!-- 벌크 재고(사일로) -->
           <div class="m-card m-silo">
-            <div class="m-h">벌크 재고</div>
+            <div class="m-h">{L.stock}</div>
             <div class="m-silos">
               {
                 mesSilos.map((s) => (
@@ -159,7 +176,7 @@ const ship0 = mesShipments[0];
     <div class="ms-toast" data-ms-toast data-list={JSON.stringify(mesShipments)}>
       <Icon name="tabler:truck" class="ms-toast-i" />
       <div>
-        <small>출하 완료 · 계근 연동</small>
+        <small>{L.shipped}</small>
         <b data-ms-ship>{ship0 ? `${ship0.car} · ${ship0.client} · ${ship0.item}` : ''}</b>
       </div>
     </div>
@@ -329,9 +346,9 @@ const ship0 = mesShipments[0];
     const root = document.querySelector<HTMLElement>('[data-ms]');
     if (!root) return;
 
-    const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+    const DAYS: string[] = JSON.parse(root.dataset.days ?? '[]'); // 요일 = 현재 언어(화면 문구 사전)
     const pad = (v: number) => String(v).padStart(2, '0');
-    const fmt = (v: number) => v.toLocaleString('ko-KR');
+    const fmt = (v: number) => v.toLocaleString('en-US');
     const clockEl = root.querySelector<HTMLElement>('[data-ms-clock]');
     const tickClock = () => {
       const d = new Date();
@@ -351,7 +368,7 @@ const ship0 = mesShipments[0];
     const totalEl = root.querySelector<HTMLElement>('[data-ms-total]');
     const ratioEl = root.querySelector<HTMLElement>('[data-ms-ratio]');
     const ringEl = root.querySelector<HTMLElement>('[data-ms-ring]');
-    const LABEL = { done: '완료', run: '진행', wait: '대기' } as const;
+    const LABEL: Record<'done' | 'run' | 'wait', string> = JSON.parse(root.dataset.status ?? '{}');
 
     const render = () => {
       const running = prod.findIndex((p, i) => p < target[i]);

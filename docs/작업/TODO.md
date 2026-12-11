@@ -78,9 +78,14 @@
       · 남은 것(설정 변경 — 사용자 결정): www 인증서 · http→https 넘김 · nginx 에서 사이트 404.html 쓰기 → 설계 06 §0
 - [x] (Claude) **배포 스크립트 `npm run deploy`**(2026-12-11 사용자 "진행") — `scripts/deploy.sh`: 점검(.env 키 · git) → 빌드 → 문의 키 확인 → 서버 백업 → 복사 → **manifest 로 옛 파일만 정리** → 확인(sha · 전 페이지 · 기존 파일 200)
       · `--dry-run` 2회 확인(서버 무변경) · 정리 필터 시험(가짜 목록 — 기존 파일 제외 확인) · 서버 manifest 첫 등록 56개 · CLAUDE.md 키움 규칙(다른 프로젝트 것) 빼고 사이트·배포 규칙 넣음
+- [x] (Claude) **점검 도구 리포로**(2026-12-11) — `npm run check:links`(사이트 안 링크 전수 · data: 링크 제외) · `npm run check:mobile`(sitemap 전 페이지 × 폭 × 테마 가로 넘침 + 캡처)
+      · 운영(https://nexto.co.kr) 실행: 링크 23개 이상 0 · 모바일(390 다크) 문제 0 — 없는 주소만 nginx 기본 404(폭 980, 위 "운영 마무리 3건" ③)
+      · Nexto-Site 메모리에 오늘 운영 내용 · 실적 7곳 · 작업 방식 메모 옮김(RemoteViewer 세션에서 작업했던 것)
 - [ ] (사용자) 완성본 검토 — 디자인(B안 적용본) · 문구(특히 DID · RemoteSupport 소개) · ~~반려동물 카드 노출 여부~~(12-09 결정: "모니터링 서비스"로 두루뭉술하게 표기 · 키워드·자세히 보기 다른 카드와 같게) · 소식 글 2건(샘플) 유지 여부
 - [ ] (사용자) 실제 현장 사진(있으면) — 사료공장 · 제어반 · 사이니지 설치 · 제품 화면 → 카드·히어로 교체
-- [ ] (Claude) 운영 서버 게시 — `~/docker/web/nginx/html/`(nexto.co.kr 루트) 에 빌드 결과 복사 · 원본 백업 · 기존 zip/download*.html/the-lesson/image 유지 · nginx 설정 무변경
+- [x] (Claude) 운영 서버 게시 — ✅ 2026-12-11 운영 개시(위 항목) · 이후 배포 = `npm run deploy`
+- [ ] (사용자 결정 · 공용 nginx 설정 변경 — 승인 후 백업·`nginx -t`·무중단 reload) **운영 마무리 3건** — 설계 06 §0
+      ① `www.nexto.co.kr` 인증서에 www 추가(certbot 재발급 — 지금 www 로 들어오면 https 실패) ② http → https 넘김 ③ 없는 주소에 사이트 `404.html` 쓰기(`error_page 404 /404.html`)
 - [ ] (사용자) 게시 후 구글 서치 콘솔 · 네이버 서치어드바이저 등록 → 소유 확인 코드를 `data/seo.ts` 에
 - [ ] (후속) 게시판 — 필요 시 종류 결정(회사 글 / 방문자 글 / 회원) → 설계 04 §6-1
 
@@ -165,7 +170,7 @@
 - [x] 회사소개: 연혁 섹션 제거(실연도 미확정, 향후 재추가) — '10+년' vs 설립2018 정합성은 재추가 시 함께 결정 (2026-07-03)
 - [x] 문의 페이지: 폼 전송 동작(문의 유형 select + 회사명 + Mobile 번호), 빌드/HTML 검증
 - [x] 배포처 확정: **Cloudflare Pages** → 폼 **Web3Forms**로 교체(환경변수 `PUBLIC_WEB3FORMS_KEY`), 배포 가이드 [06_배포.md](../설계/06_배포.md)
-- [ ] (사용자) Web3Forms 키 발급 + GitHub 저장소 + Cloudflare Pages 연결 + nexto.co.kr 도메인 (06_배포.md §6 체크리스트)
+- [x] ~~(사용자) Web3Forms 키 발급 + GitHub 저장소 + Cloudflare Pages 연결 + nexto.co.kr 도메인~~ → Cloudflare 대신 운영 서버 공용 nginx 로 게시(2026-12-11) · Web3Forms 키·GitHub 완료
 - [x] 무료 스톡 이미지 선별·삽입 (`src/assets/images/`) — 산업/플랜트 일반 8종 로컬화, 빌드 검증(2026-07-03)
 - [x] 플레이스홀더(`[확인 필요]`) 점검 — 실콘텐츠용 플레이스홀더 없음 확인(폼 field placeholder·프레임워크 주석만 존재), 연락처 실값 확인 (2026-07-03)
 - [x] 빌드 검증 — 12페이지 정상 (2026-07-03)
@@ -186,7 +191,7 @@
 - [x] 빌드 검증 (8 페이지 정상)
 - [ ] 실데이터 교체(연혁/실적 숫자/서비스 상세/이미지)
 - [x] OG 이미지·favicon 넥스투용 제작 — "N" 모노그램 파비콘 + og-nexto.png(2026-07-03)
-- [ ] 배포 도메인 확정 후 `config.yaml` site URL 반영
+- [x] 배포 도메인 확정 후 `config.yaml` site URL 반영 — `https://nexto.co.kr`(www 없이)
 - [x] 접근성 정적 감사 + 개선(theme-color/skip-link/죽은 링크 제거), 반응형 정적 확인 (2026-07-03)
 - [x] 반응형 실제 브라우저 시각 점검 — Playwright 스크린샷, 전 브레이크포인트 정상 + 한글 제목 break-keep 적용 (2026-07-03)
 
@@ -226,9 +231,9 @@
 - [ ] 실제 콘텐츠 교체(연혁/숫자/서비스 상세 실데이터)
 - [x] 접근성 정적 감사 + 개선(theme-color/skip-link/죽은 링크 제거), 반응형 정적 확인 (2026-07-03)
 - [x] 반응형 실제 브라우저 시각 점검 — Playwright 스크린샷, 전 브레이크포인트 정상 + 한글 제목 break-keep 적용 (2026-07-03)
-- [ ] 배포 도메인 확정 후 site URL 반영
+- [x] 배포 도메인 확정 후 site URL 반영 — `https://nexto.co.kr`
 
 ## 추후: P4 (별도 논의)
 - [ ] 영문 콘텐츠 작성
-- [ ] 문의 폼 백엔드(서버리스/이메일 API)
+- [x] 문의 폼 백엔드 — Web3Forms(admin@nexto.co.kr 수신 확인 2026-12-11) · 보낸 뒤 접수 팝업
 - [ ] 신규 사업 사이트 클론 가이드 실행

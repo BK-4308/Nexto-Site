@@ -50,3 +50,4 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   같은 값이 rsp365.com 하단(`RemoteViewer/apps/web-viewer/src/legal/businessInfo.ts`)에도 있다 → **한쪽을 바꾸면 다른 쪽도 함께**.
 - 문의 양식 키(`PUBLIC_WEB3FORMS_KEY`)는 로컬 `.env` 에만 있다(커밋 금지) — 빌드에 들어가야 문의 메일(admin@nexto.co.kr)이 온다.
 - UI 를 바꾸면 **라이트·다크 × 데스크톱·모바일** 캡처로 확인하고 보고한다.
+- 점검 도구: `npm run check:links -- <주소>`(깨진 링크) · `npm run check:mobile -- <주소> <출력폴더> <폭들> <테마들>`(가로 넘침 + 전체 캡처). 주소 기본 = 로컬 4321 · 운영 = https://nexto.co.kr

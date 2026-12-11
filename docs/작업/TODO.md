@@ -73,6 +73,9 @@
       · 자동 시험 불가: 헤드리스 브라우저는 Cloudflare 검사 화면에서 멈춤(발송 0) → ✅ 사용자 실브라우저 시험 1통 · **admin@nexto.co.kr 수신 확인**(12-11)
       · 양식 크기 줄임(사용자): 입력 높이 50→40px · 글씨 15px · 항목 간격 24→16px · 머리 제목 30→24px · 버튼 낮춤 — 상자 높이 데스크톱 727px
 - [ ] (선택 · 사용자 답 대기) 디지털 사이니지 · RemoteSupport 상세 히어로에도 그림 넣기 · ~~/services 남은 공장 사진 2장 교체~~(12-10 완료) · "설립 2018년 vs 업력 20년" 문구 확인
+- [x] (Claude) ✅ **운영 개시 2026-12-11 14:39 — https://nexto.co.kr**(사용자 "운영 개시") · `8678c45` 빌드 → 공용 nginx `~/docker/web/nginx/html/`(설정 무변경 · 기존 파일 유지 · decapcms 제외)
+      · 백업 `~/backups/nexto-site/html-20261211-143904.tgz` · index.html sha 일치 · sitemap 23페이지 200 · 옛 파일(download2 · the-lesson · zip) 200 · 라이브 화면 확인 · 문의 redirect = https://nexto.co.kr/contact/?sent=1
+      · 남은 것(설정 변경 — 사용자 결정): www 인증서 · http→https 넘김 · nginx 에서 사이트 404.html 쓰기 → 설계 06 §0
 - [ ] (사용자) 완성본 검토 — 디자인(B안 적용본) · 문구(특히 DID · RemoteSupport 소개) · ~~반려동물 카드 노출 여부~~(12-09 결정: "모니터링 서비스"로 두루뭉술하게 표기 · 키워드·자세히 보기 다른 카드와 같게) · 소식 글 2건(샘플) 유지 여부
 - [ ] (사용자) 실제 현장 사진(있으면) — 사료공장 · 제어반 · 사이니지 설치 · 제품 화면 → 카드·히어로 교체
 - [ ] (Claude) 운영 서버 게시 — `~/docker/web/nginx/html/`(nexto.co.kr 루트) 에 빌드 결과 복사 · 원본 백업 · 기존 zip/download*.html/the-lesson/image 유지 · nginx 설정 무변경

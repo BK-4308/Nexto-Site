@@ -17,10 +17,11 @@ export const SITE_URL = 'https://nexto.co.kr';
  * 검색엔진 소유 확인 코드(발급 후 채운다 — 비어 있으면 태그를 넣지 않는다)
  * 🔴 확인 후에도 지우지 말 것 — 지우면 검색엔진 쪽 소유 확인이 풀린다.
  *   google = 2026-12-11 Search Console "URL 접두어 https://nexto.co.kr" 속성
+ *   naver  = 2026-12-11 서치어드바이저 "https://nexto.co.kr" · HTML 태그 방식
  */
 export const SITE_VERIFICATION = {
   google: 'h0DNc2LZJi1WvcEGZfIh2q_mxHsdSfr89IN-i8Jw8OM',
-  naver: '',
+  naver: '47d8599b4231fb5fbcb307806a68b147e97f371a',
 } as const;
 
 /** 절대 주소로 */

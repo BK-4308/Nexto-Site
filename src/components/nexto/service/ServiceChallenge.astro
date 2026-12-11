@@ -1,52 +1,51 @@
 ---
 /**
- * 솔루션 상세 "현장의 과제" 구역 — 왼쪽 문제 설명 · 오른쪽 신호 모니터(2026-12-10 사진 제거 리디자인).
+ * 솔루션 상세 "현장의 과제" 구역 — 왼쪽 문제 설명 · 오른쪽 모니터 그림.
  *
- * 신호 모니터: 어두운 화면 패널(두 테마 공통 — "장비 화면" 느낌) 위에
- *   불규칙하게 튀는 신호(BEFORE) → 가운데 NEXTO 스캔선 → 잔잔하게 안정된 신호(AFTER).
- *   파형은 빌드 때 결정적 함수로 만든다(난수 없음 — 빌드마다 같은 모양).
+ * 모니터 틀(어두운 화면 판 · 위 이름/채널 · 아래 BEFORE/AFTER)은 모든 솔루션 공통이고,
+ * 안의 장면은 솔루션마다 다르다(services.ts challenge.scene → SCENES 에서 고름 · 장면 추가 = 한 줄).
+ *   line    → ChallengeLine     (산업 자동화)
+ *   data    → ChallengeData     (MES)
+ *   roadmap → ChallengeRoadmap  (스마트 팩토리 — 계단 이름 = approach 제목)
+ *   signal  → ChallengeSignal   (AI)
+ * 이력: 2026-12-10 사진 제거 리디자인(신호 모니터 하나를 모든 솔루션이 같이 씀)
+ *       → 2026-12-11 사용자 "모든 솔루션에 같음 → 다르게" → 장면 분리.
  *
- * @prop problem  문제 설명(services.ts problem)
- * @prop intro    해결 방향 한 줄(services.ts intro) — 설명 아래 강조 줄
- * @prop tone     [진한, 밝은] 서비스 대표 색(AFTER 신호 색)
+ * @prop problem   문제 설명(services.ts problem)
+ * @prop intro     해결 방향 한 줄(services.ts intro) — 설명 아래 강조 줄
+ * @prop tone      [진한, 밝은] 서비스 대표 색
+ * @prop art       모니터 장면·글자(services.ts challenge)
+ * @prop steps     진행 단계 제목(services.ts approach[].title) — roadmap 장면의 계단 이름
  */
 import SectionHead from '~/components/nexto/SectionHead.astro';
+import ChallengeLine from './challenge/ChallengeLine.astro';
+import ChallengeData from './challenge/ChallengeData.astro';
+import ChallengeRoadmap from './challenge/ChallengeRoadmap.astro';
+import ChallengeSignal from './challenge/ChallengeSignal.astro';
+import type { ChallengeScene, ServiceChallengeArt } from '~/data/services';
+import type { SceneProps } from './challenge/scene';
 
 export interface Props {
   problem: string;
   intro: string;
   tone: [string, string];
+  art: ServiceChallengeArt;
+  steps: string[];
 }
-const { problem, intro, tone } = Astro.props;
+const { problem, intro, tone, art, steps } = Astro.props;
 
-/** 파형 화면 크기(viewBox) · 기준선 · 전환 지점(NEXTO 스캔선) */
-const W = 560;
-const H = 220;
-const BASE = 112;
-const MID = 300;
-/** 전환 구간 폭(이 구간에서 거친 신호가 잔잔한 신호로 섞여 넘어간다) */
-const BLEND = 46;
-
-/** x 위치의 신호 높이 — 앞쪽은 여러 사인 + 뾰족한 튐, 뒤쪽은 작은 사인 */
-const rough = (x: number) =>
-  34 * Math.sin(x * 0.105) * Math.sin(x * 0.021 + 1.3) + 15 * Math.sin(x * 0.41 + 0.6) + (x % 97 < 4 ? -46 : 0) + (x % 131 < 3 ? 38 : 0);
-const calm = (x: number) => 9 * Math.sin(x * 0.055);
-const signal = (x: number) => {
-  // 0(거침) → 1(잔잔) 부드러운 전환
-  const t = Math.min(1, Math.max(0, (x - (MID - BLEND / 2)) / BLEND));
-  const k = t * t * (3 - 2 * t);
-  return BASE + rough(x) * (1 - k) + calm(x) * k;
+/** 장면 종류 → 장면 컴포넌트(데이터 주도 — 분기문 대신 표 한 곳) */
+const SCENES: Record<ChallengeScene, (props: SceneProps) => unknown> = {
+  line: ChallengeLine,
+  data: ChallengeData,
+  roadmap: ChallengeRoadmap,
+  signal: ChallengeSignal,
 };
-const STEP = 3;
-const WAVE = Array.from({ length: Math.floor(W / STEP) + 1 }, (_, i) => {
-  const x = i * STEP;
-  return `${i ? 'L' : 'M'}${x},${signal(x).toFixed(1)}`;
-}).join(' ');
+const Scene = SCENES[art.scene];
 
-/** 배경 격자 간격 */
-const GRID = 28;
-const vLines = Array.from({ length: Math.floor(W / GRID) }, (_, i) => (i + 1) * GRID);
-const hLines = Array.from({ length: Math.floor(H / GRID) }, (_, i) => (i + 1) * GRID);
+/** 계단 이름 — "1단계 진단" 처럼 앞에 붙은 단계 번호는 그림 안 번호(01·02…)와 겹치므로 뗀다 */
+const STEP_PREFIX = /^\d+단계\s*/;
+const stepNames = steps.map((s) => s.replace(STEP_PREFIX, ''));
 ---
 
 <section class="chl">
@@ -61,48 +60,17 @@ const hLines = Array.from({ length: Math.floor(H / GRID) }, (_, i) => (i + 1) * 
         </p>
       </div>
 
-      <figure class="chl-mon" style={`--t0:${tone[0]};--t1:${tone[1]}`} aria-label="불규칙한 신호가 넥스투 적용 후 안정되는 모습을 표현한 그림">
+      <figure class="chl-mon" aria-label={art.alt}>
         <div class="chl-mon-top">
-          <span><i class="chl-dot"></i> SIGNAL MONITOR</span>
-          <span class="chl-mono">CH-01 · LIVE</span>
+          <span><i class="chl-dot"></i> {art.label}</span>
+          <span class="chl-mono">{art.channel}</span>
         </div>
-        <svg viewBox={`0 0 ${W} ${H}`} class="chl-svg" aria-hidden="true">
-          <defs>
-            <linearGradient id="chl-wave" x1="0" y1="0" x2={W} y2="0" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stop-color="#fbbf24" />
-              <stop offset={(MID - BLEND) / W} stop-color="#fb7185" />
-              <stop offset={(MID + BLEND / 2) / W} stop-color="#7dd3fc" />
-              <stop offset="1" stop-color={tone[1]} />
-            </linearGradient>
-            <linearGradient id="chl-after" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color={tone[1]} stop-opacity="0" />
-              <stop offset="1" stop-color={tone[1]} stop-opacity=".16" />
-            </linearGradient>
-            <linearGradient id="chl-scan" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#7dd3fc" stop-opacity="0" />
-              <stop offset=".5" stop-color="#e0f2fe" />
-              <stop offset="1" stop-color="#7dd3fc" stop-opacity="0" />
-            </linearGradient>
-          </defs>
-          {vLines.map((x) => <line x1={x} y1="0" x2={x} y2={H} class="chl-grid-l" />)}
-          {hLines.map((y) => <line x1="0" y1={y} x2={W} y2={y} class="chl-grid-l" />)}
-          <!-- 허용 범위 띠(AFTER 쪽) -->
-          <rect x={MID} y={BASE - 20} width={W - MID} height="40" fill="url(#chl-after)" />
-          <line x1={MID} y1={BASE - 20} x2={W} y2={BASE - 20} class="chl-band" />
-          <line x1={MID} y1={BASE + 20} x2={W} y2={BASE + 20} class="chl-band" />
-          <!-- 파형(빛 번짐 한 겹 + 본선) -->
-          <path d={WAVE} stroke="url(#chl-wave)" class="chl-wave-glow" />
-          <path d={WAVE} stroke="url(#chl-wave)" class="chl-wave" />
-          <!-- NEXTO 스캔선 -->
-          <line x1={MID} y1="6" x2={MID} y2={H - 6} stroke="url(#chl-scan)" stroke-width="2" />
-          <rect x={MID - 30} y="8" width="60" height="20" rx="10" class="chl-tag-bg" />
-          <text x={MID} y="22" text-anchor="middle" class="chl-tag">NEXTO</text>
-          <!-- 지나가는 스캔 빛 -->
-          <rect x="-40" y="0" width="40" height={H} class="chl-sweep" />
-        </svg>
+        <div class="chl-scene">
+          <Scene tone={tone} steps={stepNames} />
+        </div>
         <figcaption class="chl-legend">
-          <span><b class="chl-b">BEFORE</b> 불규칙 · 사후 대응</span>
-          <span><b class="chl-a">AFTER</b> 안정 · 예측 운영</span>
+          <span><b class="chl-b">BEFORE</b> {art.before}</span>
+          <span><b class="chl-a" style={`color:${tone[1]}`}>AFTER</b> {art.after}</span>
         </figcaption>
       </figure>
     </div>
@@ -125,24 +93,18 @@ const hLines = Array.from({ length: Math.floor(H / GRID) }, (_, i) => (i + 1) * 
   .chl-mon { margin: 0; border-radius: 20px; padding: 16px 18px 14px; color: #cfe8fb;
     background: linear-gradient(160deg, #0b1d33, #06111f 70%); border: 1px solid rgb(125 211 252 / .16);
     box-shadow: 0 30px 60px -20px rgb(8 24 42 / .55), inset 0 1px 0 rgb(255 255 255 / .05); }
-  .chl-mon-top { display: flex; justify-content: space-between; align-items: center; font: 600 11px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .14em; color: #93c5fd; }
+  .chl-mon-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; font: 600 11px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .14em; color: #93c5fd; }
   .chl-mono { opacity: .6; }
   .chl-dot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px #34d399; animation: chl-blink 1.6s ease-in-out infinite; }
-  .chl-svg { display: block; width: 100%; height: auto; margin-top: 12px; border-radius: 12px; background: rgb(255 255 255 / .015); }
-  .chl-grid-l { stroke: #7dd3fc; stroke-opacity: .07; }
-  .chl-band { stroke: var(--t1); stroke-opacity: .45; stroke-dasharray: 3 5; }
-  .chl-wave { fill: none; stroke-width: 2; stroke-linejoin: round; }
-  .chl-wave-glow { fill: none; stroke-width: 7; opacity: .22; filter: blur(4px); }
-  .chl-tag-bg { fill: #0b2a47; stroke: #7dd3fc; stroke-opacity: .6; }
-  .chl-tag { font: 700 10.5px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .16em; fill: #e0f2fe; }
-  .chl-sweep { fill: #7dd3fc; opacity: .06; animation: chl-sweep 5s linear infinite; }
+  /* 장면 SVG(각 장면 컴포넌트의 .scene) — 폭에 맞춰 비율 유지 */
+  .chl-scene :global(.scene) { display: block; width: 100%; height: auto; margin-top: 12px; border-radius: 12px; background: rgb(255 255 255 / .015); overflow: hidden; }
 
   .chl-legend { display: flex; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 12.5px; color: #a5c8e4; }
   .chl-legend b { margin-right: 6px; font: 700 10.5px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .14em; }
   .chl-b { color: #fb7185; }
-  .chl-a { color: #7dd3fc; }
+  /* 좁은 화면: BEFORE / AFTER 를 두 줄로(한 줄에 나란히 두면 설명이 어중간하게 끊김) */
+  @media (max-width: 520px) { .chl-legend { flex-direction: column; gap: 6px; } }
 
   @keyframes chl-blink { 50% { opacity: .3; } }
-  @keyframes chl-sweep { to { transform: translateX(600px); } }
-  @media (prefers-reduced-motion: reduce) { .chl-dot, .chl-sweep { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .chl-dot { animation: none; } }
 </style>

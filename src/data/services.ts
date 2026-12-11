@@ -32,6 +32,32 @@ export interface ServiceDetail {
   en: string;
   /** 대표 색 [진한, 밝은] — 솔루션 카드 아이콘 타일 · 상세 히어로 코어 · 강조선에 같이 쓴다 */
   tone: [string, string];
+  /** 상세 "현장의 과제" 오른쪽 모니터 그림 — 솔루션마다 다른 장면(2026-12-11 사용자 "모든 솔루션에 같음 → 다르게") */
+  challenge: ServiceChallengeArt;
+}
+
+/**
+ * "현장의 과제" 모니터 장면 종류 — components/nexto/service/challenge/ 의 장면 하나씩
+ *   line    : 수작업 줄(들쭉날쭉·병목) vs 자동 줄(일정한 흐름)          — 산업 자동화
+ *   data    : 흩어진 자료 카드 → MES 허브 → 한 화면 대시보드             — MES
+ *   roadmap : 한꺼번에(BIG-BANG 추락) vs 단계별 계단(approach 이름 사용) — 스마트 팩토리
+ *   signal  : 불규칙 신호 → 안정 신호 + 허용 범위                         — AI
+ */
+export type ChallengeScene = 'line' | 'data' | 'roadmap' | 'signal';
+
+/** 모니터 위·아래 글자 + 장면 */
+export interface ServiceChallengeArt {
+  scene: ChallengeScene;
+  /** 모니터 왼쪽 위 이름(영문 대문자) — 예 'LINE MONITOR' */
+  label: string;
+  /** 모니터 오른쪽 위 작은 글자 — 예 'LINE-01 · LIVE' */
+  channel: string;
+  /** 아래 BEFORE 설명(짧게) */
+  before: string;
+  /** 아래 AFTER 설명(짧게) */
+  after: string;
+  /** 화면 읽기 프로그램용 그림 설명(한 문장) */
+  alt: string;
 }
 
 /** 아이콘이 붙은 항목 한 줄 (주요 범위 · 기대 효과 공통) */
@@ -72,6 +98,14 @@ export const services: ServiceDetail[] = [
     ],
     en: 'Industrial Automation',
     tone: ['#0b4f5c', '#14919b'],
+    challenge: {
+      scene: 'line',
+      label: 'LINE MONITOR',
+      channel: 'LINE-01 · LIVE',
+      before: '수작업 · 편차 · 병목',
+      after: '자동 라인 · 일정한 흐름',
+      alt: '수작업 라인은 박스 간격이 들쭉날쭉하고 병목이 생기지만, 자동화 라인은 일정한 간격으로 끊김 없이 흐르는 모습을 표현한 그림',
+    },
   },
   {
     slug: 'mes',
@@ -102,6 +136,14 @@ export const services: ServiceDetail[] = [
     ],
     en: 'Manufacturing Execution',
     tone: ['#0d4f86', '#2b8fd6'],
+    challenge: {
+      scene: 'data',
+      label: 'DATA HUB',
+      channel: 'MES · SYNC',
+      before: '수기 · 엑셀 · 따로 관리',
+      after: '하나로 연결 · 실시간 한 화면',
+      alt: '수기 일지·엑셀·설비·품질·출하 자료가 흩어져 있다가 넥스투 MES로 모여 한 화면 대시보드가 되는 모습을 표현한 그림',
+    },
   },
   {
     slug: 'smart-factory',
@@ -131,6 +173,14 @@ export const services: ServiceDetail[] = [
     ],
     en: 'Smart Factory',
     tone: ['#0f3d6e', '#1c75bc'],
+    challenge: {
+      scene: 'roadmap',
+      label: 'ROADMAP',
+      channel: 'PHASE 1–4',
+      before: '한꺼번에 · 리스크 큼',
+      after: '단계별 · 안정 도달',
+      alt: '한꺼번에 바꾸려다 꺾이는 경로와, 진단·자동화·데이터·지능화 네 단계를 차례로 오르는 경로를 비교한 그림',
+    },
   },
   {
     slug: 'ai',
@@ -159,6 +209,14 @@ export const services: ServiceDetail[] = [
     ],
     en: 'AI Solutions',
     tone: ['#134e4a', '#2dd4bf'],
+    challenge: {
+      scene: 'signal',
+      label: 'SIGNAL MONITOR',
+      channel: 'CH-01 · LIVE',
+      before: '불규칙 · 사후 대응',
+      after: '안정 · 예측 운영',
+      alt: '불규칙한 설비 신호가 넥스투 AI 적용 후 허용 범위 안에서 안정되는 모습을 표현한 그림',
+    },
   },
 ];
 

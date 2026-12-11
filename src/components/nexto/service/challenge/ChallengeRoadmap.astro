@@ -1,0 +1,126 @@
+---
+/**
+ * "현장의 과제" 장면 ④ ROADMAP — 스마트 팩토리(한 번에 바꾸려다 실패 → 단계적으로 안정 도달).
+ *
+ *   왼쪽  BIG-BANG : 평평하다가 한꺼번에 치솟은 뒤 꺾여 떨어지는 점선(✕ RISK)
+ *   ── NEXTO ──
+ *   오른쪽 STEP    : 진단 → 자동화 → 데이터 → 지능화 4계단 · 계단을 따라 오르는 선이 그려지고 단계 점이 차례로 켜짐
+ * 단계 이름은 services.ts 의 approach 와 같은 순서(props 로 받음 — 데이터 한 곳).
+ * (2026-12-11 사용자 "현장의 과제 그림이 모든 솔루션에 같음 → 다르게")
+ *
+ * @prop tone   [진한, 밝은] 서비스 대표 색(계단)
+ * @prop steps  계단 이름(위로 갈수록 다음 단계) — 예 ['진단','자동화','데이터','지능화']
+ */
+import SceneGrid from './SceneGrid.astro';
+import SceneTag from './SceneTag.astro';
+import { SCENE_W as W, SCENE_H as H, SCENE_COLOR as C, type SceneProps } from './scene';
+
+export type Props = SceneProps;
+const { tone, steps = [] } = Astro.props;
+
+/** 축: 왼쪽 x · 바닥 y · 위 y */
+const AXIS = { x: 34, bottom: 196, top: 22 };
+/** 전환선(NEXTO) x */
+const SPLIT = 268;
+
+/** 실패 경로(BIG-BANG) — 평평 → 급상승 → 꺾여 추락 */
+const FAIL = 'M42,186 L132,186 L176,52 L198,66 L214,150 L228,138 L248,178';
+/** 실패 표시 지점(꺾이는 곳) */
+const FAIL_X = { x: 198, y: 66 };
+
+/** 계단: 시작 x · 칸 폭 · 칸 사이 · 첫 칸 높이 위치 · 한 칸 오를 때 높이 */
+const STEP0 = SPLIT + 22;
+const STEP_W = 58;
+const STEP_GAP = 6;
+const STEP_TOP0 = 150; // 첫 칸도 번호·이름 두 줄이 칸 안에 들어가는 높이(바닥 196 − 150 = 46)
+const STEP_RISE = (STEP_TOP0 - 52) / Math.max(1, steps.length - 1);
+const blocks = steps.map((name, i) => ({
+  name,
+  no: String(i + 1).padStart(2, '0'),
+  x: STEP0 + i * (STEP_W + STEP_GAP),
+  y: STEP_TOP0 - i * STEP_RISE,
+}));
+/** 계단 윗면을 따라 오르는 선 */
+const CLIMB = blocks.map((b, i) => `${i ? `V${b.y.toFixed(1)}` : `M${b.x},${b.y.toFixed(1)}`} H${b.x + STEP_W + (i < blocks.length - 1 ? STEP_GAP : 0)}`).join(' ');
+/** 한 단계 점이 켜지는 간격(초) — 오르는 선 그리기와 맞춤 */
+const LIGHT_STEP = 0.7;
+---
+
+<svg viewBox={`0 0 ${W} ${H}`} class="scene" aria-hidden="true">
+  <defs>
+    <linearGradient id="rm-step" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color={tone[1]} stop-opacity=".55" />
+      <stop offset="1" stop-color={tone[0]} stop-opacity=".12" />
+    </linearGradient>
+  </defs>
+  <SceneGrid />
+
+  <!-- 축 -->
+  <line x1={AXIS.x} y1={AXIS.top} x2={AXIS.x} y2={AXIS.bottom} class="rm-axis" />
+  <line x1={AXIS.x} y1={AXIS.bottom} x2={W - 12} y2={AXIS.bottom} class="rm-axis" />
+  <text x={AXIS.x + 6} y={AXIS.top + 6} class="rm-lbl" fill="#93c5fd">MATURITY</text>
+  <text x={W - 14} y={AXIS.bottom + 15} text-anchor="end" class="rm-lbl" fill="#93c5fd">TIME →</text>
+
+  <!-- BIG-BANG(한꺼번에 → 꺾임) -->
+  <text x="44" y="176" class="rm-lbl" fill={C.warn}>BIG-BANG</text>
+  <path d={FAIL} class="rm-fail" />
+  <circle cx={FAIL_X.x} cy={FAIL_X.y} r="9" fill="#2a0f1c" stroke={C.bad} class="rm-risk" />
+  <path d={`M${FAIL_X.x - 3.5} ${FAIL_X.y - 3.5} L${FAIL_X.x + 3.5} ${FAIL_X.y + 3.5} M${FAIL_X.x + 3.5} ${FAIL_X.y - 3.5} L${FAIL_X.x - 3.5} ${FAIL_X.y + 3.5}`} stroke={C.bad} stroke-width="1.8" stroke-linecap="round" />
+  <text x={FAIL_X.x + 14} y={FAIL_X.y - 6} class="rm-lbl" fill={C.bad}>RISK</text>
+
+  <!-- NEXTO 전환선 -->
+  <line x1={SPLIT} y1={AXIS.top + 18} x2={SPLIT} y2={AXIS.bottom} class="rm-split" />
+  <SceneTag x={SPLIT} y={AXIS.top + 8} />
+
+  <!-- 4계단 -->
+  {
+    blocks.map((b) => (
+      <g>
+        <rect x={b.x} y={b.y} width={STEP_W} height={AXIS.bottom - b.y} rx="4" fill="url(#rm-step)" stroke={tone[1]} stroke-opacity=".35" />
+        <text x={b.x + 8} y={b.y + 15} class="rm-no" fill={C.skyLight}>{b.no}</text>
+        <text x={b.x + 8} y={b.y + 30} class="rm-name">{b.name}</text>
+      </g>
+    ))
+  }
+  <!-- 계단을 따라 오르는 선 + 단계 점 -->
+  <path d={CLIMB} pathLength="1" class="rm-climb" stroke={C.sky} style={`animation-duration:${LIGHT_STEP * blocks.length + 2.4}s`} />
+  {
+    blocks.map((b, i) => (
+      <circle
+        cx={b.x}
+        cy={b.y}
+        r="4"
+        fill={C.skyLight}
+        class="rm-node"
+        style={`animation-duration:${LIGHT_STEP * blocks.length + 2.4}s;animation-delay:${i * LIGHT_STEP}s`}
+      />
+    ))
+  }
+  <!-- 마지막 단계 도달 빛 -->
+  <circle cx={blocks.at(-1)!.x + STEP_W} cy={blocks.at(-1)!.y} r="6" fill={C.ok} class="rm-goal" style={`transform-origin:${blocks.at(-1)!.x + STEP_W}px ${blocks.at(-1)!.y}px`} />
+</svg>
+
+<style>
+  .rm-axis { stroke: #7dd3fc; stroke-opacity: .3; }
+  .rm-lbl { font: 700 9px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .14em; }
+  .rm-fail { fill: none; stroke: #fb7185; stroke-width: 2; stroke-dasharray: 5 5; stroke-linejoin: round; opacity: .85; }
+  .rm-risk { animation: rm-blink 1.4s ease-in-out infinite; }
+  .rm-split { stroke: #7dd3fc; stroke-opacity: .3; stroke-dasharray: 3 5; }
+  .rm-no { font: 700 10px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .1em; }
+  .rm-name { font-size: 11px; font-weight: 600; fill: #cfe8fb; }
+  /* 오르는 선: 그려짐 → 유지 → 다시(단계 점과 같은 주기) */
+  .rm-climb { fill: none; stroke-width: 2.4; stroke-linejoin: round; stroke-dasharray: 1; animation: rm-draw linear infinite; }
+  .rm-node { opacity: .25; animation: rm-on ease-out infinite; }
+  .rm-goal { animation: rm-pulse 2s ease-out infinite; }
+
+  @keyframes rm-draw { 0% { stroke-dashoffset: 1; } 60%, 100% { stroke-dashoffset: 0; } }
+  @keyframes rm-on { 0% { opacity: .25; } 8%, 100% { opacity: 1; } }
+  @keyframes rm-pulse { from { transform: scale(.7); opacity: 1; } to { transform: scale(2); opacity: 0; } }
+  @keyframes rm-blink { 50% { opacity: .35; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rm-climb, .rm-node, .rm-goal, .rm-risk { animation: none; }
+    .rm-climb { stroke-dashoffset: 0; }
+    .rm-node { opacity: 1; }
+  }
+</style>

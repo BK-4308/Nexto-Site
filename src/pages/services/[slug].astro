@@ -9,7 +9,7 @@
  *
  * 섹션 구성
  *   1. PageHero + ServiceCoreArt  — 남색 띠 · 코어 홀로그램(가운데 서비스 아이콘 · 궤도 노드 = 주요 범위)
- *   2. ServiceChallenge           — 현장의 과제(problem) + 해결 방향(intro) · 신호 모니터 그림
+ *   2. ServiceChallenge           — 현장의 과제(problem) + 해결 방향(intro) · 모니터 그림(솔루션마다 다른 장면 — challenge.scene)
  *   3. ServiceApproach            — 진행 단계 파이프라인(approach)
  *   4. ServiceScope               — 주요 범위 카드(scope)
  *   5. ServiceOutcomes            — 기대 효과 남색 띠(effects)
@@ -82,7 +82,13 @@ const tagline = `Solution ${String(index + 1).padStart(2, '0')} · ${service.en}
     />
   </PageHero>
 
-  <ServiceChallenge problem={service.problem} intro={service.intro} tone={service.tone} />
+  <ServiceChallenge
+    problem={service.problem}
+    intro={service.intro}
+    tone={service.tone}
+    art={service.challenge}
+    steps={service.approach.map((s) => s.title)}
+  />
   <ServiceApproach steps={service.approach} tone={service.tone} />
   <ServiceScope items={service.scope} tone={service.tone} />
   <ServiceOutcomes items={service.effects} tone={service.tone} />

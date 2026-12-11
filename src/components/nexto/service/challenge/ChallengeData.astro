@@ -1,0 +1,187 @@
+---
+/**
+ * "현장의 과제" 장면 ③ DATA — MES(수기·엑셀로 흩어진 데이터 → 하나로 연결 · 실시간 한 화면).
+ *
+ *   왼쪽  : 비뚤게 흩어진 자료 카드(수기 일지 · 엑셀 · PLC · 품질 · 출하) · 카드끼리 끊긴 연결(✕)
+ *   가운데: NEXTO MES 육각 허브 — 카드에서 허브로 데이터가 흘러 들어감(점선 흐름) · 맥박 고리
+ *   오른쪽: 한 화면 대시보드 — 지표 막대 · 실적 막대그래프 · 추세선(그려짐)
+ * (2026-12-11 사용자 "현장의 과제 그림이 모든 솔루션에 같음 → 다르게")
+ *
+ * 수치는 넣지 않는다(실적 수치를 지어내지 않는 원칙 — 막대·선 모양만).
+ *
+ * @prop tone  [진한, 밝은] 서비스 대표 색(허브 · 대시보드)
+ */
+import SceneGrid from './SceneGrid.astro';
+import SceneTag from './SceneTag.astro';
+import { SCENE_W as W, SCENE_H as H, SCENE_COLOR as C, type SceneProps } from './scene';
+
+export type Props = SceneProps;
+const { tone } = Astro.props;
+
+/** 자료 카드 크기 */
+const CARD_W = 68;
+const CARD_H = 30;
+/** 흩어진 자료 카드 — [왼쪽 x, 위 y, 기울기(도), 영문 이름, 한글 이름] */
+const SOURCES = [
+  [18, 16, -6, 'LOGBOOK', '수기 일지'],
+  [112, 34, 5, 'EXCEL', '엑셀'],
+  [30, 84, 4, 'PLC', '설비'],
+  [124, 104, -7, 'QC', '품질'],
+  [26, 156, -3, 'SHIP', '출하'],
+] as const;
+
+/** 가운데 허브(육각) 중심 · 반지름 */
+const HUB = { x: 292, y: 118, r: 34 };
+const hexPoints = Array.from({ length: 6 }, (_, i) => {
+  const a = (Math.PI / 3) * i - Math.PI / 2;
+  return `${(HUB.x + HUB.r * Math.cos(a)).toFixed(1)},${(HUB.y + HUB.r * Math.sin(a)).toFixed(1)}`;
+}).join(' ');
+
+/** 카드 오른쪽 가운데 → 허브 왼쪽으로 들어가는 곡선 */
+const flows = SOURCES.map(([x, y]) => {
+  const sx = x + CARD_W;
+  const sy = y + CARD_H / 2;
+  const ex = HUB.x - HUB.r + 4;
+  const ey = HUB.y + (sy - HUB.y) * 0.25; // 허브 쪽으로 모일수록 간격이 좁아짐
+  const mx = (sx + ex) / 2;
+  return `M${sx},${sy} C${mx},${sy} ${mx},${ey} ${ex},${ey}`;
+});
+
+/** 끊긴 연결(카드 사이) — [카드 a, 카드 b] 번호 */
+const BROKEN = [[0, 1], [2, 3], [2, 4]] as const;
+const center = (i: number) => ({ x: SOURCES[i][0] + CARD_W / 2, y: SOURCES[i][1] + CARD_H / 2 });
+
+/** 대시보드 판 위치·크기 */
+const DASH = { x: 356, y: 30, w: 190, h: 164 };
+/** 실적 막대 높이 비율(모양만 — 수치 아님) */
+const BARS = [0.45, 0.62, 0.55, 0.74, 0.68, 0.86];
+/** 추세선 점 [x 비율, y 비율] */
+const TREND = [[0, 0.7], [0.2, 0.62], [0.4, 0.66], [0.6, 0.45], [0.8, 0.4], [1, 0.22]] as const;
+const chart = { x: DASH.x + 12, y: DASH.y + 74, w: DASH.w - 24, h: 76 };
+const barW = 12;
+const barGap = 4;
+const trendX0 = chart.x + BARS.length * (barW + barGap) + 8;
+const trendW = chart.x + chart.w - trendX0;
+const trendPath = TREND.map(([px, py], i) => `${i ? 'L' : 'M'}${(trendX0 + px * trendW).toFixed(1)},${(chart.y + py * chart.h).toFixed(1)}`).join(' ');
+---
+
+<svg viewBox={`0 0 ${W} ${H}`} class="scene" aria-hidden="true">
+  <defs>
+    <linearGradient id="dt-hub" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color={tone[1]} />
+      <stop offset="1" stop-color={tone[0]} />
+    </linearGradient>
+    <linearGradient id="dt-bar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color={tone[1]} />
+      <stop offset="1" stop-color={tone[1]} stop-opacity=".25" />
+    </linearGradient>
+  </defs>
+  <SceneGrid />
+
+  <!-- 끊긴 연결(카드끼리 이어지지 않음) -->
+  {
+    BROKEN.map(([a, b]) => {
+      const p = center(a);
+      const q = center(b);
+      const m = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 };
+      return (
+        <g>
+          <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} class="dt-broken" />
+          <path d={`M${m.x - 4} ${m.y - 4} L${m.x + 4} ${m.y + 4} M${m.x + 4} ${m.y - 4} L${m.x - 4} ${m.y + 4}`} stroke={C.bad} stroke-width="1.8" stroke-linecap="round" />
+        </g>
+      );
+    })
+  }
+
+  <!-- 카드 → 허브 데이터 흐름 -->
+  {flows.map((d, i) => <path d={d} class="dt-flow" style={`animation-delay:${-i * 0.35}s`} />)}
+
+  <!-- 흩어진 자료 카드 -->
+  {
+    SOURCES.map(([x, y, rot, en, ko]) => (
+      <g transform={`rotate(${rot} ${x + CARD_W / 2} ${y + CARD_H / 2})`}>
+        <rect x={x} y={y} width={CARD_W} height={CARD_H} rx="5" class="dt-card" />
+        <text x={x + 8} y={y + 13} class="dt-en">{en}</text>
+        <text x={x + 8} y={y + 24} class="dt-ko">{ko}</text>
+      </g>
+    ))
+  }
+
+  <!-- 가운데 NEXTO MES 허브 -->
+  <circle cx={HUB.x} cy={HUB.y} r={HUB.r + 6} class="dt-pulse" stroke={tone[1]} style={`transform-origin:${HUB.x}px ${HUB.y}px`} />
+  <polygon points={hexPoints} fill="url(#dt-hub)" stroke={C.skyLight} stroke-opacity=".5" />
+  <text x={HUB.x} y={HUB.y + 5} text-anchor="middle" class="dt-hub">MES</text>
+  <SceneTag x={HUB.x} y={HUB.y - HUB.r - 22} />
+  <!-- 허브 → 대시보드 -->
+  <line x1={HUB.x + HUB.r - 2} y1={HUB.y} x2={DASH.x} y2={HUB.y} class="dt-flow dt-out" />
+
+  <!-- 한 화면 대시보드 -->
+  <rect x={DASH.x} y={DASH.y} width={DASH.w} height={DASH.h} rx="10" class="dt-dash" stroke={tone[1]} />
+  <circle cx={DASH.x + 12} cy={DASH.y + 12} r="3" fill={C.ok} class="dt-live" />
+  <text x={DASH.x + 20} y={DASH.y + 15} class="dt-en" fill={C.skyLight}>ONE VIEW</text>
+  <text x={DASH.x + DASH.w - 10} y={DASH.y + 15} text-anchor="end" class="dt-en dt-dim">LIVE</text>
+  <!-- 지표 칸 3개(채워진 막대 — 모양만) -->
+  {
+    [0.72, 0.9, 0.58].map((f, i) => {
+      const bw = (DASH.w - 24 - 2 * 8) / 3;
+      const bx = DASH.x + 12 + i * (bw + 8);
+      return (
+        <g>
+          <rect x={bx} y={DASH.y + 26} width={bw} height="34" rx="5" class="dt-kpi" />
+          <rect x={bx + 6} y={DASH.y + 36} width={(bw - 12) * 0.6} height="4" rx="2" fill={C.skyLight} opacity=".5" />
+          <rect x={bx + 6} y={DASH.y + 46} width={(bw - 12) * f} height="5" rx="2.5" fill={tone[1]} class="dt-fill" style={`transform-origin:${bx + 6}px 0;animation-delay:${i * 0.3}s`} />
+        </g>
+      );
+    })
+  }
+  <!-- 실적 막대그래프 -->
+  {
+    BARS.map((f, i) => (
+      <rect
+        x={chart.x + i * (barW + barGap)}
+        y={chart.y + chart.h * (1 - f)}
+        width={barW}
+        height={chart.h * f}
+        rx="2"
+        fill="url(#dt-bar)"
+        class="dt-grow"
+        style={`transform-origin:0 ${chart.y + chart.h}px;animation-delay:${i * 0.12}s`}
+      />
+    ))
+  }
+  <!-- 추세선(그려짐) -->
+  <path d={trendPath} pathLength="1" class="dt-trend" stroke={C.sky} />
+  <line x1={chart.x} y1={chart.y + chart.h} x2={chart.x + chart.w} y2={chart.y + chart.h} stroke={C.sky} stroke-opacity=".25" />
+</svg>
+
+<style>
+  .dt-card { fill: rgb(251 191 36 / .08); stroke: #fbbf24; stroke-opacity: .55; stroke-dasharray: 4 3; }
+  .dt-en { font: 700 8.5px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .12em; fill: #fcd34d; }
+  .dt-ko { font-size: 9.5px; fill: #a5c8e4; }
+  .dt-dim { fill: #93c5fd; opacity: .6; }
+  .dt-broken { stroke: #fb7185; stroke-opacity: .4; stroke-dasharray: 2 4; }
+  /* 흐르는 점선 — 카드 → 허브 방향 */
+  .dt-flow { fill: none; stroke: #7dd3fc; stroke-opacity: .5; stroke-width: 1.4; stroke-dasharray: 2 6; animation: dt-flow 1.6s linear infinite; }
+  .dt-out { stroke-opacity: .8; stroke-width: 2; }
+  .dt-hub { font: 800 15px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .14em; fill: #fff; }
+  .dt-pulse { fill: none; stroke-width: 1.4; animation: dt-pulse 2.4s ease-out infinite; }
+  .dt-dash { fill: #0b2036; stroke-opacity: .45; }
+  .dt-kpi { fill: rgb(125 211 252 / .06); stroke: #7dd3fc; stroke-opacity: .15; }
+  .dt-trend { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-dasharray: 1; animation: dt-draw 4s ease-in-out infinite; }
+  .dt-grow { animation: dt-grow 4s ease-in-out infinite; }
+  .dt-fill { animation: dt-fill 4s ease-in-out infinite; }
+  .dt-live { animation: dt-blink 1.6s ease-in-out infinite; }
+
+  @keyframes dt-flow { to { stroke-dashoffset: -16; } }
+  @keyframes dt-pulse { from { transform: scale(.9); opacity: .7; } to { transform: scale(1.35); opacity: 0; } }
+  /* 그려짐 → 잠깐 유지 → 다시 그려짐 */
+  @keyframes dt-draw { 0% { stroke-dashoffset: 1; } 45%, 100% { stroke-dashoffset: 0; } }
+  @keyframes dt-grow { 0% { transform: scaleY(.15); } 35%, 100% { transform: scaleY(1); } }
+  @keyframes dt-fill { 0% { transform: scaleX(.1); } 40%, 100% { transform: scaleX(1); } }
+  @keyframes dt-blink { 50% { opacity: .3; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dt-flow, .dt-pulse, .dt-trend, .dt-grow, .dt-fill, .dt-live { animation: none; }
+    .dt-trend { stroke-dashoffset: 0; }
+  }
+</style>

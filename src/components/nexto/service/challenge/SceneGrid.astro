@@ -1,0 +1,15 @@
+---
+/**
+ * 장면 배경 격자(SVG <g>) — 모든 "현장의 과제" 장면이 같은 격자를 깐다.
+ * 반드시 <svg viewBox="0 0 SCENE_W SCENE_H"> 안에서 쓴다.
+ */
+import { SCENE_W, SCENE_H, SCENE_GRID, SCENE_COLOR, gridLines } from './scene';
+
+const vLines = gridLines(SCENE_W, SCENE_GRID);
+const hLines = gridLines(SCENE_H, SCENE_GRID);
+---
+
+<g stroke={SCENE_COLOR.sky} stroke-opacity=".07" aria-hidden="true">
+  {vLines.map((x) => <line x1={x} y1="0" x2={x} y2={SCENE_H} />)}
+  {hLines.map((y) => <line x1="0" y1={y} x2={SCENE_W} y2={y} />)}
+</g>

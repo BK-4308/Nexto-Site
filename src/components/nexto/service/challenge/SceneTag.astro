@@ -1,0 +1,35 @@
+---
+/**
+ * 장면 안의 둥근 꼬리표(SVG <g>) — 기본은 "NEXTO"(문제 → 해결 전환 지점 표시).
+ * 모든 장면이 같은 모양을 쓰도록 한 곳에서 그린다.
+ *
+ * @prop x     꼬리표 가운데 x
+ * @prop y     꼬리표 가운데 y
+ * @prop text  글자(기본 NEXTO)
+ * @prop w     꼬리표 폭(기본 60 — 글자가 길면 넓힌다)
+ */
+import { SCENE_COLOR } from './scene';
+
+export interface Props {
+  x: number;
+  y: number;
+  text?: string;
+  w?: number;
+}
+const { x, y, text = 'NEXTO', w = 60 } = Astro.props;
+/** 꼬리표 높이(고정) */
+const H = 20;
+---
+
+<g aria-hidden="true">
+  <rect x={x - w / 2} y={y - H / 2} width={w} height={H} rx={H / 2} fill="#0b2a47" stroke={SCENE_COLOR.sky} stroke-opacity=".6" />
+  <text
+    x={x}
+    y={y + 4}
+    text-anchor="middle"
+    fill={SCENE_COLOR.skyLight}
+    style="font: 700 10.5px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .16em"
+  >
+    {text}
+  </text>
+</g>

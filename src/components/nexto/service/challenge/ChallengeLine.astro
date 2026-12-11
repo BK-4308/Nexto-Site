@@ -1,0 +1,160 @@
+---
+/**
+ * "현장의 과제" 장면 ② LINE — 산업 자동화(수작업 편차·병목 → 자동 라인의 일정한 흐름).
+ *
+ *   위 줄 MANUAL : 박스 간격이 들쭉날쭉하고 한곳에 몰림(병목) · 멈췄다 가는 흐름 · BOTTLENECK 경고 깜빡임
+ *   ── NEXTO ──
+ *   아래 줄 AUTO : 같은 간격의 박스가 끊김 없이 흐름 · 로봇팔이 집는 동작 · 검사 센서 빛
+ *
+ * 박스 무늬는 PERIOD(px) 마다 반복 → 그룹을 PERIOD 만큼 옮기는 애니메이션이 이음새 없이 반복된다.
+ * (2026-12-11 사용자 "현장의 과제 그림이 모든 솔루션에 같음 → 다르게")
+ *
+ * @prop tone  [진한, 밝은] 서비스 대표 색(AUTO 줄 박스 · 로봇팔)
+ */
+import SceneGrid from './SceneGrid.astro';
+import SceneTag from './SceneTag.astro';
+import { SCENE_W as W, SCENE_H as H, SCENE_COLOR as C, type SceneProps } from './scene';
+
+export type Props = SceneProps;
+const { tone } = Astro.props;
+
+/** 컨베이어 왼쪽·오른쪽 끝 x · 박스 무늬 반복 길이 */
+const BELT_X0 = 86;
+const BELT_X1 = W - 14;
+const PERIOD = 240;
+/** 벨트 두께 · 줄 사이 가르는 선 y */
+const BELT_H = 14;
+const DIVIDER_Y = 112;
+
+/** 줄 정의 — 벨트 윗면 y · 이름 · 한 PERIOD 안의 박스 [시작 x, 폭, 높이] */
+const MANUAL = {
+  top: 76,
+  // 0·20·40 = 붙어 몰린 병목 · 그 뒤로 띄엄띄엄
+  boxes: [[0, 18, 16], [20, 18, 13], [40, 20, 18], [118, 22, 15], [186, 16, 13]] as const,
+};
+const AUTO = {
+  top: 176,
+  // 40px 간격으로 똑같은 박스 6개
+  boxes: Array.from({ length: PERIOD / 40 }, (_, i) => [i * 40, 18, 16] as const),
+};
+
+/** 화면 왼쪽 밖(-PERIOD)부터 오른쪽 끝까지 무늬를 깔아 둔다(옮겨도 빈틈이 안 보이게) */
+const tile = (boxes: readonly (readonly [number, number, number])[]) =>
+  [-1, 0, 1, 2].flatMap((k) => boxes.map(([x, w, h]) => ({ x: BELT_X0 + (k - 1) * PERIOD + x, w, h })));
+const manualBoxes = tile(MANUAL.boxes);
+const autoBoxes = tile(AUTO.boxes);
+
+/** 로봇팔 어깨(천장 고정점) 위치 */
+const ARM = { x: 420, y: DIVIDER_Y + 12 };
+/** 검사 센서 x(AUTO 줄 위 빛줄기) */
+const SENSOR_X = 488;
+---
+
+<svg viewBox={`0 0 ${W} ${H}`} class="scene" aria-hidden="true" style={`--period:${PERIOD}px`}>
+  <defs>
+    <clipPath id="ln-belt"><rect x={BELT_X0} y="0" width={BELT_X1 - BELT_X0} height={H} /></clipPath>
+    <linearGradient id="ln-auto" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color={tone[1]} />
+      <stop offset="1" stop-color={tone[0]} />
+    </linearGradient>
+    <linearGradient id="ln-beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color={C.ok} stop-opacity=".0" />
+      <stop offset="1" stop-color={C.ok} stop-opacity=".55" />
+    </linearGradient>
+  </defs>
+  <SceneGrid />
+
+  <!-- 줄 이름 -->
+  <text x="14" y={MANUAL.top - 6} class="ln-lbl" fill={C.warn}>MANUAL</text>
+  <text x="14" y={MANUAL.top + 8} class="ln-sub">수작업</text>
+  <text x="14" y={AUTO.top - 6} class="ln-lbl" fill={tone[1]}>AUTO</text>
+  <text x="14" y={AUTO.top + 8} class="ln-sub">자동 라인</text>
+
+  <!-- ── MANUAL 줄 ── -->
+  <rect x={BELT_X0} y={MANUAL.top} width={BELT_X1 - BELT_X0} height={BELT_H} rx="7" class="ln-belt" />
+  <line x1={BELT_X0 + 8} y1={MANUAL.top + BELT_H / 2} x2={BELT_X1 - 8} y2={MANUAL.top + BELT_H / 2} class="ln-tread ln-tread-m" />
+  <g clip-path="url(#ln-belt)">
+    <g class="ln-go-manual">
+      {manualBoxes.map((b) => <rect x={b.x} y={MANUAL.top - b.h} width={b.w} height={b.h} rx="2" class="ln-box-m" />)}
+    </g>
+  </g>
+  <!-- 병목 경고 -->
+  <g class="ln-warn" transform={`translate(${BELT_X1 - 104} ${MANUAL.top - 52})`}>
+    <path d="M8 0 L16 14 L0 14 Z" fill="none" stroke={C.bad} stroke-width="1.6" stroke-linejoin="round" />
+    <line x1="8" y1="5" x2="8" y2="9" stroke={C.bad} stroke-width="1.6" />
+    <circle cx="8" cy="11.5" r=".9" fill={C.bad} />
+    <text x="22" y="12" class="ln-lbl" fill={C.bad}>BOTTLENECK</text>
+  </g>
+
+  <!-- ── NEXTO 구분 ── -->
+  <line x1={BELT_X0} y1={DIVIDER_Y} x2={BELT_X1} y2={DIVIDER_Y} class="ln-div" />
+  <SceneTag x={(BELT_X0 + BELT_X1) / 2 - 60} y={DIVIDER_Y} />
+
+  <!-- ── AUTO 줄 ── -->
+  <rect x={BELT_X0} y={AUTO.top} width={BELT_X1 - BELT_X0} height={BELT_H} rx="7" class="ln-belt" />
+  <line x1={BELT_X0 + 8} y1={AUTO.top + BELT_H / 2} x2={BELT_X1 - 8} y2={AUTO.top + BELT_H / 2} class="ln-tread ln-tread-a" />
+  <g clip-path="url(#ln-belt)">
+    <g class="ln-go-auto">
+      {autoBoxes.map((b) => <rect x={b.x} y={AUTO.top - b.h} width={b.w} height={b.h} rx="2" fill="url(#ln-auto)" class="ln-box-a" />)}
+    </g>
+  </g>
+  <!-- 로봇팔(천장 고정 · 좌우로 흔들며 집는 동작) -->
+  <g class="ln-arm" style={`transform-origin:${ARM.x}px ${ARM.y}px`}>
+    <rect x={ARM.x - 10} y={ARM.y - 6} width="20" height="6" rx="2" fill="#1b3a5a" />
+    <line x1={ARM.x} y1={ARM.y} x2={ARM.x + 14} y2={ARM.y + 14} stroke={tone[1]} stroke-width="4" stroke-linecap="round" />
+    <line x1={ARM.x + 14} y1={ARM.y + 14} x2={ARM.x + 8} y2={ARM.y + 28} stroke={tone[1]} stroke-width="3.4" stroke-linecap="round" />
+    <circle cx={ARM.x} cy={ARM.y} r="3.4" fill={C.skyLight} />
+    <circle cx={ARM.x + 14} cy={ARM.y + 14} r="2.6" fill={C.skyLight} />
+    <path d={`M${ARM.x + 3} ${ARM.y + 30} h10 M${ARM.x + 3} ${ARM.y + 30} v5 M${ARM.x + 13} ${ARM.y + 30} v5`} stroke={C.skyLight} stroke-width="1.6" fill="none" />
+  </g>
+  <!-- 검사 센서 빛줄기 + OK -->
+  <rect x={SENSOR_X - 1} y={AUTO.top - 44} width="2" height="26" fill="url(#ln-beam)" class="ln-beam" />
+  <rect x={SENSOR_X - 6} y={AUTO.top - 50} width="12" height="6" rx="1.5" fill="#1b3a5a" />
+  <text x={SENSOR_X + 12} y={AUTO.top - 42} class="ln-lbl" fill={C.ok}>OK</text>
+</svg>
+
+<style>
+  .ln-lbl { font: 700 9.5px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: .14em; }
+  .ln-sub { font-size: 10px; fill: #a5c8e4; }
+  .ln-belt { fill: #0f2740; stroke: #7dd3fc; stroke-opacity: .22; }
+  /* 벨트 무늬 — 박스와 같은 리듬으로 흐름 */
+  .ln-tread { stroke: #7dd3fc; stroke-opacity: .25; stroke-width: 1.4; stroke-dasharray: 3 9; }
+  .ln-box-m { fill: rgb(251 191 36 / .16); stroke: #fbbf24; stroke-opacity: .85; stroke-width: 1.2; }
+  .ln-box-a { stroke: #e0f2fe; stroke-opacity: .35; stroke-width: 1; }
+  .ln-div { stroke: #7dd3fc; stroke-opacity: .3; stroke-dasharray: 3 5; }
+
+  /* MANUAL: 멈췄다 가는 흐름(구간마다 속도가 다름) · AUTO: 일정한 속도 */
+  .ln-go-manual { animation: ln-manual 7s ease-in-out infinite; }
+  .ln-go-auto { animation: ln-auto 4.8s linear infinite; }
+  @keyframes ln-manual {
+    0% { transform: translateX(0); }
+    18% { transform: translateX(70px); }
+    40% { transform: translateX(70px); }
+    56% { transform: translateX(150px); }
+    80% { transform: translateX(150px); }
+    100% { transform: translateX(var(--period)); }
+  }
+  @keyframes ln-auto { to { transform: translateX(var(--period)); } }
+  /* 벨트 무늬는 선 자리는 그대로 두고 점선만 흐르게(dashoffset) — 박스와 같은 시간표 · PERIOD(240)는 점선 주기(12)의 배수라 이음새 없음 */
+  .ln-tread-m { animation: ln-tread-m 7s ease-in-out infinite; }
+  .ln-tread-a { animation: ln-tread-a 4.8s linear infinite; }
+  @keyframes ln-tread-m {
+    0% { stroke-dashoffset: 0; }
+    18% { stroke-dashoffset: -70px; }
+    40% { stroke-dashoffset: -70px; }
+    56% { stroke-dashoffset: -150px; }
+    80% { stroke-dashoffset: -150px; }
+    100% { stroke-dashoffset: calc(-1 * var(--period)); }
+  }
+  @keyframes ln-tread-a { to { stroke-dashoffset: calc(-1 * var(--period)); } }
+
+  .ln-warn { animation: ln-blink 1.4s ease-in-out infinite; }
+  .ln-arm { animation: ln-arm 2.4s ease-in-out infinite alternate; }
+  .ln-beam { animation: ln-blink 1.2s ease-in-out infinite; }
+  @keyframes ln-blink { 50% { opacity: .25; } }
+  @keyframes ln-arm { from { transform: rotate(-10deg); } to { transform: rotate(8deg); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ln-go-manual, .ln-go-auto, .ln-tread-m, .ln-tread-a, .ln-warn, .ln-arm, .ln-beam { animation: none; }
+  }
+</style>

@@ -1,0 +1,64 @@
+---
+/**
+ * 사업 분야 바로가기 — 작은 한 줄 링크 묶음(회사소개 "회사 개요" 표 아래).
+ * 2026-12-11 사용자 "같은 구역이 여러 페이지에" → 회사소개에서는 홈·사업 분야 허브와 같은 큰 카드(BusinessAreas) 대신
+ * 표 아래 가벼운 바로가기로 바꿨다(회사 개요 표의 "사업 분야" 줄과 이어지는 자리).
+ *
+ * 데이터 = src/data/business.ts(단일 소스) · 아이콘 타일 색 = 분야 tone · 링크 없는 분야(준비 중)는 배지만.
+ *
+ * @prop title  위 작은 제목(기본 "사업 분야 바로가기")
+ */
+import { Icon } from 'astro-icon/components';
+import { businessAreas, businessHref } from '~/data/business';
+
+export interface Props {
+  title?: string;
+}
+const { title = '사업 분야 바로가기' } = Astro.props;
+
+const links = businessAreas.map((a) => ({ ...a, href: businessHref(a) }));
+---
+
+<div class="bl">
+  <p class="bl-title">{title}</p>
+  <ul class="bl-grid">
+    {
+      links.map((a) => {
+        const Tag = a.href ? 'a' : 'div';
+        return (
+          <li>
+            <Tag href={a.href || undefined} class:list={['bl-item', { 'is-link': !!a.href }]}>
+              <span class="bl-ic" style={`background:linear-gradient(135deg, ${a.tone[1]}, ${a.tone[0]})`}>
+                <Icon name={a.icon} class="h-5 w-5" />
+              </span>
+              <span class="bl-txt">
+                <span class="bl-name">{a.title}</span>
+                <span class="bl-en">{a.label}</span>
+              </span>
+              {a.href ? <Icon name="tabler:arrow-up-right" class="bl-go h-4 w-4" /> : <span class="bl-soon">준비 중</span>}
+            </Tag>
+          </li>
+        );
+      })
+    }
+  </ul>
+</div>
+
+<style>
+  .bl { margin-top: 28px; }
+  .bl-title { font-size: 13px; font-weight: 700; color: var(--aw-color-text-muted); }
+  .bl-grid { display: grid; gap: 10px; margin-top: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 639px) { .bl-grid { grid-template-columns: 1fr; } }
+  .bl-item { display: flex; align-items: center; gap: 12px; height: 100%; padding: 12px 14px; border-radius: 14px;
+    background: #fff; border: 1px solid rgb(15 23 42 / .08); transition: border-color .2s, transform .2s, box-shadow .2s; }
+  :global(.dark) .bl-item { background: rgb(255 255 255 / .04); border-color: rgb(255 255 255 / .08); }
+  .bl-item.is-link:hover { border-color: rgb(28 117 188 / .45); transform: translateY(-1px); box-shadow: 0 8px 20px -12px rgb(13 42 74 / .35); }
+  :global(.dark) .bl-item.is-link:hover { border-color: rgb(125 211 252 / .4); }
+  .bl-ic { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; color: #fff; }
+  .bl-txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .bl-name { font-size: 15px; font-weight: 700; color: var(--aw-color-text-heading); word-break: keep-all; }
+  .bl-en { font-size: 11.5px; letter-spacing: .04em; color: var(--aw-color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bl-go { flex: none; color: var(--aw-color-text-muted); transition: color .2s, transform .2s; }
+  .bl-item.is-link:hover .bl-go { color: #1c75bc; transform: translate(2px, -2px); }
+  .bl-soon { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--aw-color-text-muted); background: rgb(100 116 139 / .12); }
+</style>

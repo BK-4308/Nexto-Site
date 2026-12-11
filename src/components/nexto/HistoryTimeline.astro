@@ -1,0 +1,142 @@
+---
+/**
+ * 회사소개 "넥스투의 발자취" — 연혁 타임라인(2026-12-11 사용자 "같은 구역이 여러 페이지에" →
+ * 홈과 같던 지표 띠(StatsBand)를 회사소개 전용 연혁으로 교체).
+ *
+ * 데이터 = src/data/history.ts(법인 설립 + 구축 사례 period 에서 자동 생성 — 따로 적지 않음).
+ *
+ * 넓은 화면(≥ 1024px): 가로 한 줄 — 연도 마디가 빛이 흐르는 선 위에 늘어서고, 마디 아래 그해 항목 카드.
+ * 좁은 화면: 세로 타임라인 — 왼쪽 선 + 마디, 오른쪽 연도·항목.
+ * 법인 설립 마디는 깃발 아이콘·강조색으로 구분. 가장 최근 해는 맥박 고리.
+ * 동작 줄이기 사용자는 흐르는 빛·맥박 없음.
+ *
+ * @prop tagline  제목 위 작은 라벨
+ * @prop title    제목
+ * @prop subtitle 제목 아래 설명
+ */
+import { Icon } from 'astro-icon/components';
+import { historyByYear, companyHistory } from '~/data/history';
+
+export interface Props {
+  tagline?: string;
+  title?: string;
+  subtitle?: string;
+}
+const {
+  tagline = 'History',
+  title = '넥스투의 발자취',
+  subtitle = '사료 제조 공장의 생산·출하 자동화부터 공공 환경시설까지 — 현장에 남긴 구축 이력입니다.',
+} = Astro.props;
+
+/** 머리줄 오른쪽 요약 — 구축 건수 · 첫 해–마지막 해 */
+const caseCount = companyHistory.filter((h) => h.kind === 'case').length;
+const firstYear = historyByYear[0]?.year;
+const lastYear = historyByYear.at(-1)?.year;
+/** 넓은 화면 열 수 = 연도 수 */
+const cols = historyByYear.length;
+---
+
+<section class="ht bg-white dark:bg-nx-bg">
+  <div class="mx-auto max-w-7xl px-6 lg:px-8 nx-sec-y">
+    <div class="ht-head">
+      <div>
+        <p class="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-primary">
+          <span class="h-px w-8 bg-primary"></span>{tagline}
+        </p>
+        <h2 class="mt-3 font-heading nx-title font-extrabold tracking-tight text-heading break-keep">{title}</h2>
+        <p class="mt-3 text-muted break-keep">{subtitle}</p>
+      </div>
+      <p class="ht-sum">
+        <span><b>{caseCount}</b> 구축 사례</span>
+        <span class="ht-sum-sep"></span>
+        <span><b>{firstYear}</b>–<b>{lastYear}</b></span>
+      </p>
+    </div>
+
+    <ol class="ht-list" style={`--cols:${cols}`}>
+      {
+        historyByYear.map(({ year, items }, i) => {
+          const founded = items.some((it) => it.kind === 'founded');
+          const latest = i === historyByYear.length - 1;
+          return (
+            <li class:list={['ht-year', { 'is-founded': founded, 'is-latest': latest }]}>
+              <span class="ht-node" aria-hidden="true">
+                {founded ? <Icon name="tabler:flag-3" class="h-3.5 w-3.5" /> : <i />}
+              </span>
+              <p class="ht-y">{year}</p>
+              <ul class="ht-items">
+                {items.map((it) => (
+                  <li class:list={['ht-item', { 'is-founded': it.kind === 'founded' }]}>
+                    <p class="ht-t">{it.title}</p>
+                    <p class="ht-d">{it.detail}</p>
+                    {it.tag && <span class="ht-tag">{it.tag}</span>}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .ht-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; }
+  .ht-sum { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; color: var(--aw-color-text-muted); white-space: nowrap; }
+  .ht-sum b { font-family: var(--aw-font-heading); font-size: 22px; font-weight: 800; color: var(--aw-color-text-heading); }
+  .ht-sum-sep { width: 1px; height: 18px; background: currentColor; opacity: .3; }
+
+  /* 공통 */
+  .ht-list { position: relative; margin-top: 48px; }
+  .ht-year { position: relative; }
+  .ht-node { position: absolute; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%;
+    background: #fff; border: 2px solid #1c75bc; color: #fff; z-index: 1; }
+  :global(.dark) .ht-node { background: #0b1d33; border-color: #7dd3fc; }
+  .ht-node i { width: 6px; height: 6px; border-radius: 50%; background: #1c75bc; }
+  :global(.dark) .ht-node i { background: #7dd3fc; }
+  .is-founded > .ht-node { width: 26px; height: 26px; background: linear-gradient(135deg, #1c75bc, #0d2a4a); border-color: #7dd3fc; }
+  .is-latest > .ht-node::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid #1c75bc; animation: ht-pulse 2.2s ease-out infinite; }
+  :global(.dark) .is-latest > .ht-node::after { border-color: #7dd3fc; }
+
+  .ht-y { font-family: var(--aw-font-heading); font-size: 26px; font-weight: 800; letter-spacing: -.01em; color: var(--aw-color-text-heading); line-height: 1; }
+  .is-latest .ht-y { background: linear-gradient(90deg, #1c75bc, #14919b); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  :global(.dark) .is-latest .ht-y { background-image: linear-gradient(90deg, #7dd3fc, #2dd4bf); }
+  .ht-items { display: grid; gap: 10px; margin-top: 14px; }
+  .ht-item { padding: 12px 14px; border-radius: 12px; border: 1px solid rgb(15 23 42 / .08); background: rgb(248 250 252); word-break: keep-all; }
+  :global(.dark) .ht-item { border-color: rgb(255 255 255 / .08); background: rgb(255 255 255 / .04); }
+  .ht-item.is-founded { border-color: rgb(28 117 188 / .3); background: rgb(28 117 188 / .07); }
+  :global(.dark) .ht-item.is-founded { border-color: rgb(125 211 252 / .3); background: rgb(125 211 252 / .07); }
+  .ht-t { font-size: 15px; font-weight: 700; line-height: 1.35; color: var(--aw-color-text-heading); }
+  .ht-d { margin-top: 3px; font-size: 13px; line-height: 1.45; color: var(--aw-color-text-muted); }
+  .ht-tag { display: inline-block; margin-top: 8px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; color: #1c75bc; background: rgb(28 117 188 / .08); }
+  :global(.dark) .ht-tag { color: #7dd3fc; background: rgb(125 211 252 / .1); }
+
+  /* ── 넓은 화면: 가로 타임라인 ── */
+  @media (min-width: 1024px) {
+    .ht-list { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 0 14px; padding-top: 44px; }
+    /* 가로선 + 흐르는 빛 */
+    .ht-list::before { content: ''; position: absolute; left: 0; right: 0; top: 12px; height: 2px; border-radius: 2px;
+      background: linear-gradient(90deg, rgb(28 117 188 / .15), rgb(28 117 188 / .55)); }
+    /* 흐르는 빛 — 선 폭 안에서 배경 위치만 움직인다(요소가 밖으로 나가지 않아 가로 넘침 없음) */
+    .ht-list::after { content: ''; position: absolute; left: 0; right: 0; top: 11px; height: 4px; border-radius: 4px;
+      background: linear-gradient(90deg, transparent, #7dd3fc, transparent) no-repeat; background-size: 120px 100%;
+      animation: ht-flow 5s linear infinite; }
+    :global(.dark) .ht-list::before { background: linear-gradient(90deg, rgb(125 211 252 / .12), rgb(125 211 252 / .45)); }
+    .ht-node { left: 0; top: -41px; }
+    .is-founded > .ht-node { top: -45px; left: -4px; }
+  }
+  /* ── 좁은 화면: 세로 타임라인 ── */
+  @media (max-width: 1023px) {
+    .ht-list { display: grid; gap: 28px; padding-left: 34px; }
+    .ht-list::before { content: ''; position: absolute; left: 8px; top: 6px; bottom: 6px; width: 2px; border-radius: 2px; background: rgb(28 117 188 / .3); }
+    :global(.dark) .ht-list::before { background: rgb(125 211 252 / .3); }
+    .ht-node { left: -34px; top: 2px; }
+    .is-founded > .ht-node { left: -38px; top: -2px; }
+    .ht-items { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  }
+
+  @keyframes ht-flow { from { background-position: -120px 0; } to { background-position: calc(100% + 120px) 0; } }
+  @keyframes ht-pulse { from { transform: scale(.8); opacity: .8; } to { transform: scale(1.6); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .ht-list::after, .is-latest > .ht-node::after { animation: none; display: none; } }
+</style>

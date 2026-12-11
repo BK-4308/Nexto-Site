@@ -1,14 +1,15 @@
 ---
 /**
  * 회사소개(/about)
- * 구성: 히어로(CyberHero — AI·사이버 그래픽) → 신뢰 지표 → 사업 분야(business.ts) → 회사 개요 표(company.ts) → 가치 → 오시는 길
+ * 구성: 히어로(CyberHero — AI·사이버 그래픽) → 연혁(HistoryTimeline — history.ts) → 회사 개요 표(company.ts) + 사업 분야 바로가기 → 가치 → 오시는 길
+ * 2026-12-11 사용자 "같은 구역이 여러 페이지에" → 홈과 같던 지표 띠·사업 분야 큰 카드를 회사소개 전용(연혁 · 바로가기)으로 교체.
  * 🔴 회사 개요 표는 사업자등록 정보와 같은 표기(코드서명 인증서 신원 확인 등에서 대조된다).
  */
 import CyberHero from '~/components/nexto/CyberHero.astro';
-import StatsBand from '~/components/nexto/StatsBand.astro';
+import HistoryTimeline from '~/components/nexto/HistoryTimeline.astro';
 import CoreValues from '~/components/nexto/CoreValues.astro';
 import LocationMap from '~/components/nexto/LocationMap.astro';
-import BusinessAreas from '~/components/nexto/BusinessAreas.astro';
+import BusinessLinks from '~/components/nexto/BusinessLinks.astro';
 import Layout from '~/layouts/PageLayout.astro';
 import { COMPANY, telText } from '~/data/company';
 import { businessAreas } from '~/data/business';
@@ -40,11 +41,8 @@ const overview: [string, string][] = [
     chips={['PROCESS CONTROL', 'MES', 'DIGITAL SIGNAGE', 'REMOTE ACCESS', 'AI']}
   />
 
-  <!-- Stats ****************** -->
-  <StatsBand title="넥스투의 발자취" />
-
-  <!-- 사업 분야 ************** -->
-  <BusinessAreas subtitle="현장에서 검증한 기술로 제품과 서비스를 만듭니다." />
+  <!-- 연혁 — 설립 + 구축 사례(데이터에서 자동) ****************** -->
+  <HistoryTimeline />
 
   <!-- 회사 개요 ************** -->
   <section class="bg-slate-50 dark:bg-nx-bg-alt">
@@ -63,6 +61,8 @@ const overview: [string, string][] = [
           ))
         }
       </dl>
+      <!-- 사업 분야 바로가기(표의 "사업 분야" 줄과 이어짐) -->
+      <BusinessLinks />
     </div>
   </section>
 

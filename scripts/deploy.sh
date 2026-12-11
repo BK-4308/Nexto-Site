@@ -63,6 +63,10 @@ echo "배포 커밋 = $(git rev-parse --short HEAD) $(git log -1 --format=%s | c
 
 # ── 2. 빌드 + 결과 점검 ─────────────────────────────────────────────────────
 step "2. 빌드"
+# 타입 검사 먼저(2026-12-11) — 빌드는 타입 오류가 있어도 통과한다. 특히 언어를 추가하고
+# 데이터의 { ko, en, … } 칸을 덜 채운 채 배포하면 화면에 [object Object] 가 찍히므로 여기서 막는다.
+npx astro check >"$TMP/check.log" 2>&1 || { grep -E "error|Result|errors" "$TMP/check.log" | tail -30; die "타입 검사 실패(번역 칸 누락 등) — npx astro check"; }
+echo "타입 검사 통과"
 npm run build >"$TMP/build.log" 2>&1 || { tail -30 "$TMP/build.log"; die "빌드 실패"; }
 tail -2 "$TMP/build.log"
 grep -q 'name="access_key"[^>]*value="[0-9a-f-]\{20,\}' "$DIST/contact/index.html" \

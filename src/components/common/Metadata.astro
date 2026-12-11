@@ -9,14 +9,20 @@ import type { MetaData, MetaDataOpenGraph } from '~/types';
 import { getCanonical } from '~/utils/permalinks';
 
 import { adaptOpenGraphImages } from '~/utils/images';
-import { useI18n, LOCALES, localeConfig } from '~/i18n';
+import { useI18n, LOCALES, localeConfig, type Locale } from '~/i18n';
 
 // 언어별 기본값(제목 틀 · 설명 · 사이트 이름 · og:locale) — config.yaml metadata 대신 화면 문구 사전(meta)에서(2026-12-11 영어판)
 const { locale, t } = useI18n(Astro.url);
 const ogLocale = localeConfig(locale).ogLocale;
-const ogLocaleAlternates = LOCALES.filter((l) => l.code !== locale).map((l) => l.ogLocale);
+// og:locale:alternate = 이 페이지가 실제로 있는 다른 언어(availableLocales 없으면 전체)
+const { availableLocales } = Astro.props;
+const ogLocaleAlternates = LOCALES.filter((l) => l.code !== locale && (!availableLocales || availableLocales.includes(l.code))).map(
+  (l) => l.ogLocale
+);
 
 export interface Props extends MetaData {
+  /** 이 페이지가 실제로 있는 언어(Layout 에서 전달 · 없으면 전체) */
+  availableLocales?: Locale[];
   dontUseTitleTemplate?: boolean;
 }
 

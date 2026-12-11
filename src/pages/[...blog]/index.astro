@@ -25,8 +25,8 @@ const { post } = Astro.props as Props;
 
 const url = getCanonical(getPermalink(post.permalink, 'post'));
 const image = (await findImage(post.image)) as ImageMetadata | string | undefined;
-// 이 글의 언어별 주소 — 같은 파일명의 다른 언어 글이 있으면 그 글, 없으면 그 언어 소식 목록(언어 선택 · hreflang)
-const alternates = await getPostAlternates(post);
+// 이 글의 언어별 주소(언어 선택 — 번역이 없으면 그 언어 소식 목록) + 번역이 실제로 있는 언어(hreflang 은 이 언어만)
+const { alternates, available } = await getPostAlternates(post);
 
 const metadata = merge(
   {
@@ -47,7 +47,7 @@ const metadata = merge(
 ) as MetaData;
 ---
 
-<Layout metadata={metadata} alternates={alternates}>
+<Layout metadata={metadata} alternates={alternates} availableLocales={available}>
   <SinglePost post={{ ...post, image: image }} url={url}>
     {post.Content && <post.Content />}
   </SinglePost>

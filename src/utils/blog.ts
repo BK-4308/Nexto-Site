@@ -162,16 +162,24 @@ export const fetchPostsByLocale = async (locale: Locale): Promise<Array<Post>> =
   (await fetchPosts()).filter((p) => p.locale === locale);
 
 /**
- * 글 하나의 언어별 주소(언어 전환 · hreflang) — 같은 baseSlug 글이 있으면 그 글, 없으면 그 언어 소식 목록.
+ * 글 하나의 언어별 주소 + 실제 번역이 있는 언어.
+ * - alternates : 언어 전환 스위치용 — 같은 baseSlug 글이 있으면 그 글, 없으면 그 언어 소식 목록(막다른 길 방지)
+ * - available  : 그 글의 번역이 실제로 있는 언어 — 검색엔진 표시(hreflang · og:locale:alternate)는 이 언어만.
+ *   (번역이 없는 언어에 "소식 목록"을 hreflang 으로 걸면 검색엔진에 잘못된 대응 관계를 알리게 된다 — 2026-12-11 ja 가상 추가 시험에서 발견)
  */
-export const getPostAlternates = async (post: Post): Promise<Record<Locale, string>> => {
+export const getPostAlternates = async (
+  post: Post
+): Promise<{ alternates: Record<Locale, string>; available: Locale[] }> => {
   const posts = await fetchPosts();
-  return Object.fromEntries(
+  const available: Locale[] = [];
+  const alternates = Object.fromEntries(
     LOCALES.map((l) => {
       const twin = posts.find((p) => p.locale === l.code && p.baseSlug === post.baseSlug);
+      if (twin) available.push(l.code);
       return [l.code, twin ? `/${twin.permalink}` : localizePath(`/${BLOG_BASE}`, l.code)];
     })
   ) as Record<Locale, string>;
+  return { alternates, available };
 };
 
 /** */

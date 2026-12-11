@@ -30,15 +30,21 @@ export interface Props {
    * 없으면 지금 주소의 언어 접두어만 바꾼 주소(src/i18n getAlternates).
    */
   alternates?: Partial<Record<Locale, string>>;
+  /**
+   * 이 페이지가 실제로 있는 언어(없으면 전체 — 일반 페이지는 모든 언어에 있다).
+   * 소식 글처럼 번역이 없는 언어가 있을 때, 언어 선택은 alternates(그 언어 목록)로 보내되
+   * 검색엔진 표시(hreflang · x-default · og:locale:alternate)에서는 뺀다.
+   */
+  availableLocales?: Locale[];
 }
 
-const { metadata = {}, structuredData = [], alternates: altOverride } = Astro.props;
+const { metadata = {}, structuredData = [], alternates: altOverride, availableLocales } = Astro.props;
 const { textDirection } = I18N;
 
 // 언어 = 주소로 판단(/en/… → en) — html lang · hreflang 이 여기서 정해진다(설정 = src/i18n/config.ts)
 const locale = getLocale(Astro.url);
 const language = localeConfig(locale).htmlLang;
-const alternates = getAlternates(Astro.url, altOverride);
+const alternates = getAlternates(Astro.url, altOverride).filter((a) => !availableLocales || availableLocales.includes(a.locale));
 const xDefault = alternates.find((a) => a.locale === DEFAULT_LOCALE)?.href;
 ---
 
@@ -61,7 +67,7 @@ const xDefault = alternates.find((a) => a.locale === DEFAULT_LOCALE)?.href;
     <meta name="color-scheme" content="light dark" />
     <CustomStyles />
     <ApplyColorMode />
-    <Metadata {...metadata} />
+    <Metadata {...metadata} availableLocales={availableLocales} />
     <!-- 언어별 대응 주소(hreflang) — 검색엔진이 사용자 언어에 맞는 쪽을 보여 준다 · x-default = 기본 언어 -->
     {alternates.map((a) => <link rel="alternate" hreflang={localeConfig(a.locale).htmlLang} href={String(getCanonical(a.href))} />)}
     {xDefault && <link rel="alternate" hreflang="x-default" href={String(getCanonical(xDefault))} />}

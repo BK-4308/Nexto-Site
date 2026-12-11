@@ -15,16 +15,18 @@ export interface Props {
   structuredData?: JsonLd[];
   /** 언어별 대응 주소(소식 글처럼 언어마다 있는지 다른 페이지) — Layout 으로 그대로 */
   alternates?: Partial<Record<Locale, string>>;
+  /** 이 페이지가 실제로 있는 언어(없으면 전체) — 검색엔진 표시(hreflang)만 이 언어로 줄인다 · Layout 으로 그대로 */
+  availableLocales?: Locale[];
 }
 
-const { metadata, structuredData, alternates } = Astro.props;
+const { metadata, structuredData, alternates, availableLocales } = Astro.props;
 // 메뉴·푸터 = 현재 언어(주소로 판단)
 const { locale, t } = useI18n(Astro.url);
 const headerData = getHeaderData(locale);
 const footerData = getFooterData(locale);
 ---
 
-<Layout metadata={metadata} structuredData={structuredData} alternates={alternates}>
+<Layout metadata={metadata} structuredData={structuredData} alternates={alternates} availableLocales={availableLocales}>
   <!-- 키보드 사용자용 본문 바로가기 (포커스 시에만 노출) -->
   <a
     href="#main"

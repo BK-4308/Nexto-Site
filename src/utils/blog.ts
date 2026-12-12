@@ -121,13 +121,23 @@ const getNormalizedPost = async (post: CollectionEntry<'post'>): Promise<Post> =
   };
 };
 
+/** 예약 글(게시일이 미래)도 보여 줄지 — 로컬 미리 보기용 환경 변수(운영 빌드에서는 쓰지 않음) */
+const SHOW_SCHEDULED = process.env.SHOW_SCHEDULED === '1';
+/** 초안까지 보여 줄지 — 로컬 검토용(SHOW_DRAFTS=1 SHOW_SCHEDULED=1 npm run dev = 모든 글). 🔴 운영 배포에 쓰지 말 것 */
+const SHOW_DRAFTS = process.env.SHOW_DRAFTS === '1';
+
 const load = async function (): Promise<Array<Post>> {
   const posts = await getCollection('post');
   const normalizedPosts = posts.map(async (post) => await getNormalizedPost(post));
 
+  // 예약 게시(2026-12-12): publishDate 가 빌드 시각보다 미래인 글은 아직 내보내지 않는다.
+  // GitHub Actions 가 매일 09:00(KST) 그날 게시일인 글이 있으면 다시 빌드·배포 → 그날 사이트에 나타난다(.github/workflows/deploy.yml).
+  // 로컬에서 예약 글까지 미리 보려면 SHOW_SCHEDULED=1 npm run dev (초안까지 = SHOW_DRAFTS=1 도)
+  const now = Date.now();
   const results = (await Promise.all(normalizedPosts))
     .sort((a, b) => b.publishDate.valueOf() - a.publishDate.valueOf())
-    .filter((post) => !post.draft);
+    .filter((post) => SHOW_DRAFTS || !post.draft)
+    .filter((post) => SHOW_SCHEDULED || post.publishDate.valueOf() <= now);
 
   return results;
 };

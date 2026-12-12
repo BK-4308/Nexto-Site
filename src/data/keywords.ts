@@ -697,7 +697,7 @@ export const PAGE_SEO: Record<string, { title?: Localized; description: Localize
     title: { ko: '산업자동화 · 공장자동화(FA)', en: 'Industrial & Factory Automation' },
     description: {
       ko: '사료공장·하수처리장·소각장·제조 공장의 산업자동화와 공장자동화(FA) — PLC·제어반·HMI·SCADA 실시간 제어, MES, 스마트팩토리, AI·디지털 트윈까지 설계·구축합니다.',
-      en: 'Industrial and factory automation for feed mills, treatment plants and factories — real-time PLC, HMI and SCADA control, MES, smart factory, AI and digital twin.',
+      en: 'Industrial and factory automation for feed mills, treatment plants and factories — PLC, HMI and SCADA control, MES, smart factory, AI and digital twin.',
     },
   },
   '/services/industrial-automation': {
@@ -758,7 +758,7 @@ export const PAGE_SEO: Record<string, { title?: Localized; description: Localize
     title: { ko: '구축 사례 — 공장자동화 · 산업자동화 프로젝트', en: 'Projects — Factory Automation Case Studies' },
     description: {
       ko: '사료공장 생산·출하 자동화, 계량·배합·벌크 출하, SCADA 모니터링, ERP(SAP) 연동, 공공 폐수처리시설 자동화까지 — 넥스투 공장자동화·산업자동화 구축 사례입니다.',
-      en: 'NEXTO factory and industrial automation projects — feed mill production and shipping, batching, SCADA monitoring, ERP (SAP) integration and public wastewater facilities.',
+      en: 'NEXTO factory automation projects — feed mill production and shipping, batching, SCADA monitoring, ERP (SAP) integration and wastewater facilities.',
     },
   },
   '/glossary': {

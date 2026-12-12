@@ -1,7 +1,7 @@
 ---
-# 🟡 초안(2026-12-12 · 검색 키워드용) — draft: true 라 사이트에 나오지 않는다. 사용자 검토 후 draft 줄을 지우면 게시.
+# 🟡 초안(2026-12-12 · 예약 게시) — draft: true = 검토 전. 관리자(/admin)에서 '초안' 끄면 publishDate 에 자동 게시.
 draft: true
-publishDate: 2026-12-12T00:00:00Z
+publishDate: 2026-12-15T00:00:00Z
 author: 넥스투
 title: '공장자동화(FA) 기초 — PLC·HMI·SCADA는 무엇이 다를까'
 excerpt: '공장자동화와 산업자동화의 차이, 그리고 자동화 시스템을 이루는 PLC·HMI·SCADA의 역할을 현장 기준으로 쉽게 정리했습니다.'

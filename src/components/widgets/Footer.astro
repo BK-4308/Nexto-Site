@@ -67,13 +67,20 @@ const { socialLinks = [], secondaryLinks = [], links = [], footNote = '', theme 
               <ul class="text-sm">
                 {links.map(({ text, href, ariaLabel }) => (
                   <li class="mb-2">
-                    <a
-                      class="text-muted hover:text-gray-700 hover:underline dark:text-gray-400 transition duration-150 ease-in-out"
-                      href={href}
-                      aria-label={ariaLabel}
-                    >
-                      <Fragment set:html={text} />
-                    </a>
+                    {/* 2026-12-12 Lighthouse "crawlable-anchors" — 주소처럼 href 없는 항목은 링크가 아니므로 span 으로 */}
+                    {href ? (
+                      <a
+                        class="text-muted hover:text-gray-700 hover:underline dark:text-gray-400 transition duration-150 ease-in-out"
+                        href={href}
+                        aria-label={ariaLabel}
+                      >
+                        <Fragment set:html={text} />
+                      </a>
+                    ) : (
+                      <span class="text-muted dark:text-gray-400" aria-label={ariaLabel}>
+                        <Fragment set:html={text} />
+                      </span>
+                    )}
                   </li>
                 ))}
               </ul>

@@ -25,9 +25,9 @@ export const getHeaderData = (locale: Locale) => {
     links: [
       { text: t.nav.about, href: link('/about') },
       {
-        // 드롭다운: 전체 보기 + 분야별
+        // 드롭다운: 사업 분야 전체(목록) + 분야별
         text: t.nav.business,
-        links: [{ text: t.common.viewAll, href: link('/business') }, ...businessLinks(locale)],
+        links: [{ text: t.nav.businessAll, href: link('/business') }, ...businessLinks(locale)],
       },
       // 구축 사례(2026-12-12 사용자 — 소식과 분리 · 상단 메뉴 신설)
       { text: t.nav.projects, href: link('/projects') },

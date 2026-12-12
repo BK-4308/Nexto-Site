@@ -2,7 +2,7 @@
 publishDate: 2018-12-01T00:00:00Z
 author: 넥스투
 title: '대한사료 인천·전주·창원 공장 자동화 구축'
-excerpt: '대한사료 인천·전주·창원 공장 — 도징라인 자동화 · 벌크 출하 자동화 · ERP 연동'
+excerpt: '대한사료 인천·전주·창원 공장 — 도징라인(배합·계량) 자동화 · 벌크 출하 자동화 · ERP 연동 공장자동화 구축 사례'
 category: project
 cover: bulk
 period: '2017~2018년'

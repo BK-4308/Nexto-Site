@@ -34,6 +34,11 @@ import '@fontsource-variable/inter';
     --aw-color-secondary: rgb(21 94 153);
     --aw-color-accent: rgb(14 58 95);
 
+    /* 채운 버튼 바탕(흰 글자) — 라이트·다크 모두 브랜드 블루(흰 글자 대비 4.9:1).
+       다크의 --aw-color-primary(밝은 파랑)는 어두운 바탕 위 글자용이라 흰 글자 버튼 바탕으로 쓰면 대비 3.15:1(2026-12-12 Lighthouse) */
+    --nx-btn-bg: rgb(28 117 188);
+    --nx-btn-bg-hover: rgb(21 94 153);
+
     --aw-color-text-heading: rgb(11 44 73);
     --aw-color-text-default: rgb(16 16 16);
     --aw-color-text-muted: rgb(16 16 16 / 66%);
@@ -74,5 +79,18 @@ import '@fontsource-variable/inter';
       background-color: black;
       color: snow;
     }
+  }
+
+  /* 다크 모드: 흰 글자를 얹는 파란 바탕(버튼 · 아이콘 원)은 --nx-btn-bg 로(위 주석) */
+  .dark .btn-primary,
+  .dark .bg-primary {
+    background-color: var(--nx-btn-bg);
+    border-color: var(--nx-btn-bg);
+  }
+  .dark .btn-primary:hover,
+  .dark a.bg-primary:hover,
+  .dark button.bg-primary:hover {
+    background-color: var(--nx-btn-bg-hover);
+    border-color: var(--nx-btn-bg-hover);
   }
 </style>

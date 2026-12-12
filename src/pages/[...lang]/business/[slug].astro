@@ -104,7 +104,12 @@ const others = businessAreas
         {
           page.useCases.map((u, i) => (
             <div class="relative rounded-2xl bg-white p-7 shadow-sm ring-1 ring-gray-200 dark:bg-white/5 dark:ring-white/10">
-              <span class="font-heading text-5xl font-extrabold text-primary/15">{String(i + 1).padStart(2, '0')}</span>
+              {/* 장식용 큰 번호 — 글자가 아닌 CSS 그림(content)으로 그려 읽기·대비 검사 대상에서 뺀다(2026-12-12 Lighthouse) */}
+              <span
+                class="block font-heading text-5xl font-extrabold text-primary/15 before:content-[attr(data-num)]"
+                data-num={String(i + 1).padStart(2, '0')}
+                aria-hidden="true"
+              />
               <h3 class="mt-2 text-lg font-bold text-heading break-keep">{u.title}</h3>
               <p class="mt-2 text-[15px] leading-relaxed text-muted break-keep">{u.description}</p>
             </div>

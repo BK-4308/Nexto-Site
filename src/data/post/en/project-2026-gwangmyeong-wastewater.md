@@ -9,6 +9,9 @@ tags:
   - Projects
   - Environment
   - Data Automation
+# 검색 결과 제목(60자 이내 · 2026-12-12) — 화면 제목은 title 그대로
+metadata:
+  title: 'Gwangmyeong Wastewater Facility Automation'
 ---
 
 NEXTO delivered automation for the **Gwangmyeong Public Wastewater Treatment Facility**.

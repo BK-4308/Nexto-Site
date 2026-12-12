@@ -23,14 +23,15 @@ const image = (await findImage(post.image)) as ImageMetadata | undefined;
 const link = APP_BLOG?.post?.isEnabled ? getPermalink(post.permalink, 'post') : '';
 ---
 
-<!-- 2026-12-11 사용자 "한 칸 높이가 너무 높음" — 표지 열 260px 고정(16:9 ≈ 146px) · 글 열 세로 가운데 · 요약 text-base
+<!-- 2026-12-12 모바일: 한 열도 minmax(0,1fr) — 긴 영문 단어(OPC UA·Modbus·EtherNet/IP…)가 카드 폭을 밀어 360px 에서 넘치던 것 방지
+     2026-12-11 사용자 "한 칸 높이가 너무 높음" — 표지 열 260px 고정(16:9 ≈ 146px) · 글 열 세로 가운데 · 요약 text-base
      2026-12-11 사용자 "다크모드에서 하나하나 구분이 안 됨" — 글마다 카드(바탕 · 테두리 · 마우스 올리면 테두리 강조), 라이트도 같은 모양 -->
 <article
-  class={`max-w-md mx-auto md:max-w-none grid gap-4 md:gap-7 md:items-center p-3 md:p-4 rounded-2xl bg-white ring-1 ring-slate-900/10 shadow-sm transition hover:ring-sky-600/40 hover:shadow-md dark:bg-white/[0.04] dark:ring-white/10 dark:shadow-none dark:hover:ring-sky-300/35 intersect-once intersect-quarter motion-safe:md:opacity-0 motion-safe:md:intersect:animate-fade md:grid-cols-[260px_minmax(0,1fr)]`}
+  class={`max-w-md mx-auto md:max-w-none grid gap-4 md:gap-7 md:items-center p-3 md:p-4 rounded-2xl bg-white ring-1 ring-slate-900/10 shadow-sm transition hover:ring-sky-600/40 hover:shadow-md dark:bg-white/[0.04] dark:ring-white/10 dark:shadow-none dark:hover:ring-sky-300/35 intersect-once intersect-quarter motion-safe:md:opacity-0 motion-safe:md:intersect:animate-fade grid-cols-[minmax(0,1fr)] md:grid-cols-[260px_minmax(0,1fr)]`}
 >
   {
     (link ? (
-        <a class="relative block group" href={link ?? 'javascript:void(0)'}>
+        <a class="relative block group" href={link ?? 'javascript:void(0)'} aria-label={post.title}>
           <div class="relative h-0 pb-[56.25%] overflow-hidden bg-gray-400 dark:bg-slate-700 rounded shadow-lg">
             {image ? (
               <Image
@@ -104,11 +105,11 @@ const link = APP_BLOG?.post?.isEnabled ? getPermalink(post.permalink, 'post') : 
           }
         </span>
       </div>
-      <h2 class="text-lg sm:text-xl font-bold leading-snug mb-1.5 font-heading dark:text-slate-300 break-keep">
+      <h2 class="text-lg sm:text-xl font-bold leading-snug mb-1.5 font-heading dark:text-slate-300 break-keep break-words">
         {
           link ? (
             <a
-              class="inline-block hover:text-primary dark:hover:text-blue-700 transition ease-in duration-200"
+              class="inline-block max-w-full hover:text-primary dark:hover:text-blue-700 transition ease-in duration-200"
               href={link}
             >
               {post.title}

@@ -1,0 +1,99 @@
+# 넥스투 사이트 관리자 설정 — Sveltia CMS(Decap CMS 호환) · 2026-12-12
+# 글 저장 = GitHub main 커밋 → .github/workflows/deploy.yml 자동 배포.
+# 글 파일 형식(frontmatter) 정의 = src/content.config.ts · 분류 키 = src/data/newsCategories.ts · 표지 장면 = src/components/blog/PostCover.astro
+#   → 분류·표지를 추가하면 아래 CATEGORY_OPTIONS / COVER_OPTIONS 도 함께 고친다(YAML 앵커 — 한 곳만 고치면 두 언어에 반영).
+
+backend:
+  name: github
+  repo: BK-4308/Nexto-Site
+  branch: main
+  commit_messages:
+    create: 'content(admin): 새 글 {{slug}}'
+    update: 'content(admin): 글 수정 {{slug}}'
+    delete: 'content(admin): 글 삭제 {{slug}}'
+    uploadMedia: 'content(admin): 그림 올림 {{path}}'
+    deleteMedia: 'content(admin): 그림 삭제 {{path}}'
+
+# 글에 넣는 그림 — public/uploads → 사이트 주소 /uploads/…
+media_folder: public/uploads
+public_folder: /uploads
+
+# ── 공통 선택지(YAML 앵커) ───────────────────────────────────────────────────
+_options:
+  category: &CATEGORY_OPTIONS
+    - { label: '기술 동향 (tech)', value: tech }
+    - { label: '업계 소식 (industry)', value: industry }
+    - { label: '공지 (notice)', value: notice }
+    - { label: '기타 (etc)', value: etc }
+    - { label: '구축 사례 (project)', value: project }
+  cover: &COVER_OPTIONS
+    - { label: '관제 화면 (scada)', value: scada }
+    - { label: '배합·계량 (dosing)', value: dosing }
+    - { label: '계근대 (weigh)', value: weigh }
+    - { label: '벌크 출하 (bulk)', value: bulk }
+    - { label: '포장 (packing)', value: packing }
+    - { label: '수투입 (feeder)', value: feeder }
+    - { label: 'ERP 연동 (erp)', value: erp }
+    - { label: '수처리 (water)', value: water }
+
+# 글 항목(두 언어 공통) — 순서 = 편집 화면 순서
+_fields: &POST_FIELDS
+  - label: '초안 (검토 전)'
+    name: draft
+    widget: boolean
+    default: true
+    required: false
+    hint: '켜져 있으면 사이트에 나오지 않습니다. 검토가 끝나면 끄세요 → 게시일에 공개됩니다.'
+  - label: '게시일'
+    name: publishDate
+    widget: datetime
+    picker_utc: true
+    hint: '오늘 이전 = 저장 즉시 공개(1~3분). 미래 날짜 = 그날 오전 9시(한국)에 자동 공개.'
+  - { label: '제목', name: title, widget: string }
+  - { label: '요약 (검색 결과 설명 · 80~120자)', name: excerpt, widget: text, required: false }
+  - { label: '분류', name: category, widget: select, options: *CATEGORY_OPTIONS }
+  - { label: '표지 그림 (비우면 분류 기본)', name: cover, widget: select, options: *COVER_OPTIONS, required: false }
+  - label: '태그 (검색 키워드)'
+    name: tags
+    widget: list
+    required: false
+  - { label: '글쓴이', name: author, widget: string, required: false }
+  - { label: '기간 표시 (구축 사례만 · 예: 2017~2018년)', name: period, widget: string, required: false }
+  - { label: '본문', name: body, widget: markdown }
+
+collections:
+  - name: post_ko
+    label: '소식 · 구축 사례 (한국어)'
+    label_singular: '글'
+    description: '파일 이름 = 글 주소(영문 소문자·하이픈). 영어판은 같은 파일 이름으로 "English" 에 만듭니다.'
+    folder: src/data/post
+    create: true
+    slug: { editable: true } # 파일 이름(= 글 주소)을 직접 입력 — 영문 소문자·하이픈
+    extension: md
+    format: frontmatter
+    summary: '{{publishDate | date("YYYY-MM-DD")}} · {{title}}{{draft | ternary(" 〔초안〕", "")}}'
+    sortable_fields: { fields: [publishDate, title, category], default: { field: publishDate, direction: descending } }
+    view_filters:
+      - { label: '초안 (검토 전)', field: draft, pattern: true }
+      - { label: '기술 동향', field: category, pattern: tech }
+      - { label: '업계 소식', field: category, pattern: industry }
+      - { label: '구축 사례', field: category, pattern: project }
+    fields: *POST_FIELDS
+
+  - name: post_en
+    label: '소식 · 구축 사례 (English)'
+    label_singular: '글 (English)'
+    description: '한국어 글과 같은 파일 이름으로 만들어야 언어 전환이 이어집니다. 글쓴이 = NEXTO.'
+    folder: src/data/post/en
+    create: true
+    slug: { editable: true } # 파일 이름(= 글 주소)을 직접 입력 — 영문 소문자·하이픈
+    extension: md
+    format: frontmatter
+    summary: '{{publishDate | date("YYYY-MM-DD")}} · {{title}}{{draft | ternary(" 〔Draft〕", "")}}'
+    sortable_fields: { fields: [publishDate, title, category], default: { field: publishDate, direction: descending } }
+    view_filters:
+      - { label: 'Draft', field: draft, pattern: true }
+      - { label: 'Tech Trends', field: category, pattern: tech }
+      - { label: 'Industry', field: category, pattern: industry }
+      - { label: 'Projects', field: category, pattern: project }
+    fields: *POST_FIELDS

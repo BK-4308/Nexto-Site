@@ -35,6 +35,7 @@ export const en: UiDict = {
   nav: {
     about: 'About',
     business: 'Business',
+    businessAll: 'All business areas',
     projects: 'Projects',
     news: 'News',
     contact: 'Contact',

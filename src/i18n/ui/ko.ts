@@ -43,6 +43,8 @@ export const ko = {
   nav: {
     about: '회사소개',
     business: '사업 분야',
+    /** 사업 분야 드롭다운 첫 항목(목록 페이지) — '전체 보기' 만으로는 어디로 가는지 모호(2026-12-12 Lighthouse) */
+    businessAll: '사업 분야 전체',
     projects: '구축 사례',
     news: '소식',
     contact: '문의',

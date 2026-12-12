@@ -1,0 +1,80 @@
+# 운영 자동 배포 — nexto.co.kr (2026-12-12 · 사용자 승인 "웹 관리자 + 전용 배포 키 + 예약 게시")
+#
+# 언제 도나:
+#   1) main 에 사이트 내용이 바뀐 커밋이 들어올 때 — 웹 관리자(/admin)에서 글 저장 = GitHub 커밋 → 자동 배포
+#   2) 매일 09:00(KST) — 그날 게시일(publishDate)이 된 글이 있을 때만 배포(scripts/due-posts.mjs)
+#   3) 수동 — GitHub → Actions → "Deploy nexto.co.kr" → Run workflow
+#
+# 배포 자체는 Mac 과 같은 scripts/deploy.sh 를 쓴다(빌드 · 점검 · 백업 · 복사 · 옛 파일 정리 · 확인 · IndexNow).
+# 서버 접속 키는 "배포 전용 · 명령 제한" 키(서버 ~/bin/nexto-deploy --gate 만 실행 가능 — scripts/server/nexto-deploy.sh).
+#
+# 필요한 GitHub 비밀값(Settings → Secrets and variables → Actions):
+#   NEXTO_DEPLOY_KEY        배포 전용 SSH 개인 키(ed25519)
+#   NEXTO_KNOWN_HOSTS       운영 서버 호스트 키 한 줄(가짜 서버 접속 방지)
+#   PUBLIC_WEB3FORMS_KEY · PUBLIC_WEB3FORMS_KEY_SALES · PUBLIC_WEB3FORMS_KEY_INFO   문의 양식 키(로컬 .env 와 같은 값)
+name: Deploy nexto.co.kr
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'astro.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
+  schedule:
+    - cron: '0 0 * * *' # UTC 00:00 = KST 09:00
+  workflow_dispatch:
+
+# 배포는 한 번에 하나씩(관리자에서 연달아 저장해도 순서대로) — 진행 중인 배포는 끊지 않는다
+concurrency:
+  group: deploy-nexto
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # 예약 실행일 때만: 오늘 게시일이 된 글이 없으면 여기서 끝(배포 생략)
+      - name: 오늘 게시할 글 확인
+        id: due
+        if: github.event_name == 'schedule'
+        run: node scripts/due-posts.mjs
+
+      - name: Node 준비
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: 의존성 설치
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
+        run: npm ci
+
+      - name: SSH 키 준비
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
+        env:
+          DEPLOY_KEY: ${{ secrets.NEXTO_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.NEXTO_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/nexto_deploy && chmod 600 ~/.ssh/nexto_deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: 배포
+        if: github.event_name != 'schedule' || steps.due.outputs.due == 'true'
+        env:
+          PUBLIC_WEB3FORMS_KEY: ${{ secrets.PUBLIC_WEB3FORMS_KEY }}
+          PUBLIC_WEB3FORMS_KEY_SALES: ${{ secrets.PUBLIC_WEB3FORMS_KEY_SALES }}
+          PUBLIC_WEB3FORMS_KEY_INFO: ${{ secrets.PUBLIC_WEB3FORMS_KEY_INFO }}
+        run: NEXTO_SSH_KEY="$HOME/.ssh/nexto_deploy" bash scripts/deploy.sh

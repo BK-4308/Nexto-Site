@@ -2,7 +2,7 @@
 publishDate: 2024-12-01T00:00:00Z
 author: NEXTO
 title: 'Bukook Feed Asan Plant Automation'
-excerpt: 'Bukook Feed Asan Plant — dosing line automation · bagging line automation · manual intake automation · bulk loading automation · truck weighing system · ERP integration'
+excerpt: 'Bukook Feed Asan Plant — dosing, bagging, manual intake and bulk loading automation, truck weighing system and ERP integration'
 category: project
 cover: feeder
 tags:

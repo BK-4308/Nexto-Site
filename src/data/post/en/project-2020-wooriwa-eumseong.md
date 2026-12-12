@@ -9,6 +9,9 @@ tags:
   - Projects
   - Feed
   - Factory Automation
+# 검색 결과 제목(60자 이내 · 2026-12-12) — 화면 제목은 title 그대로
+metadata:
+  title: 'Wooriwa Eumseong Feed Plant Automation'
 ---
 
 NEXTO delivered automation for the **Wooriwa (Daehan Flour Mills) Eumseong Plant**.

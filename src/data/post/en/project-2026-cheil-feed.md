@@ -2,7 +2,7 @@
 publishDate: 2026-12-01T00:00:00Z
 author: NEXTO
 title: 'Cheil Feed Daejeon & Haman Plants Automation'
-excerpt: 'Cheil Feed Daejeon & Haman Plants — dosing line automation · bulk loading automation · bagging line automation · truck weighing system · ERP (SAP) integration'
+excerpt: 'Cheil Feed Daejeon & Haman Plants — dosing, bulk loading and bagging line automation, truck weighing system and ERP (SAP) integration'
 category: project
 cover: scada
 tags:

@@ -25,8 +25,9 @@ pnpm-lock.yaml
 # Claude Code local settings (machine-specific)
 .claude/settings.local.json
 
-# CI 워크플로: 현재 PAT에 workflow 스코프 없어 push 불가하여 커밋 보류(파일은 로컬 유지)
-.github/workflows/
+# CI 워크플로: 템플릿의 actions.yaml(lint 검사)은 로컬 보관만 — 커밋 안 함.
+# deploy.yml(운영 자동 배포 · 2026-12-12)은 커밋한다(토큰에 workflow 권한 생김).
+.github/workflows/actions.yaml
 
 # IndexNow 마지막 알림 상태(로컬 · scripts/indexnow.mjs)
 .cache/

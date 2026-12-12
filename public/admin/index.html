@@ -1,0 +1,19 @@
+<!doctype html>
+<!--
+  넥스투 사이트 관리자 — https://nexto.co.kr/admin (2026-12-12 · 사용자 "홈페이지 관리자 툴")
+  - Sveltia CMS(Decap CMS 호환 · Git 기반): 글을 저장하면 GitHub(BK-4308/Nexto-Site main)에 커밋된다.
+    → GitHub Actions(.github/workflows/deploy.yml)가 자동으로 빌드 · 운영 배포(1~3분).
+  - 로그인 = GitHub 개인 토큰(Personal Access Token · 이 리포 Contents 읽기/쓰기). 서버에 로그인 프로그램 없음.
+  - 무엇을 관리하나 = config.yml(같은 폴더). 버전 고정(바꿀 땐 2주 이상 지난 버전으로).
+-->
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>넥스투 사이트 관리자</title>
+  </head>
+  <body>
+    <script src="https://unpkg.com/@sveltia/cms@5.0.3/dist/sveltia-cms.js"></script>
+  </body>
+</html>

@@ -6,12 +6,15 @@
  * 구성: 다크 히어로(PageHero) → 주요 기능 그리드 → 활용 분야 → 다른 사업 분야 → 문의 CTA
  * (산업 자동화는 detail='services' 라 기존 /services 허브를 쓴다.)
  */
+import TechTags from '~/components/nexto/TechTags.astro';
+import FaqSection from '~/components/nexto/FaqSection.astro';
+import { pageFaqs, pageSeo } from '~/data/keywords';
 import Layout from '~/layouts/PageLayout.astro';
 import { Icon } from 'astro-icon/components';
 import PageHero from '~/components/nexto/PageHero.astro';
 import CallToAction from '~/components/widgets/CallToAction.astro';
 import { businessAreas, businessHref, businessPages } from '~/data/business';
-import { breadcrumbLd, offeringLd } from '~/data/seo';
+import { breadcrumbLd, offeringLd, faqLd } from '~/data/seo';
 import { localeStaticPaths, localize, useI18n } from '~/i18n';
 
 /** 정적 경로: 언어 × 상세 템플릿 대상 분야마다 1개(/business/did · /en/business/did …) */
@@ -30,10 +33,14 @@ const { locale, t, link } = useI18n(Astro.url);
 const area = localize(businessPages.find((a) => a.slug === slug)!, locale);
 const page = area.page!;
 
-const metadata = { title: area.title, description: area.summary };
-
-// 구조화 데이터: 이동 경로(홈 › 사업 분야 › 이 분야) + 서비스/제품
+// 경로(언어 없음) — 검색 제목·설명 · 관련 기술 · FAQ 의 키(data/keywords.ts)
 const path = `/business/${area.slug}`;
+/** 검색 제목·설명 · FAQ(2026-12-12 키워드 보강) — 없으면 분야 이름·요약 */
+const seo = pageSeo(path, locale);
+const faqs = pageFaqs(path, locale);
+const metadata = { title: seo?.title ?? area.title, description: seo?.description ?? area.summary };
+
+// 구조화 데이터: 이동 경로(홈 › 사업 분야 › 이 분야) + 서비스/제품 (+ FAQ)
 const structuredData = [
   breadcrumbLd(
     [
@@ -42,7 +49,8 @@ const structuredData = [
     ],
     locale
   ),
-  offeringLd(page.schema.type, area.title, area.summary, link(path), page.schema.extra),
+  offeringLd(page.schema.type, area.title, seo?.description ?? area.summary, link(path), page.schema.extra),
+  ...(faqs.length ? [faqLd(faqs)] : []),
 ];
 
 // 히어로 버튼: 외부 제품 사이트가 있으면 그것을 주 버튼으로, 문의는 보조
@@ -131,6 +139,10 @@ const others = businessAreas
       </div>
     </div>
   </section>
+
+  <!-- 관련 기술 칩 · 자주 묻는 질문(2026-12-12 검색 키워드) -->
+  <TechTags pageKey={path} />
+  <FaqSection pageKey={path} alt />
 
   <CallToAction
     actions={[{ variant: 'primary', text: t.common.contact, href: link('/contact'), icon: 'tabler:mail' }]}

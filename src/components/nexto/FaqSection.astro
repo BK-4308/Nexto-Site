@@ -1,0 +1,62 @@
+---
+/**
+ * 자주 묻는 질문(2026-12-12 · 검색 키워드) — 질문을 누르면 답이 펼쳐진다(<details> · 스크립트 없음 · 검색엔진이 답 글자도 읽음).
+ * 같은 내용의 FAQPage 구조화 정보는 페이지가 seo.ts faqLd(pageFaqs(...)) 로 넣는다(화면 = 구조화 정보 같아야 함).
+ * 질문 목록 = data/keywords.ts PAGE_FAQS(페이지 경로 키).
+ *
+ * @prop pageKey 언어 없는 페이지 경로('/services/mes')
+ * @prop alt     true = 교차 바탕
+ */
+import { Icon } from 'astro-icon/components';
+import SectionHead from '~/components/nexto/SectionHead.astro';
+import { pageFaqs } from '~/data/keywords';
+import { useI18n } from '~/i18n';
+
+export interface Props {
+  pageKey: string;
+  alt?: boolean;
+}
+const { pageKey, alt = false } = Astro.props;
+const { locale, t } = useI18n(Astro.url);
+const faqs = pageFaqs(pageKey, locale);
+---
+
+{
+  faqs.length > 0 && (
+    <section class:list={['fq', { 'fq-alt': alt }]} id="faq">
+      <div class="mx-auto max-w-3xl px-6 lg:px-8 nx-sec-y">
+        <SectionHead tagline={t.keywords.faqTagline} title={t.keywords.faqTitle} />
+        <div class="fq-list">
+          {faqs.map((f) => (
+            <details class="fq-item">
+              <summary class="fq-q">
+                <span>{f.q}</span>
+                <span class="fq-ic" aria-hidden="true"><Icon name="tabler:chevron-down" class="fq-svg" /></span>
+              </summary>
+              <p class="fq-a">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .fq-alt { background: rgb(248 250 252); }
+  :global(.dark) .fq-alt { background: var(--nx-dark-bg-alt); }
+  .fq-list { margin-top: 28px; display: grid; gap: 12px; }
+  .fq-item { border-radius: 14px; border: 1px solid rgb(226 232 240); background: rgb(255 255 255); }
+  :global(.dark) .fq-item { border-color: rgb(51 65 85); background: rgb(15 23 42); }
+  .fq-q {
+    list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 16px 20px; font-weight: 700; font-size: 16px; color: var(--aw-color-text-heading); word-break: keep-all;
+  }
+  .fq-q::-webkit-details-marker { display: none; }
+  .fq-q:hover { color: var(--aw-color-primary); }
+  /* 화살표 — svg 를 감싼 span 을 돌린다(svg 자체를 돌리면 펼칠 때 잘려 보임 — 2026-12-12 캡처에서 발견) */
+  .fq-ic { display: inline-flex; width: 20px; height: 20px; flex: none; color: var(--aw-color-text-muted); transition: transform .2s; }
+  .fq-svg { width: 20px; height: 20px; }
+  .fq-item[open] .fq-ic { transform: rotate(180deg); }
+  .fq-a { padding: 0 20px 18px; color: var(--aw-color-text-muted); line-height: 1.7; word-break: keep-all; }
+</style>

@@ -1,0 +1,101 @@
+---
+/**
+ * 기술 용어집(/glossary · /en/glossary) — 2026-12-12 사용자 "키워드 검색에 잘 노출되게".
+ * 공장자동화·PLC·HMI·SCADA·MES·스마트팩토리·AI·딥러닝·빅데이터·디지털 트윈·원격 접속 등 용어를 분류별로 쉽게 설명한다.
+ *   - 용어마다 앵커(#id) — 각 페이지의 "관련 기술" 칩(TechTags)이 여기로 연결된다.
+ *   - "다른 이름" 줄 = 붙여 쓴/띄어 쓴 표기 · 영문 표기(검색어 다양성).
+ *   - 구조화 정보 = DefinedTermSet(seo.ts glossaryLd) + 이동 경로.
+ * 내용 = data/keywords.ts TECH_TERMS · TERM_CATEGORIES (용어 추가는 그 파일만).
+ */
+import Layout from '~/layouts/PageLayout.astro';
+import PageHero from '~/components/nexto/PageHero.astro';
+import { TECH_TERMS, TERM_CATEGORIES, pageSeo } from '~/data/keywords';
+import { breadcrumbLd, glossaryLd } from '~/data/seo';
+import { localeStaticPaths, localize, useI18n } from '~/i18n';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale, t, link } = useI18n(Astro.url);
+const seo = pageSeo('/glossary', locale)!;
+
+/** 그 언어로 푼 용어(id 유지) */
+const terms = TECH_TERMS.map((term) => ({ ...localize(term, locale), id: term.id }));
+/** 분류별로 묶기(분류 순서 = TERM_CATEGORIES) */
+const groups = localize(TERM_CATEGORIES, locale).map((c) => ({ ...c, terms: terms.filter((x) => x.category === c.id) }));
+
+const metadata = { title: seo.title, description: seo.description };
+const structuredData = [
+  breadcrumbLd([{ name: t.keywords.glossaryNav, path: '/glossary' }], locale),
+  glossaryLd(t.keywords.glossaryNav, link('/glossary'), terms),
+];
+---
+
+<Layout metadata={metadata} structuredData={structuredData}>
+  <PageHero
+    tagline={t.keywords.glossaryTagline}
+    headline={t.keywords.glossaryHeadline}
+    intro={t.keywords.glossaryIntro}
+    actions={[{ text: t.common.contact, href: link('/contact'), icon: 'tabler:mail' }]}
+  />
+
+  <section class="mx-auto max-w-5xl px-6 lg:px-8 nx-sec-y">
+    <!-- 분류 바로가기 -->
+    <nav class="gl-jump" aria-label={t.keywords.glossaryNav}>
+      {groups.map((g) => <a href={`#cat-${g.id}`} class="gl-jump-a">{g.title}</a>)}
+    </nav>
+
+    {
+      groups.map((g) => (
+        <div class="gl-group" id={`cat-${g.id}`}>
+          <h2 class="gl-h2">{g.title}</h2>
+          <dl class="gl-grid">
+            {g.terms.map((term) => (
+              <div class="gl-card" id={term.id}>
+                <dt class="gl-term">{term.term}</dt>
+                <dd class="gl-def">{term.definition}</dd>
+                <dd class="gl-aka">
+                  <span class="gl-aka-l">{t.keywords.aka}</span> {term.aliases.join(' · ')}
+                </dd>
+                {term.link && (
+                  <dd class="gl-link">
+                    <a href={link(term.link)}>
+                      {t.keywords.related} →
+                    </a>
+                  </dd>
+                )}
+              </div>
+            ))}
+          </dl>
+        </div>
+      ))
+    }
+  </section>
+</Layout>
+
+<style>
+  .gl-jump { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .gl-jump-a {
+    padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; word-break: keep-all;
+    border: 1px solid rgb(203 213 225); color: var(--aw-color-text-heading);
+  }
+  .gl-jump-a:hover { border-color: var(--aw-color-primary); color: var(--aw-color-primary); }
+  :global(.dark) .gl-jump-a { border-color: rgb(51 65 85); }
+  .gl-group { margin-top: 56px; scroll-margin-top: 90px; }
+  .gl-h2 { font-family: var(--aw-font-heading); font-size: 24px; font-weight: 800; color: var(--aw-color-text-heading); word-break: keep-all; }
+  .gl-grid { margin-top: 20px; display: grid; gap: 14px; }
+  @media (min-width: 768px) { .gl-grid { grid-template-columns: 1fr 1fr; } }
+  .gl-card {
+    scroll-margin-top: 90px; padding: 20px 22px; border-radius: 14px;
+    border: 1px solid rgb(226 232 240); background: rgb(255 255 255);
+  }
+  .gl-card:target { border-color: var(--aw-color-primary); box-shadow: 0 0 0 3px rgb(28 117 188 / .15); }
+  :global(.dark) .gl-card { border-color: rgb(51 65 85); background: rgb(15 23 42); }
+  .gl-term { font-size: 17px; font-weight: 800; color: var(--aw-color-text-heading); word-break: keep-all; }
+  .gl-def { margin-top: 8px; line-height: 1.7; color: var(--aw-color-text-default); word-break: keep-all; }
+  .gl-aka { margin-top: 10px; font-size: 13px; color: var(--aw-color-text-muted); word-break: keep-all; }
+  .gl-aka-l { font-weight: 700; margin-right: 4px; }
+  .gl-link { margin-top: 10px; font-size: 14px; font-weight: 700; }
+  .gl-link a { color: var(--aw-color-primary); }
+  .gl-link a:hover { text-decoration: underline; }
+  :global(.dark) .gl-link a { color: rgb(125 211 252); }
+</style>

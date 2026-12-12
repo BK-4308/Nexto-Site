@@ -31,6 +31,8 @@ export default defineConfig({
     // 사이트맵에 언어별 대응 주소(hreflang) — 언어 목록은 src/i18n/config.ts 한 곳(2026-12-11 영어판)
     //  주소 첫 마디가 언어 접두어(en …)면 그 언어, 아니면 기본 언어로 묶인다.
     sitemap({
+      // 검색 제외(noindex) 페이지는 사이트맵에서도 뺀다(2026-12-12 — 소식 목록 2쪽부터 = noindex · 신호 어긋남 방지)
+      filter: (page) => !/\/blog\/\d+\/?$/.test(page),
       i18n: {
         defaultLocale: DEFAULT_LOCALE,
         locales: Object.fromEntries(LOCALES.map((l) => [l.prefix || l.code, l.htmlLang])),

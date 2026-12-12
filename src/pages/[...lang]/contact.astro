@@ -6,6 +6,7 @@ import Button from '~/components/ui/Button.astro';
 import { Icon } from 'astro-icon/components';
 import { SITE } from 'astrowind:config';
 import { CONTACT_EMAILS, companyText, telText } from '~/data/company';
+import { pageSeo } from '~/data/keywords';
 import { businessAreas } from '~/data/business';
 import { services } from '~/data/services';
 import { localeStaticPaths, localize, useI18n } from '~/i18n';
@@ -42,6 +43,8 @@ const inquiryTypes: { label: string; route: InquiryRoute }[] = [
 
 const metadata = {
   title: t.contact.title,
+  // 검색 설명(2026-12-12 — 이전엔 사이트 기본 설명과 같아 중복) — data/keywords.ts '/contact'
+  description: pageSeo('/contact', locale)?.description,
 };
 
 /**

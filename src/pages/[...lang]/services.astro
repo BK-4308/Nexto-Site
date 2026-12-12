@@ -12,10 +12,13 @@ import IndustryCards from '~/components/nexto/IndustryCards.astro';
 import SolutionCards from '~/components/nexto/SolutionCards.astro';
 import PageHero from '~/components/nexto/PageHero.astro';
 import FactoryHoloArt from '~/components/nexto/FactoryHoloArt.astro';
+import TechTags from '~/components/nexto/TechTags.astro';
+import FaqSection from '~/components/nexto/FaqSection.astro';
+import { pageFaqs, pageSeo } from '~/data/keywords';
 import Layout from '~/layouts/PageLayout.astro';
 import { businessAreas } from '~/data/business';
 import { automationSteps, automationStrengths } from '~/data/automation';
-import { breadcrumbLd, offeringLd } from '~/data/seo';
+import { breadcrumbLd, offeringLd, faqLd } from '~/data/seo';
 import { localeStaticPaths, localize, useI18n } from '~/i18n';
 
 /** 언어마다 한 벌(/services · /en/services) */
@@ -26,9 +29,13 @@ const { locale, t, link } = useI18n(Astro.url);
 // 이 페이지가 맡는 사업 분야(이름·요약은 business.ts 한 곳에서)
 const area = localize(businessAreas, locale).find((a) => a.detail === 'services')!;
 
+/** 검색 제목·설명 · FAQ(2026-12-12 키워드 보강 — data/keywords.ts '/services') — 없으면 분야 이름·요약 */
+const seo = pageSeo('/services', locale);
+const faqs = pageFaqs('/services', locale);
+
 const metadata = {
-  title: area.title,
-  description: area.summary,
+  title: seo?.title ?? area.title,
+  description: seo?.description ?? area.summary,
 };
 
 const structuredData = [
@@ -39,7 +46,8 @@ const structuredData = [
     ],
     locale
   ),
-  offeringLd('Service', area.title, area.summary, link('/services'), { serviceType: t.automationHub.serviceType }),
+  offeringLd('Service', area.title, seo?.description ?? area.summary, link('/services'), { serviceType: t.automationHub.serviceType }),
+  ...(faqs.length ? [faqLd(faqs)] : []),
 ];
 
 
@@ -81,6 +89,10 @@ const structuredData = [
 
   <!-- 강점 — 12-10 제어반 사진 → 원격 유지보수 장면(제어반 · 암호화 연결 · 원격 노트북) -->
   <WhyNexto id="why" title={t.automationHub.whyTitle} subtitle={t.automationHub.whySubtitle} items={localize(automationStrengths, locale)} />
+
+  <!-- 관련 기술 칩 · 자주 묻는 질문(2026-12-12 검색 키워드) -->
+  <TechTags pageKey="/services" />
+  <FaqSection pageKey="/services" alt />
 
   <CallToAction
     actions={[{ variant: 'primary', text: t.common.contact, href: link('/contact'), icon: 'tabler:mail' }]}

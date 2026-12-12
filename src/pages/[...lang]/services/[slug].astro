@@ -24,9 +24,12 @@ import ServiceApproach from '~/components/nexto/service/ServiceApproach.astro';
 import ServiceScope from '~/components/nexto/service/ServiceScope.astro';
 import ServiceOutcomes from '~/components/nexto/service/ServiceOutcomes.astro';
 import ServiceNext from '~/components/nexto/service/ServiceNext.astro';
+import TechTags from '~/components/nexto/TechTags.astro';
+import FaqSection from '~/components/nexto/FaqSection.astro';
+import { pageFaqs, pageSeo } from '~/data/keywords';
 import { services } from '~/data/services';
 import { businessAreas } from '~/data/business';
-import { breadcrumbLd, offeringLd } from '~/data/seo';
+import { breadcrumbLd, faqLd, offeringLd } from '~/data/seo';
 import { localeStaticPaths, localize, useI18n } from '~/i18n';
 
 /** 정적 경로 생성: 언어 × services 데이터의 slug마다 페이지 1개(/services/mes · /en/services/mes …) */
@@ -50,13 +53,18 @@ const service = localize(services.find((s) => s.slug === slug)!, locale);
 /** 허브 이름("산업 자동화") — business.ts 의 산업 자동화 분야 이름(한 곳에서) */
 const hubName = localize(businessAreas.find((a) => a.detail === 'services')!.title, locale);
 
+// 경로(언어 없음) — 검색 제목·설명 · 관련 기술 · FAQ 의 키(data/keywords.ts)
+const path = `/services/${service.slug}`;
+/** 검색 제목·설명(2026-12-12 키워드 보강) — 없으면 기본(솔루션 이름 — 허브 · 요약) */
+const seo = pageSeo(path, locale);
+const faqs = pageFaqs(path, locale);
+
 const metadata = {
-  title: t.solution.pageTitle(service.title, hubName),
-  description: service.summary,
+  title: seo?.title ?? t.solution.pageTitle(service.title, hubName),
+  description: seo?.description ?? service.summary,
 };
 
-// 구조화 데이터: 홈 › 사업 분야 › 산업 자동화 › 이 솔루션 + Service
-const path = `/services/${service.slug}`;
+// 구조화 데이터: 홈 › 사업 분야 › 산업 자동화 › 이 솔루션 + Service (+ FAQ)
 const structuredData = [
   breadcrumbLd(
     [
@@ -66,7 +74,8 @@ const structuredData = [
     ],
     locale
   ),
-  offeringLd('Service', service.title, service.summary, link(path)),
+  offeringLd('Service', service.title, seo?.description ?? service.summary, link(path)),
+  ...(faqs.length ? [faqLd(faqs)] : []),
 ];
 
 /** 히어로 라벨 — "SOLUTION 02 · MANUFACTURING EXECUTION" */
@@ -103,5 +112,8 @@ const tagline = `Solution ${String(index + 1).padStart(2, '0')} · ${service.en}
   <ServiceApproach steps={service.approach} tone={service.tone} />
   <ServiceScope items={service.scope} tone={service.tone} />
   <ServiceOutcomes items={service.effects} tone={service.tone} />
+  <!-- 관련 기술 칩 · 자주 묻는 질문(2026-12-12 검색 키워드 — data/keywords.ts) -->
+  <TechTags pageKey={path} />
+  <FaqSection pageKey={path} alt />
   <ServiceNext currentSlug={service.slug} />
 </Layout>

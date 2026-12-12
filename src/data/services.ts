@@ -77,7 +77,7 @@ export const services: ServiceDetail[] = [
     slug: 'industrial-automation',
     title: { ko: '산업 자동화', en: 'Industrial Automation' },
     icon: 'tabler:cpu',
-    summary: { ko: 'PLC·모션 제어 기반 설비 자동화와 검사 자동화로 생산성과 품질을 높입니다.', en: 'Raise productivity and quality with PLC- and motion-control-based equipment automation and automated inspection.' },
+    summary: { ko: 'PLC·HMI·SCADA 실시간 제어로 공장자동화(FA)를 구현하고, 무인 생산까지 생산성과 품질을 높입니다.', en: 'Factory automation (FA) with real-time PLC, HMI and SCADA control — raising productivity and quality, up to unmanned production.' },
     intro: { ko: '반복·위험 공정을 자동화 라인으로 전환해 생산성과 안전성을 동시에 끌어올립니다.', en: 'Convert repetitive and hazardous processes into automated lines to improve productivity and safety at the same time.' },
     problem:
       { ko: '수작업에 의존하는 공정은 생산 편차와 병목, 안전 리스크가 크고, 숙련 인력 확보도 갈수록 어려워집니다. 특히 분쇄·배합·계량·포장·출하처럼 반복성이 높은 공정일수록 자동화 효과가 큽니다.', en: 'Processes that rely on manual work suffer from output variation, bottlenecks and safety risks, and skilled operators are increasingly hard to find. The more repetitive the process—grinding, mixing, weighing, bagging, shipping—the greater the payoff from automation.' },
@@ -115,7 +115,7 @@ export const services: ServiceDetail[] = [
     slug: 'mes',
     title: { ko: 'MES (생산 실행 시스템)', en: 'MES (Manufacturing Execution System)' },
     icon: 'tabler:layout-dashboard',
-    summary: { ko: '현장 데이터를 실시간 수집·관리해 생산 흐름을 한눈에 보이게 만듭니다.', en: 'Collect and manage shop-floor data in real time to make the production flow visible at a glance.' },
+    summary: { ko: '설비·센서 데이터를 실시간 수집·모니터링해 생산 흐름을 한눈에 보이게 만듭니다.', en: 'Collect and monitor equipment and sensor data in real time to make the production flow visible at a glance.' },
     intro: { ko: '흩어진 생산·출하 데이터를 하나로 연결해, 보이지 않던 현장을 실시간으로 가시화합니다.', en: 'Connect scattered production and shipping data in one place and see the shop floor in real time.' },
     problem:
       { ko: '생산 실적·설비·품질 데이터가 수기나 엑셀로 분산되면 실시간 파악이 어렵고, 문제는 발생한 뒤에야 대응하게 됩니다. 출하·재고 정보가 생산과 따로 놀면 관리 비용도 커집니다.', en: 'When production, equipment and quality data are scattered across handwritten logs and spreadsheets, real-time insight is hard and problems are handled only after they occur. When shipping and inventory data are disconnected from production, management costs rise too.' },
@@ -161,7 +161,7 @@ export const services: ServiceDetail[] = [
       { title: { ko: '1단계 진단', en: 'Phase 1: Assessment' }, description: { ko: '현재 자동화·데이터 수준을 진단하고 우선순위를 정합니다.', en: 'We assess current automation and data maturity and set priorities.' } },
       { title: { ko: '2단계 자동화', en: 'Phase 2: Automation' }, description: { ko: '효과가 큰 핵심 공정부터 자동화를 적용합니다.', en: 'We automate the core processes with the greatest impact first.' } },
       { title: { ko: '3단계 데이터', en: 'Phase 3: Data' }, description: { ko: '설비·공정 데이터를 수집·시각화합니다.', en: 'We collect and visualize equipment and process data.' } },
-      { title: { ko: '4단계 지능화', en: 'Phase 4: Intelligence' }, description: { ko: 'AI로 공정을 고도화합니다.', en: 'We advance processes with AI.' } },
+      { title: { ko: '4단계 지능화', en: 'Phase 4: Intelligence' }, description: { ko: 'AI·디지털 트윈으로 공정을 고도화합니다.', en: 'We advance processes with AI and digital twins.' } },
     ],
     scope: [
       { title: { ko: '설비 IoT 데이터 수집', en: 'Equipment IoT data collection' }, icon: 'tabler:access-point' },
@@ -190,13 +190,13 @@ export const services: ServiceDetail[] = [
     slug: 'ai',
     title: { ko: 'AI 솔루션', en: 'AI Solutions' },
     icon: 'tabler:sparkles',
-    summary: { ko: 'AI로 이상을 미리 감지하고 품질을 예측해 스스로 판단하는 공장으로.', en: 'Detect anomalies early and predict quality with AI—toward a factory that makes its own decisions.' },
-    intro: { ko: '자동화에 AI를 더해, 이상을 미리 감지하고 품질을 예측하는 지능형 공장을 지향합니다.', en: 'We add AI to automation, aiming for an intelligent factory that detects anomalies early and predicts quality.' },
+    summary: { ko: '빅데이터와 딥러닝으로 이상을 미리 감지하고 품질을 예측해 스스로 판단하는 공장으로.', en: 'Detect anomalies early and predict quality with big data and deep learning—toward a factory that makes its own decisions.' },
+    intro: { ko: '자동화에 머신러닝·딥러닝 AI를 더해, 이상을 미리 감지하고 품질을 예측하며 최적 생산 조건을 찾는 지능형 공장을 만듭니다.', en: 'We add machine learning and deep learning to automation to build intelligent factories that detect anomalies early, predict quality and find optimal production conditions.' },
     problem:
       { ko: '설비 고장과 품질 이탈은 사후 대응 시 손실이 크고, 숙련자의 경험에만 기대기 어렵습니다. 축적된 데이터를 활용하면 문제를 사전에 예측할 수 있습니다.', en: 'Equipment failures and quality deviations are costly when handled after the fact, and you cannot rely on experienced operators alone. Accumulated data makes it possible to predict problems before they occur.' },
     approach: [
-      { title: { ko: '데이터 수집', en: 'Data Collection' }, description: { ko: '설비·공정 데이터를 수집·정제합니다.', en: 'We collect and cleanse equipment and process data.' } },
-      { title: { ko: 'AI 모델링', en: 'AI Modeling' }, description: { ko: '이상 감지·예지보전·품질 예측 모델을 만듭니다.', en: 'We build models for anomaly detection, predictive maintenance and quality prediction.' } },
+      { title: { ko: '데이터 수집', en: 'Data Collection' }, description: { ko: '설비·공정 빅데이터(시계열)를 수집·정제합니다.', en: 'We collect and cleanse equipment and process big data (time series).' } },
+      { title: { ko: 'AI 모델링', en: 'AI Modeling' }, description: { ko: '머신러닝·딥러닝으로 이상 감지·예지보전·품질 예측 모델을 만듭니다.', en: 'We build machine learning and deep learning models for anomaly detection, predictive maintenance and quality prediction.' } },
       { title: { ko: '현장 적용', en: 'On-site Deployment' }, description: { ko: '모델을 현장에 적용하고 피드백으로 개선합니다.', en: 'We deploy models on site and refine them based on feedback.' } },
     ],
     scope: [

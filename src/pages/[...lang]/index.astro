@@ -1,4 +1,5 @@
 ---
+import { pageSeo } from '~/data/keywords';
 import Layout from '~/layouts/PageLayout.astro';
 
 import HeroSlider from '~/components/nexto/HeroSlider.astro';
@@ -13,11 +14,12 @@ import { localeStaticPaths, useI18n } from '~/i18n';
 /** 언어마다 한 벌(/ · /en) — src/i18n/config.ts LOCALES */
 export const getStaticPaths = localeStaticPaths;
 
-const { t, link } = useI18n(Astro.url);
+const { locale, t, link } = useI18n(Astro.url);
 
 const metadata = {
   title: t.meta.defaultTitle,
-  description: t.meta.description,
+  // 검색 설명(2026-12-12 키워드 보강 — data/keywords.ts '/')
+  description: pageSeo('/', locale)?.description ?? t.meta.description,
   ignoreTitleTemplate: true,
 };
 ---

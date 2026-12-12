@@ -10,7 +10,7 @@ export const en: UiDict = {
     titleTemplate: '%s — NEXTO',
     defaultTitle: 'NEXTO Co., Ltd. — WE ARE ALWAYS NEXT TO YOU',
     description:
-      'NEXTO Co., Ltd. builds software and systems for industrial automation (process control · MES), digital signage (DID) and RemoteSupport remote support.',
+      'NEXTO Co., Ltd. builds software and systems for industrial and factory automation (PLC, HMI, SCADA), MES and smart factories, AI and big data, RemoteSupport remote access and digital signage (DID).',
   },
 
   common: {
@@ -43,6 +43,21 @@ export const en: UiDict = {
     ceo: 'CEO',
     bizNo: 'Business Registration No.',
     mailOrderNo: 'Mail-order Business Reg. No.',
+  },
+
+  keywords: {
+    techTagline: 'Technologies',
+    techTitle: 'Related Technologies',
+    techSubtitle: 'Select a term to see a plain-language explanation in our glossary.',
+    faqTagline: 'FAQ',
+    faqTitle: 'Frequently Asked Questions',
+    glossaryNav: 'Glossary',
+    glossaryTagline: 'Glossary',
+    glossaryHeadline: 'From factory automation to AI —\na technology glossary',
+    glossaryIntro:
+      'Factory and industrial automation, PLC, HMI and SCADA, MES and smart factory, AI, deep learning, big data, digital twin and remote access — common industry terms explained in plain language.',
+    aka: 'Also known as',
+    related: 'Related service',
   },
 
   blog: {

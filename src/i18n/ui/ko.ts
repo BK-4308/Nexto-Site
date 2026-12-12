@@ -14,7 +14,7 @@ export const ko = {
     titleTemplate: '%s — 넥스투',
     defaultTitle: '주식회사 넥스투 — WE ARE ALWAYS NEXT TO YOU',
     description:
-      '주식회사 넥스투(NEXTO Co., Ltd.) — 산업 자동화(공정 제어·MES), 디지털 사이니지(DID), 원격 지원 RemoteSupport 를 만드는 소프트웨어·시스템 기업입니다.',
+      '주식회사 넥스투(NEXTO Co., Ltd.) — 산업자동화·공장자동화(PLC·HMI·SCADA), MES·스마트팩토리, AI·빅데이터, 원격 접속 RemoteSupport, 디지털 사이니지(DID)를 만드는 소프트웨어·시스템 기업입니다.',
   },
 
   /** 여러 곳에서 쓰는 짧은 문구 */
@@ -55,6 +55,22 @@ export const ko = {
   },
 
   /** 소식(블로그) */
+  /** 검색 키워드 구역 — 관련 기술 칩 · FAQ · 용어집(2026-12-12 · 데이터 = data/keywords.ts) */
+  keywords: {
+    techTagline: 'Technologies',
+    techTitle: '관련 기술',
+    techSubtitle: '용어를 누르면 기술 용어집에서 쉬운 설명을 볼 수 있습니다.',
+    faqTagline: 'FAQ',
+    faqTitle: '자주 묻는 질문',
+    glossaryNav: '기술 용어집',
+    glossaryTagline: 'Glossary',
+    glossaryHeadline: '공장자동화부터 AI까지,\n기술 용어집',
+    glossaryIntro:
+      '공장자동화(FA)·산업자동화, PLC·HMI·SCADA, MES·스마트팩토리, AI·딥러닝·빅데이터·디지털 트윈, 원격 접속까지 — 현장에서 자주 쓰는 기술 용어를 쉽게 풀어 썼습니다.',
+    aka: '다른 이름',
+    related: '관련 서비스',
+  },
+
   blog: {
     title: '소식',
     subtitle: '넥스투의 새 소식과 공지, 현장 이야기를 전합니다.',

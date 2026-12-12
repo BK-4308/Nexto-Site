@@ -85,12 +85,12 @@ export const businessAreas: BusinessArea[] = [
     // 사진 대신 아이콘 그림(다른 분야와 통일 — 2026-12-09 사용자) · 청록 = 산업·공정 느낌
     tone: ['#0b4f5c', '#14919b'],
     summary: {
-      ko: '사료공장·하수처리장·소각장·일반 공장의 공정 제어와 생산 관리(MES)를 설계·구축하고 운영까지 함께합니다.',
-      en: 'We design, build and operate process control and manufacturing execution systems (MES) for feed mills, sewage treatment plants, incineration plants and general factories.',
+      ko: '사료공장·하수처리장·소각장·일반 공장의 공장자동화(PLC·HMI·SCADA)와 생산 관리(MES)를 설계·구축하고 운영까지 함께합니다.',
+      en: 'We design, build and operate factory automation (PLC, HMI, SCADA) and manufacturing execution systems (MES) for feed mills, sewage treatment plants, incineration plants and general factories.',
     },
     keywords: {
-      ko: ['공정 제어', 'MES', '스마트 팩토리', 'AI'],
-      en: ['Process Control', 'MES', 'Smart Factory', 'AI'],
+      ko: ['공장자동화(FA)', 'PLC·HMI·SCADA', 'MES', 'AI·디지털 트윈'],
+      en: ['Factory Automation', 'PLC · HMI · SCADA', 'MES', 'AI · Digital Twin'],
     },
     status: 'live',
     detail: 'services',
@@ -215,8 +215,8 @@ export const businessAreas: BusinessArea[] = [
     icon: 'tabler:device-desktop-share',
     tone: ['#0d2a4a', '#1c75bc'],
     summary: {
-      ko: 'PC·서버·안드로이드 기기에 안전하게 원격 접속해 지원·관리합니다. 무인 상주와 폐쇄망 환경까지 지원합니다.',
-      en: 'Securely connect to PCs, servers and Android devices to support and manage them remotely — including unattended access and closed networks.',
+      ko: 'PC·서버·안드로이드 기기에 안전하게 원격 접속해 원격 제어·모니터링합니다. 무인 상주와 폐쇄망 환경까지 지원합니다.',
+      en: 'Securely connect to PCs, servers and Android devices for remote control and monitoring — including unattended access and closed networks.',
     },
     keywords: {
       ko: ['원격 제어', '무인 접속', '파일 전송', '폐쇄망'],

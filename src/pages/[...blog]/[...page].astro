@@ -9,6 +9,7 @@ import Pagination from '~/components/blog/Pagination.astro';
 
 import { blogListRobots, getStaticPathsBlogList } from '~/utils/blog';
 import { useI18n } from '~/i18n';
+import { pageSeo } from '~/data/keywords';
 
 export const prerender = true;
 
@@ -21,13 +22,15 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { page } = Astro.props as Props;
 const currentPage = page.currentPage ?? 1;
 // 언어 = 주소(/blog · /en/blog) — 목록 글도 getStaticPathsBlogList 가 언어별로 나눠 준다
-const { t } = useI18n(Astro.url);
+const { locale, t } = useI18n(Astro.url);
 
 // const allCategories = await findCategories();
 // const allTags = await findTags();
 
 const metadata = {
   title: `${t.blog.title}${currentPage > 1 ? t.blog.pageSuffix(currentPage) : ''}`,
+  // 검색 설명(2026-12-12 — 이전엔 사이트 기본 설명과 같아 중복) — data/keywords.ts '/blog'
+  description: pageSeo('/blog', locale)?.description,
   robots: {
     index: blogListRobots?.index && currentPage === 1,
     follow: blogListRobots?.follow,

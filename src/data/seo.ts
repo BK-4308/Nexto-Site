@@ -9,6 +9,7 @@
  *   분야 상세 = Service(또는 SoftwareApplication). schema.org 어휘.
  */
 import { COMPANY } from './company';
+import { knowsAbout } from './keywords';
 import { DEFAULT_LOCALE, localeConfig, localizePath, useUi, type Locale } from '~/i18n';
 
 /** 사이트 대표 주소(끝 / 없음) — config.yaml site.site 와 맞출 것 */
@@ -54,6 +55,47 @@ export function organizationLd(): JsonLd {
     },
     // 같은 회사가 운영하는 제품 사이트(검색엔진이 관계를 이해하도록)
     sameAs: ['https://rsp365.com'],
+    // 회사가 실제로 하는 기술 분야(2026-12-12 · keywords.ts 의 capability 용어 — 한·영)
+    knowsAbout: knowsAbout(),
+  };
+}
+
+/**
+ * 자주 묻는 질문(FAQPage) — 화면에 보이는 FAQ 와 같은 내용이어야 한다(구글 지침).
+ * @param faqs 그 언어로 푼 [{q, a}]
+ */
+export function faqLd(faqs: { q: string; a: string }[]): JsonLd {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  };
+}
+
+/**
+ * 용어집(DefinedTermSet) — /glossary 페이지용.
+ * @param name  용어집 이름 · @param path 그 언어 주소 · @param terms 그 언어로 푼 용어
+ */
+export function glossaryLd(name: string, path: string, terms: { id: string; term: string; definition: string; aliases: string[] }[]): JsonLd {
+  const url = absUrl(path);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'DefinedTermSet',
+    '@id': `${url}#terms`,
+    name,
+    url,
+    hasDefinedTerm: terms.map((t) => ({
+      '@type': 'DefinedTerm',
+      '@id': `${url}#${t.id}`,
+      name: t.term,
+      alternateName: t.aliases,
+      description: t.definition,
+      inDefinedTermSet: `${url}#terms`,
+    })),
   };
 }
 

@@ -1,0 +1,58 @@
+---
+/**
+ * 관련 기술 칩(2026-12-12 · 검색 키워드) — 페이지와 관련된 기술 용어를 칩으로 보여 주고, 누르면 용어집(/glossary#id)으로 간다.
+ * 키워드를 "읽히는 화면 글자"로 넣는 곳(숨긴 글자 아님) + 용어집으로 가는 내부 링크.
+ * 용어 목록 = data/keywords.ts PAGE_TERMS(페이지 경로 키) — 칩 추가·순서 변경은 그 파일만.
+ *
+ * @prop pageKey 언어 없는 페이지 경로('/services/mes')
+ * @prop alt     true = 교차 바탕(앞 구역과 구분)
+ */
+import SectionHead from '~/components/nexto/SectionHead.astro';
+import { pageTerms } from '~/data/keywords';
+import { useI18n } from '~/i18n';
+
+export interface Props {
+  pageKey: string;
+  alt?: boolean;
+}
+const { pageKey, alt = false } = Astro.props;
+const { locale, t, link } = useI18n(Astro.url);
+const terms = pageTerms(pageKey, locale);
+---
+
+{
+  terms.length > 0 && (
+    <section class:list={['tt', { 'tt-alt': alt }]} aria-labelledby={`tt-${pageKey.replace(/\W/g, '')}`}>
+      <div class="mx-auto max-w-5xl px-6 lg:px-8 nx-sec-y">
+        <div id={`tt-${pageKey.replace(/\W/g, '')}`}>
+          <SectionHead tagline={t.keywords.techTagline} title={t.keywords.techTitle} subtitle={t.keywords.techSubtitle} />
+        </div>
+        <ul class="tt-list">
+          {terms.map((term) => (
+            <li>
+              <a class="tt-chip" href={link(`/glossary#${term.id}`)} title={term.definition}>
+                {term.term}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .tt-alt { background: rgb(248 250 252); }
+  :global(.dark) .tt-alt { background: var(--nx-dark-bg-alt); }
+  .tt-list { margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .tt-chip {
+    display: inline-flex; align-items: center; padding: 8px 16px; border-radius: 999px;
+    font-size: 15px; font-weight: 600; word-break: keep-all;
+    color: var(--aw-color-text-heading);
+    background: rgb(255 255 255); border: 1px solid rgb(203 213 225);
+    transition: border-color .15s, color .15s, background .15s;
+  }
+  .tt-chip:hover, .tt-chip:focus-visible { border-color: var(--aw-color-primary); color: var(--aw-color-primary); }
+  :global(.dark) .tt-chip { background: rgb(15 23 42); border-color: rgb(51 65 85); }
+  :global(.dark) .tt-chip:hover, :global(.dark) .tt-chip:focus-visible { border-color: rgb(125 211 252); color: rgb(125 211 252); }
+</style>

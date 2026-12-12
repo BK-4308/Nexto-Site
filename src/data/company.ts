@@ -34,9 +34,28 @@ export const COMPANY = {
   tel: '010-7114-4308',
   /** 담당 휴대전화 — 2026-12-11 부터 대표 전화(tel)와 같은 번호라 따로 표시하지 않음 */
   mobile: '010-7114-4308',
-  /** 대표 이메일(문의 폼 수신 주소와 같음) */
-  email: 'admin@nexto.co.kr',
+  /**
+   * 대표 이메일 — 푸터 · 회사소개 · 오시는 길 · 검색엔진 정보(seo.ts)가 이 값 하나를 쓴다.
+   * 2026-12-12 사용자: admin@ → contact@ 로 변경.
+   * rsp365.com 하단 사업자 정보(RemoteViewer/apps/web-viewer/src/legal/businessInfo.ts email)와 같은 값.
+   * ※ 문의 양식(Web3Forms) 수신 주소는 별개 — Web3Forms 계정(키)에 묶여 있어 코드로 바뀌지 않는다(설계 06 참고).
+   */
+  email: 'contact@nexto.co.kr',
+  /** 영업문의 이메일(2026-12-12 사용자) — 문의 페이지 연락처 카드에 표시 */
+  salesEmail: 'sales@nexto.co.kr',
+  /** 일반문의 이메일(2026-12-12 사용자) — 문의 페이지 연락처 카드에 표시 */
+  infoEmail: 'info@nexto.co.kr',
 } as const;
+
+/**
+ * 문의 페이지 "이메일" 카드에 나열할 메일 목록(위에서부터 순서대로).
+ * 메일 종류를 늘리거나 순서를 바꿀 때는 이 배열만 고친다(주소 값은 위 COMPANY 에서).
+ */
+export const CONTACT_EMAILS: { label: Localized; email: string }[] = [
+  { label: { ko: '대표', en: 'Main' }, email: COMPANY.email },
+  { label: { ko: '영업문의', en: 'Sales' }, email: COMPANY.salesEmail },
+  { label: { ko: '일반문의', en: 'General' }, email: COMPANY.infoEmail },
+];
 
 /**
  * "Tel. 010-…" 문구 — 회사소개 개요 · 문의 페이지가 쓴다.

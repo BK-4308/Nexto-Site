@@ -73,6 +73,10 @@ grep -q 'name="access_key"[^>]*value="[0-9a-f-]\{20,\}' "$DIST/contact/index.htm
   || grep -q 'value="[0-9a-f-]\{20,\}"[^>]*name="access_key"' "$DIST/contact/index.html" \
   || die "문의 양식에 access_key 가 안 들어감(.env 확인)"
 echo "문의 양식 키 = 들어감"
+# 받는 곳별 키(2026-12-12) — 없으면 기존 키(admin@)로 받는다(배포는 진행 · 알림만)
+for k in PUBLIC_WEB3FORMS_KEY_SALES PUBLIC_WEB3FORMS_KEY_INFO; do
+  grep -q "^$k=.." .env 2>/dev/null && echo "  $k = 있음" || echo "  ⚠️  $k 없음 → 그 유형 문의는 기존 키(PUBLIC_WEB3FORMS_KEY)로 받음"
+done
 
 # 올릴 파일 목록(manifest) — 상대 경로, EXCLUDES 빼고
 TAR_EX=(); for e in "${EXCLUDES[@]}"; do TAR_EX+=(--exclude="$e"); done

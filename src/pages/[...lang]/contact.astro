@@ -5,7 +5,7 @@ import Features2 from '~/components/widgets/Features2.astro';
 import Button from '~/components/ui/Button.astro';
 import { Icon } from 'astro-icon/components';
 import { SITE } from 'astrowind:config';
-import { COMPANY, companyText, telText } from '~/data/company';
+import { CONTACT_EMAILS, companyText, telText } from '~/data/company';
 import { businessAreas } from '~/data/business';
 import { services } from '~/data/services';
 import { localeStaticPaths, localize, useI18n } from '~/i18n';
@@ -15,25 +15,51 @@ export const getStaticPaths = localeStaticPaths;
 
 const { locale, t, link } = useI18n(Astro.url);
 
-// 문의 유형 = 운영 중 사업 분야 + 산업 자동화 하위 솔루션 + 기타(데이터에서 자동 생성 — 분야 추가 시 이 파일 수정 불필요)
-const inquiryTypes = [
-  ...localize(businessAreas, locale).filter((a) => a.status === 'live').map((a) => a.title),
-  ...localize(services, locale).filter((s) => s.slug !== 'industrial-automation').map((s) => t.contact.typeAutomation(s.title)),
-  t.contact.typeOther,
+/**
+ * 문의 받는 곳(2026-12-12 사용자 "문의 유형별로 나누기") — Web3Forms 무료 = 키 하나에 받는 주소 하나 → 받는 곳마다 키 하나.
+ *   sales = 영업문의(sales@nexto.co.kr) · info = 일반문의(info@nexto.co.kr) — 주소 표기는 company.ts, 실제 수신은 키가 정한다.
+ * 키는 빌드 환경변수(로컬 .env · 커밋 금지). 받는 곳 키가 아직 없으면 기존 키(PUBLIC_WEB3FORMS_KEY = admin@)로 받는다
+ * → 새 키를 넣기 전에 배포해도 문의가 끊기지 않는다.
+ */
+type InquiryRoute = 'sales' | 'info';
+const FALLBACK_KEY = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
+const WEB3FORMS_KEYS: Record<InquiryRoute, string> = {
+  sales: import.meta.env.PUBLIC_WEB3FORMS_KEY_SALES || FALLBACK_KEY,
+  info: import.meta.env.PUBLIC_WEB3FORMS_KEY_INFO || FALLBACK_KEY,
+};
+
+// 문의 유형 = 운영 중 사업 분야 + 산업 자동화 하위 솔루션(→ 영업) + 기타(→ 일반)
+// 데이터에서 자동 생성 — 분야 추가 시 이 파일 수정 불필요. 받는 곳을 바꾸려면 아래 route 만 바꾼다.
+const inquiryTypes: { label: string; route: InquiryRoute }[] = [
+  ...localize(businessAreas, locale)
+    .filter((a) => a.status === 'live')
+    .map((a) => ({ label: a.title, route: 'sales' as const })),
+  ...localize(services, locale)
+    .filter((s) => s.slug !== 'industrial-automation')
+    .map((s) => ({ label: t.contact.typeAutomation(s.title), route: 'sales' as const })),
+  { label: t.contact.typeOther, route: 'info' },
 ];
 
 const metadata = {
   title: t.contact.title,
 };
 
+/**
+ * 연락처 "이메일" 카드 본문 — 2026-12-12 사용자: 대표 · 영업문의 · 일반문의 세 주소를 한 카드에 줄마다 표시.
+ * Features2 의 description 은 HTML 로 그려지므로(set:html) 줄마다 "구분 — 메일 링크" 를 만든다.
+ * 목록·순서 = company.ts CONTACT_EMAILS(값은 고정 상수라 이스케이프 불필요).
+ */
+const emailCardHtml = CONTACT_EMAILS.map(
+  ({ label, email }) =>
+    `<span class="block"><span class="inline-block min-w-[4.5rem] font-medium text-default">${localize(label, locale)}</span>` +
+    `<a href="mailto:${email}" class="hover:text-primary hover:underline break-all">${email}</a></span>`
+).join('');
+
 // 폼 입력 공통 스타일 (AstroWind Form.astro와 동일 톤)
 // 2026-12-11 사용자 "문의 창 항목들 크기를 줄여" — 높이 50 → 40px(py-3→py-2) · 글씨 15px · 라벨과 6px
 const inputClass =
   'mt-1.5 py-2 px-3 block w-full text-[15px] rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-900';
 
-// Web3Forms access key — 리포에 하드코딩하지 않고 빌드 환경변수로 주입한다.
-// (Cloudflare Pages > Settings > Environment variables 에 PUBLIC_WEB3FORMS_KEY 등록)
-const WEB3FORMS_KEY = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? '';
 
 /**
  * 보낸 뒤 돌아오기 — 2026-12-11 사용자: 이전엔 Web3Forms 영문 완료 페이지에 머묾 → 우리 문의 페이지로 돌아와 한국어 안내.
@@ -84,8 +110,8 @@ const SENT_MSG = t.contact.sentMessage;
       <form action="https://api.web3forms.com/submit" method="POST" data-contact-form data-sending={t.contact.sending} data-submit={t.contact.submit}>
         <!-- 보낸 뒤 돌아올 주소(Web3Forms redirect) -->
         <input type="hidden" name="redirect" value={REDIRECT_URL} data-redirect />
-        <!-- Web3Forms 인증 키 (빌드 시 환경변수에서 주입) -->
-        <input type="hidden" name="access_key" value={WEB3FORMS_KEY} />
+        <!-- Web3Forms 인증 키 = 받는 곳. 처음 값 = 첫 문의 유형의 키 · 보낼 때 script 가 고른 유형(option data-key)의 키로 바꾼다 -->
+        <input type="hidden" name="access_key" value={WEB3FORMS_KEYS[inquiryTypes[0].route]} data-access-key />
         <!-- 수신 메일 제목/발신 이름 -->
         <input type="hidden" name="subject" value={t.contact.mailSubject} />
         <input type="hidden" name="from_name" value={t.contact.mailFrom} />
@@ -116,7 +142,7 @@ const SENT_MSG = t.contact.sentMessage;
         <div class="mb-4">
           <label for="type" class="block text-sm font-medium">{t.contact.type}</label>
           <select name="type" id="type" class={inputClass}>
-            {inquiryTypes.map((t) => <option value={t}>{t}</option>)}
+            {inquiryTypes.map((it) => <option value={it.label} data-key={WEB3FORMS_KEYS[it.route]}>{it.label}</option>)}
           </select>
         </div>
 
@@ -162,7 +188,7 @@ const SENT_MSG = t.contact.sentMessage;
       },
       {
         title: t.contact.emailLabel,
-        description: COMPANY.email,
+        description: emailCardHtml,
         icon: 'tabler:mail',
       },
       {
@@ -186,6 +212,10 @@ const SENT_MSG = t.contact.sentMessage;
       const redirect = form.querySelector<HTMLInputElement>('[data-redirect]');
       if (redirect) redirect.value = `${location.origin}${location.pathname}?${SENT_PARAM}=1#inquiry`;
       form.addEventListener('submit', () => {
+        // 고른 문의 유형의 받는 곳 키로(영업 sales@ / 일반 info@) — 스크립트가 꺼져 있으면 첫 유형(영업) 키로 간다
+        const key = form.querySelector<HTMLSelectElement>('select[name="type"]')?.selectedOptions[0]?.dataset.key;
+        const keyInput = form.querySelector<HTMLInputElement>('[data-access-key]');
+        if (key && keyInput) keyInput.value = key;
         const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
         if (btn) { btn.disabled = true; btn.textContent = form.dataset.sending ?? ''; }
       });

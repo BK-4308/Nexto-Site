@@ -139,3 +139,8 @@ for n in download2.html introduce.html the-lesson/; do
 done
 (( FAIL == 0 )) && echo "전 페이지 200 · 기존 파일 200" || die "확인 실패 — 롤백: 서버에서 tar xzf $REMOTE_BACKUP/html-$TS.tgz -C $REMOTE_ROOT"
 echo "배포 끝 · 백업 = $REMOTE_BACKUP/html-$TS.tgz (롤백: tar xzf … -C $REMOTE_ROOT)"
+
+# ── 8. 검색엔진 알림(IndexNow — 네이버 · Bing 등 · 2026-12-12) ────────────────
+# 바뀐 페이지만 알린다(scripts/indexnow.mjs). 실패해도 배포는 이미 끝났으므로 계속.
+step "8. 검색엔진 알림(IndexNow)"
+node scripts/indexnow.mjs || echo "⚠️  IndexNow 알림 실패(배포는 정상) — 나중에 node scripts/indexnow.mjs 로 다시"

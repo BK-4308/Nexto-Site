@@ -35,6 +35,7 @@ export const en: UiDict = {
   nav: {
     about: 'About',
     business: 'Business',
+    projects: 'Projects',
     news: 'News',
     contact: 'Contact',
     footerCompany: 'Company',
@@ -60,18 +61,28 @@ export const en: UiDict = {
     related: 'Related service',
   },
 
+  projects: {
+    title: 'Projects',
+    tagline: 'Projects',
+    headline: 'Automation projects\nproven in the field',
+    intro: 'From production and shipping automation at feed mills to public environmental facilities — featured factory and industrial automation projects designed and built by NEXTO.',
+  },
+
   blog: {
     title: 'News',
-    subtitle: 'Company news, announcements and stories from the field.',
+    subtitle: 'Technology trends, industry news and NEXTO announcements.',
     pageSuffix: (n: number) => ` — Page ${n}`,
     newer: 'Newer',
     older: 'Older',
     backToList: 'Back to News',
+    backToProjects: 'Back to Projects',
+    all: 'All',
+    empty: 'No posts in this category yet.',
     related: 'Related news',
     allNews: 'All news',
     readingTime: (min: number) => `${min} min read`,
     yearSuffix: '',
-    categories: { notice: 'Notice', insight: 'Insight', project: 'Project' },
+    categories: { tech: 'Tech Trends', industry: 'Industry News', notice: 'Notice', etc: 'Other', project: 'Project' },
     rssTitle: 'NEXTO News',
   },
 
@@ -110,7 +121,7 @@ export const en: UiDict = {
     ],
     whoBody:
       'NEXTO connects on-site equipment, screens and people through software, making our customers’ work simpler and more reliable.',
-    casesTitle: 'Industrial Automation Projects',
+    casesTitle: 'Featured Industrial Automation Projects',
     casesSubtitle:
       'From production and shipping automation at feed mills to operations automation at public environmental facilities — systems NEXTO has built and operates.',
     ctaTitle: 'Planning a project?',
@@ -195,7 +206,7 @@ export const en: UiDict = {
     industriesSubtitle: 'Centered on feed manufacturing, we apply process automation across a wide range of sites.',
     roadmapTitle: 'Built together, step by step.',
     roadmapSubtitle: 'Start where the impact is greatest, then move forward one phase at a time — confirming results at each step.',
-    casesTitle: 'Projects',
+    casesTitle: 'Featured Projects',
     whyTitle: 'Why NEXTO',
     whySubtitle: 'From design to operation, we keep your site running.',
     ctaTitle: 'Considering automation?',
@@ -220,13 +231,13 @@ export const en: UiDict = {
   sections: {
     businessAreas: 'Our Business',
     businessLinks: 'Business areas',
-    cases: 'Industrial Automation Projects',
+    cases: 'Featured Industrial Automation Projects',
     valuesTitle: 'Our Values',
     valuesSubtitle: 'How NEXTO works.',
     historyTitle: 'Our Journey',
     historySubtitle:
       'From production and shipping automation at feed mills to public environmental facilities — the projects we’ve delivered in the field.',
-    historyCases: 'projects',
+    historyCases: 'featured projects',
     historyFounded: 'Company founded',
     historyFoundedDetail: (name: string) => `${name} founded`,
     historyRound: (client: string, n: number) => `${client} (Phase ${n})`,

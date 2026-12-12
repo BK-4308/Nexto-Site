@@ -10,6 +10,7 @@ import Pagination from '~/components/blog/Pagination.astro';
 import { blogListRobots, getStaticPathsBlogList } from '~/utils/blog';
 import { useI18n } from '~/i18n';
 import { pageSeo } from '~/data/keywords';
+import { NEWS_CATEGORIES } from '~/data/newsCategories';
 
 export const prerender = true;
 
@@ -39,17 +40,85 @@ const metadata = {
     type: 'blog',
   },
 };
+
+/**
+ * 소식 분류 탭(2026-12-12 사용자 — 기술 동향 · 업계 소식 · 공지 · 기타). 구축 사례는 /projects 로 분리.
+ * 탭은 화면에서 바로 거른다(스크립트) — 목록은 한 쪽에 다 나오도록 쪽 크기 넉넉히(NEWS_PAGE_SIZE).
+ * 글 수 = 그 분류 글 개수(0 이어도 탭은 보임 → 누르면 "아직 글이 없습니다").
+ */
+const tabs = [
+  { key: 'all', label: t.blog.all, count: page.data.length },
+  ...NEWS_CATEGORIES.map((key) => ({
+    key,
+    label: (t.blog.categories as Record<string, string>)[key] ?? key,
+    count: page.data.filter((p) => p.category?.slug === key).length,
+  })),
+];
 ---
 
 <Layout metadata={metadata}>
   <section class="px-6 sm:px-6 nx-sec-y mx-auto max-w-4xl">
     <!-- 템플릿(AstroWind) 영문 제목·설명이 남아 있던 것 → 한국어(2026-12-09 모바일 전수 점검에서 발견) -->
     <Headline subtitle={t.blog.subtitle}>{t.blog.title}</Headline>
-    <BlogList posts={page.data} />
+    <!-- 분류 탭 -->
+    <div class="nt-tabs" role="tablist" aria-label={t.blog.title} data-news-tabs>
+      {
+        tabs.map((tab, i) => (
+          <button type="button" role="tab" class="nt-tab" aria-selected={i === 0 ? 'true' : 'false'} data-cat={tab.key}>
+            {tab.label}
+            <span class="nt-count">{tab.count}</span>
+          </button>
+        ))
+      }
+    </div>
+    <div data-news-list>
+      <BlogList posts={page.data} />
+    </div>
+    <p class="nt-empty" data-news-empty hidden>{t.blog.empty}</p>
     <Pagination prevUrl={page.url.prev} nextUrl={page.url.next} prevText={t.blog.newer} nextText={t.blog.older} />
+    <script>
+      /** 소식 분류 탭 — 누른 분류 글만 보이기(전체 = 모두) · 글 없으면 안내 문구 */
+      const bindNewsTabs = () => {
+        const bar = document.querySelector<HTMLElement>('[data-news-tabs]');
+        if (!bar || bar.dataset.bound) return;
+        bar.dataset.bound = '1';
+        const items = [...document.querySelectorAll<HTMLElement>('[data-news-list] li[data-category]')];
+        const empty = document.querySelector<HTMLElement>('[data-news-empty]');
+        bar.addEventListener('click', (e) => {
+          const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-cat]');
+          if (!btn) return;
+          const cat = btn.dataset.cat!;
+          bar.querySelectorAll('button[data-cat]').forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+          let shown = 0;
+          items.forEach((li) => {
+            const on = cat === 'all' || li.dataset.category === cat;
+            li.hidden = !on;
+            if (on) shown++;
+          });
+          if (empty) empty.hidden = shown > 0;
+        });
+      };
+      bindNewsTabs();
+      document.addEventListener('astro:page-load', bindNewsTabs);
+    </script>
     <!--
       <PostTags tags={allCategories} class="mb-2" title="Search by Categories:" isCategory />
       <PostTags tags={allTags}  title="Search by Tags:" />
     -->
   </section>
 </Layout>
+
+<style>
+  .nt-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 28px; }
+  .nt-tab {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px;
+    font-size: 14px; font-weight: 600; word-break: keep-all;
+    border: 1px solid rgb(203 213 225); color: var(--aw-color-text-heading); background: transparent; cursor: pointer;
+  }
+  .nt-tab:hover { border-color: var(--aw-color-primary); color: var(--aw-color-primary); }
+  .nt-tab[aria-selected='true'] { background: var(--aw-color-primary); border-color: var(--aw-color-primary); color: #fff; }
+  :global(.dark) .nt-tab { border-color: rgb(51 65 85); }
+  :global(.dark) .nt-tab[aria-selected='true'] { background: #1c75bc; border-color: #1c75bc; color: #fff; }
+  .nt-count { font-size: 12px; opacity: .7; }
+  .nt-empty { padding: 48px 0; text-align: center; color: var(--aw-color-text-muted); }
+</style>

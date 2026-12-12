@@ -1,0 +1,50 @@
+---
+/**
+ * 구축 사례 목록(/projects · /en/projects) — 2026-12-12 사용자 "프로젝트 진행 내역과 소식은 구별" · 상단 메뉴 신설.
+ * - 글 = 소식 글 중 category: project(data/newsCategories.ts PROJECT_CATEGORY) · 최신순.
+ * - 글 주소는 그대로(/project-…) — 이미 검색엔진에 등록된 주소 유지(사용자 선택).
+ * - 검색 제목·설명 = data/keywords.ts '/projects'.
+ */
+import Layout from '~/layouts/PageLayout.astro';
+import PageHero from '~/components/nexto/PageHero.astro';
+import BlogList from '~/components/blog/List.astro';
+import CallToAction from '~/components/widgets/CallToAction.astro';
+import { fetchPostsByLocale } from '~/utils/blog';
+import { isProjectPost } from '~/data/newsCategories';
+import { pageSeo } from '~/data/keywords';
+import { breadcrumbLd } from '~/data/seo';
+import { localeStaticPaths, useI18n } from '~/i18n';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale, t, link } = useI18n(Astro.url);
+const seo = pageSeo('/projects', locale)!;
+
+/** 그 언어의 구축 사례 글(최신순 — fetchPostsByLocale 이 날짜 내림차순) */
+const posts = (await fetchPostsByLocale(locale)).filter(isProjectPost);
+
+const metadata = { title: seo.title, description: seo.description };
+const structuredData = [breadcrumbLd([{ name: t.projects.title, path: '/projects' }], locale)];
+---
+
+<Layout metadata={metadata} structuredData={structuredData}>
+  <PageHero
+    tagline={t.projects.tagline}
+    headline={t.projects.headline}
+    intro={t.projects.intro}
+    actions={[
+      { text: t.common.contact, href: link('/contact'), icon: 'tabler:mail' },
+      { text: t.nav.business, href: link('/services'), icon: 'tabler:building-factory-2' },
+    ]}
+  />
+
+  <section class="px-6 sm:px-6 nx-sec-y mx-auto max-w-4xl">
+    <BlogList posts={posts} />
+  </section>
+
+  <CallToAction
+    actions={[{ variant: 'primary', text: t.common.contact, href: link('/contact'), icon: 'tabler:mail' }]}
+    title={t.businessDetail.ctaTitle(t.projects.title)}
+    subtitle={t.businessDetail.ctaSubtitle}
+  />
+</Layout>

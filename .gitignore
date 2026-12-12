@@ -27,3 +27,6 @@ pnpm-lock.yaml
 
 # CI 워크플로: 현재 PAT에 workflow 스코프 없어 push 불가하여 커밋 보류(파일은 로컬 유지)
 .github/workflows/
+
+# IndexNow 마지막 알림 상태(로컬 · scripts/indexnow.mjs)
+.cache/

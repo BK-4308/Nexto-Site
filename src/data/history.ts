@@ -1,7 +1,7 @@
 /**
  * 회사 연혁(회사소개 "넥스투의 발자취") — 따로 적지 않고 기존 데이터에서 만든다(단일 소스).
  * -------------------------------------------------------------
- *  - 법인 설립   = company.ts COMPANY.founded
+ *  - 법인 설립   = company.ts COMPANY.founded (SHOW_FOUNDED_IN_HISTORY 스위치 — 2026-12-12 끔)
  *  - 구축 사례   = automation.ts automationCases 의 period(예 '2017~2018' → 2017 · '2021 · 2023' → 2021, 2023(2차))
  * 사례를 추가·수정하면 연혁도 자동으로 바뀐다. 실적·고객사를 지어내지 않는다(사실 데이터만).
  * (2026-12-11 사용자 "같은 구역이 여러 페이지에" → 회사소개의 지표 띠(홈과 같음)를 연혁으로 교체)
@@ -24,6 +24,12 @@ export interface HistoryItem {
   tag?: string;
 }
 
+/**
+ * 연혁에 "법인 설립" 마디를 넣을지 — 2026-12-12 사용자 "법인 설립 부분은 없애주세요" → false.
+ * 다시 보이게 하려면 true 로만 바꾸면 된다(설립 연도 = company.ts COMPANY.founded).
+ */
+export const SHOW_FOUNDED_IN_HISTORY = false;
+
 /** 연혁에서 구축 범위를 나누는 구분자 — 사례 title 형식 "고객사 — 범위" */
 const TITLE_SEP = ' — ';
 
@@ -41,13 +47,19 @@ const startYears = (period: string): number[] =>
  */
 export const getCompanyHistory = (locale: Locale): HistoryItem[] => {
   const t = useUi(locale);
+  // 법인 설립 마디(스위치가 켜져 있을 때만)
+  const founded: HistoryItem[] = SHOW_FOUNDED_IN_HISTORY
+    ? [
+        {
+          year: Number(COMPANY.founded),
+          kind: 'founded',
+          title: t.sections.historyFounded,
+          detail: t.sections.historyFoundedDetail(companyText(locale).name),
+        },
+      ]
+    : [];
   return [
-    {
-      year: Number(COMPANY.founded),
-      kind: 'founded' as const,
-      title: t.sections.historyFounded,
-      detail: t.sections.historyFoundedDetail(companyText(locale).name),
-    },
+    ...founded,
     ...localize(automationCases, locale).flatMap((c) => {
       const [client, scope = ''] = c.title.split(TITLE_SEP);
       return startYears(c.period).map((year, i) => ({

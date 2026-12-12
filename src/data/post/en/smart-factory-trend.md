@@ -3,10 +3,10 @@ publishDate: 2026-06-10T00:00:00Z
 author: NEXTO
 title: 'Smart Factory: Where Should You Start?'
 excerpt: 'A step-by-step approach for manufacturers considering a smart factory.'
-category: insight
+category: tech
 tags:
   - Smart Factory
-  - Insight
+  - Tech Trends
 ---
 
 A smart factory is not built all at once. The key is to take a **step-by-step approach, starting

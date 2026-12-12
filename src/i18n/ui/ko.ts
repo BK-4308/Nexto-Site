@@ -43,6 +43,7 @@ export const ko = {
   nav: {
     about: '회사소개',
     business: '사업 분야',
+    projects: '구축 사례',
     news: '소식',
     contact: '문의',
     footerCompany: '회사',
@@ -71,14 +72,27 @@ export const ko = {
     related: '관련 서비스',
   },
 
+  /** 구축 사례 목록(/projects — 2026-12-12 사례/소식 분리) */
+  projects: {
+    title: '구축 사례',
+    tagline: 'Projects',
+    headline: '현장에서 증명한\n자동화 구축 사례',
+    intro: '사료공장의 생산·출하 자동화부터 공공 환경시설까지 — 넥스투가 직접 설계·구축한 공장자동화·산업자동화 대표 프로젝트입니다.',
+  },
+
   blog: {
     title: '소식',
-    subtitle: '넥스투의 새 소식과 공지, 현장 이야기를 전합니다.',
+    subtitle: '기술 동향과 업계 소식, 넥스투의 공지를 전합니다.',
     /** 목록 2쪽부터 제목 뒤 */
     pageSuffix: (n: number) => ` — ${n}쪽`,
     newer: '최근 소식',
     older: '이전 소식',
     backToList: '소식 목록으로',
+    /** 구축 사례 글 아래 "목록으로"(2026-12-12 사례/소식 분리) */
+    backToProjects: '구축 사례 목록으로',
+    /** 소식 분류 탭 — 전체 · 글 없을 때 */
+    all: '전체',
+    empty: '아직 이 분류의 글이 없습니다.',
     related: '관련 소식',
     allNews: '소식 전체 보기',
     /** 읽는 시간(분) */
@@ -86,7 +100,7 @@ export const ko = {
     /** 게시 연도 뒤 접미사(기간 문구가 없는 글) */
     yearSuffix: '년',
     /** 분류 키(글 frontmatter category) → 보이는 이름 */
-    categories: { notice: '공지', insight: '인사이트', project: '구축 사례' },
+    categories: { tech: '기술 동향', industry: '업계 소식', notice: '공지', etc: '기타', project: '구축 사례' },
     rssTitle: '넥스투 소식',
   },
 
@@ -123,7 +137,7 @@ export const ko = {
       { title: '구축 뒤에도 함께', description: '원격 지원 기술로 방문 없이 빠르게 점검하고, 운영·유지보수까지 책임집니다.' },
     ],
     whoBody: '넥스투는 현장의 설비와 화면, 그리고 사람을 소프트웨어로 연결해 고객의 일을 더 쉽고 안정적으로 만듭니다.',
-    casesTitle: '산업 자동화 구축 사례',
+    casesTitle: '산업 자동화 대표 구축 사례',
     casesSubtitle: '사료 제조 공장의 생산·출하 자동화부터 공공 환경시설 운영 자동화까지, 넥스투가 구축·운영하고 있습니다.',
     ctaTitle: '프로젝트를 검토 중이신가요?',
     ctaSubtitle: '산업 자동화·디지털 사이니지·원격 지원, 넥스투가 함께 고민하겠습니다.',
@@ -214,7 +228,7 @@ export const ko = {
     industriesSubtitle: '사료 제조를 중심으로, 공정 자동화가 필요한 다양한 현장에 적용합니다.',
     roadmapTitle: '단계적으로 함께 만듭니다.',
     roadmapSubtitle: '효과가 큰 곳부터 한 단계씩 — 단계마다 결과를 확인하며 나아갑니다.',
-    casesTitle: '구축 사례',
+    casesTitle: '대표 구축 사례',
     whyTitle: '왜 넥스투인가',
     whySubtitle: '설계부터 운영까지, 현장을 멈추지 않게 지원합니다.',
     ctaTitle: '도입을 검토 중이신가요?',
@@ -244,12 +258,13 @@ export const ko = {
   sections: {
     businessAreas: '사업 분야',
     businessLinks: '사업 분야 바로가기',
-    cases: '산업 자동화 구축 사례',
+    cases: '산업 자동화 대표 구축 사례',
     valuesTitle: '우리의 가치',
     valuesSubtitle: '넥스투가 일하는 방식입니다.',
     historyTitle: '넥스투의 발자취',
     historySubtitle: '사료 제조 공장의 생산·출하 자동화부터 공공 환경시설까지 — 현장에 남긴 구축 이력입니다.',
-    historyCases: '구축 사례',
+    // 2026-12-12 사용자: 실제 구축 사례는 더 많음 → "대표"
+    historyCases: '대표 구축 사례',
     /** 연혁 — 설립 항목 */
     historyFounded: '법인 설립',
     historyFoundedDetail: (name: string) => `${name} 설립`,

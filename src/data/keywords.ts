@@ -750,8 +750,15 @@ export const PAGE_SEO: Record<string, { title?: Localized; description: Localize
   },
   '/blog': {
     description: {
-      ko: '넥스투 소식 — 사료공장·하수처리장 공장자동화 구축 사례, 스마트팩토리·AI 기술 이야기와 공지를 전합니다.',
-      en: 'NEXTO news — factory automation projects at feed mills and treatment plants, smart factory and AI insights, and announcements.',
+      ko: '넥스투 소식 — 공장자동화·스마트팩토리·AI·디지털 트윈 기술 동향, 제조·자동화 업계 소식, 넥스투 공지를 전합니다.',
+      en: 'NEXTO news — technology trends in factory automation, smart factory, AI and digital twins, industry news and company announcements.',
+    },
+  },
+  '/projects': {
+    title: { ko: '구축 사례 — 공장자동화 · 산업자동화 프로젝트', en: 'Projects — Factory Automation Case Studies' },
+    description: {
+      ko: '사료공장 생산·출하 자동화, 계량·배합·벌크 출하, SCADA 모니터링, ERP(SAP) 연동, 공공 폐수처리시설 자동화까지 — 넥스투 공장자동화·산업자동화 구축 사례입니다.',
+      en: 'NEXTO factory and industrial automation projects — feed mill production and shipping, batching, SCADA monitoring, ERP (SAP) integration and public wastewater facilities.',
     },
   },
   '/glossary': {

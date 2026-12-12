@@ -13,7 +13,8 @@ const { posts } = Astro.props;
   {
     posts.map((post) => (
       <!-- 글 사이 48/80 → 32/40px · 마지막 글 아래 여백 없음(푸터 앞 공백 178px 원인) — 2026-12-10 -->
-      <li class="mb-4 md:mb-5 last:mb-0">
+      <!-- data-category = 소식 분류 탭이 거를 때 쓰는 키(2026-12-12) -->
+      <li class="mb-4 md:mb-5 last:mb-0" data-category={post.category?.slug}>
         <Item post={post} />
       </li>
     ))

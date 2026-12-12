@@ -5,7 +5,7 @@ publishDate: 2026-12-12T00:00:00Z
 author: 넥스투
 title: '공장자동화(FA) 기초 — PLC·HMI·SCADA는 무엇이 다를까'
 excerpt: '공장자동화와 산업자동화의 차이, 그리고 자동화 시스템을 이루는 PLC·HMI·SCADA의 역할을 현장 기준으로 쉽게 정리했습니다.'
-category: insight
+category: tech
 cover: scada
 tags:
   - 공장자동화
@@ -13,7 +13,7 @@ tags:
   - PLC
   - HMI
   - SCADA
-  - 인사이트
+  - 기술동향
 ---
 
 공장자동화(FA, Factory Automation)를 처음 검토하면 PLC, HMI, SCADA 같은 낯선 말부터 만나게 됩니다.

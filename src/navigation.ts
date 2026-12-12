@@ -29,6 +29,8 @@ export const getHeaderData = (locale: Locale) => {
         text: t.nav.business,
         links: [{ text: t.common.viewAll, href: link('/business') }, ...businessLinks(locale)],
       },
+      // 구축 사례(2026-12-12 사용자 — 소식과 분리 · 상단 메뉴 신설)
+      { text: t.nav.projects, href: link('/projects') },
       { text: t.nav.news, href: link(getBlogPermalink()) },
       { text: t.nav.contact, href: link('/contact') },
     ],
@@ -48,6 +50,7 @@ export const getFooterData = (locale: Locale) => {
         links: [
           { text: t.nav.about, href: link('/about') },
           { text: t.nav.business, href: link('/business') },
+          { text: t.nav.projects, href: link('/projects') },
           { text: t.nav.news, href: link(getBlogPermalink()) },
           // 기술 용어집(2026-12-12 검색 키워드 — 모든 페이지에서 용어집으로 가는 내부 링크)
           { text: t.keywords.glossaryNav, href: link('/glossary') },

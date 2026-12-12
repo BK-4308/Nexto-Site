@@ -5,6 +5,7 @@ import type { Post, Taxonomy } from '~/types';
 import { APP_BLOG } from 'astrowind:config';
 import { cleanSlug, trimSlash, BLOG_BASE, POST_PERMALINK_PATTERN, CATEGORY_BASE, TAG_BASE } from './permalinks';
 import { LOCALES, DEFAULT_LOCALE, localizePath, useUi, type Locale } from '~/i18n';
+import { NEWS_PAGE_SIZE, isProjectPost } from '~/data/newsCategories';
 
 /**
  * 글 id('en/project-…' 또는 'project-…') → [언어, 언어 없는 이름].
@@ -176,7 +177,8 @@ export const getPostAlternates = async (
     LOCALES.map((l) => {
       const twin = posts.find((p) => p.locale === l.code && p.baseSlug === post.baseSlug);
       if (twin) available.push(l.code);
-      return [l.code, twin ? `/${twin.permalink}` : localizePath(`/${BLOG_BASE}`, l.code)];
+      // 번역 없을 때 = 그 언어 목록(구축 사례 글이면 /projects · 그 밖은 소식 — 2026-12-12 분리)
+      return [l.code, twin ? `/${twin.permalink}` : localizePath(isProjectPost(post) ? '/projects' : `/${BLOG_BASE}`, l.code)];
     })
   ) as Record<Locale, string>;
   return { alternates, available };
@@ -222,13 +224,14 @@ export const findLatestPosts = async ({ count, locale = DEFAULT_LOCALE }: { coun
 export const getStaticPathsBlogList = async ({ paginate }: { paginate: PaginateFunction }) => {
   if (!isBlogEnabled || !isBlogListRouteEnabled) return [];
   // 언어마다 목록 한 벌 — /blog(기본 언어) · /en/blog …(그 언어 글만)
-  const all = await fetchPosts();
+  // 2026-12-12 구축 사례(project)는 /projects 로 분리 → 소식 목록에서 뺀다 · 분류 탭이 화면에서 거르므로 쪽 크기 넉넉히
+  const all = (await fetchPosts()).filter((p) => !isProjectPost(p));
   return LOCALES.flatMap((l) =>
     paginate(
       all.filter((p) => p.locale === l.code),
       {
         params: { blog: trimSlash(localizePath(`/${BLOG_BASE}`, l.code)) || undefined },
-        pageSize: blogPostsPerPage,
+        pageSize: NEWS_PAGE_SIZE,
       }
     )
   );

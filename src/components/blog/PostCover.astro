@@ -52,6 +52,10 @@ const COVER_SCENES: Record<string, { scene: Scene; label: string }> = {
 const COVER_BY_CATEGORY: Record<string, { scene: Scene; label: string }> = {
   notice: { scene: 'notice', label: 'NOTICE' },
   insight: { scene: 'insight', label: 'INSIGHT' },
+  // 2026-12-12 소식 분류(data/newsCategories.ts) — 기술 동향 · 업계 소식 · 기타
+  tech: { scene: 'insight', label: 'TECH TRENDS' },
+  industry: { scene: 'network', label: 'INDUSTRY' },
+  etc: { scene: 'notice', label: 'NEWS' },
   // 2026-12-11 사용자 — 공장 자동화 구축 실적 글(cover 미지정 시 연결망)
   project: { scene: 'network', label: 'PROJECT' },
 };
